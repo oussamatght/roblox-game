@@ -1,0 +1,8 @@
+[package]
+name = "oussamatght/task-force-echo"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+# Added in Phase 0 after verifying current versions: Promise, Signal, Trove, ProfileService (or own wrapper), Jest-Lua/TestEZ.

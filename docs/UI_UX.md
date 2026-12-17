@@ -1,0 +1,6 @@
+# UI / UX and Accessibility
+
+- **Accessibility:** subtitles on by default, text size, colorblind modes (protan/deutan/tritan), screen-shake and flash intensity sliders, aim assist for touch/gamepad, hold/toggle options, reduced-motion, high-contrast HUD, full remapping, dyslexia-friendly font option.
+- **UI/UX screens:** boot/loading with tips, main menu, character & loadout, inventory, armory, garage, workshop, medical, world map (fog of war, markers, event icons), mission board, squad, codex, achievements, settings (graphics, audio, controls, accessibility, language), scoreboard, pause, death/downed/respawn, notifications/toasts, HUD (health/armor/stamina, ammo, compass, objective tracker, squad, hit markers, damage direction indicators, interaction prompts, vehicle/air HUD, radio subtitle line). Visual identity: dark olive, steel gray, warning amber and signal red accents, stencil/military typography, clean icon set, consistent motion (short, snappy tweens).
+- **Tutorial:** guided first 10 minutes in Fort Sentinel + first mission, skippable, contextual hints, never blocking veterans.
+- **Live-ops readiness:** remote config via MessagingService/MemoryStore-safe flags, event schedule, safe hot-balance through Configs, telemetry (analytics events: session length, deaths by cause, mission funnel, economy sink/source), error reporting.
