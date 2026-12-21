@@ -3010,4 +3010,9 @@ return {
 	["m.og_expedition.d"] = "Quelque chose vit sous la ville. Descends par le métro, fouille les villas ensevelies, traverse la jungle du gouffre et rejoins le camp des rats de tunnel.",
 	["m.dm_expedition"] = "Les mines profondes",
 	["m.dm_expedition.d"] = "Les mineurs ont scellé les vieilles galeries pour une raison. Descends par le puits, récupère les caisses, force le coffre et trouve leur dernier camp.",
+	["guide.boss"] = "BOSS",
+	["set.missionBeam"] = "Faisceau d'objectif",
+	["map.kind.miniboss"] = "Repaire de mini-boss",
+	["mb.awake"] = "☠ Un mini-boss se réveille : {name}",
+	["mb.slain"] = "Mini-boss abattu : {name} · +{credits} crédits",
 }

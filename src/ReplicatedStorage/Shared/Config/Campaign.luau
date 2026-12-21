@@ -199,6 +199,11 @@ return {
 				safe = { 70, 220, 110 },
 				secret = { 170, 90, 255 }, -- E25: found easter eggs
 			},
+			-- E44 (Phase 4): the current objective's beam (MissionController). Gold, red from the moment the next
+			-- step is a world's boss fight. Wider far away so it stays readable: width = clamp(distance * perStud,
+			-- width, maxWidth). near = hidden this close; edgeInset = px of the off-screen arrow from the edge.
+			-- Settings → Interface → Objective beam turns it off (the guide line and arrow stay).
+			guide = { height = 420, width = 3, maxWidth = 14, perStud = 0.012, near = 30, edgeInset = 70 },
 		},
 	},
 }

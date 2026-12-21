@@ -3010,4 +3010,9 @@ return {
 	["m.og_expedition.d"] = "Something lives under the city. Go down through the Metro, search the buried villas, push through the sinkhole jungle and reach the Tunnel Rats' camp.",
 	["m.dm_expedition"] = "The Deep Mines",
 	["m.dm_expedition.d"] = "The miners sealed the old galleries for a reason. Take the lift down, recover the company crates, crack the vault and find their last camp.",
+	["guide.boss"] = "BOSS",
+	["set.missionBeam"] = "Objective beam",
+	["map.kind.miniboss"] = "Mini-boss lair",
+	["mb.awake"] = "☠ A mini-boss wakes: {name}",
+	["mb.slain"] = "Mini-boss down: {name} · +{credits} credits",
 }

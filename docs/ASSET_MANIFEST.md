@@ -335,3 +335,7 @@ user uploads (many labelled as ripped from commercial games), so none were used.
 - All procedural parts from `ServerStorage/WorldChunks/Underworld` (caverns, tunnels, villas via Buildings.build,
   ruins, trees, crystals, rails, camp) and `UnderworldService` (entrance huts, grates, signs). About 2,200 parts for
   both regions. No asset ids, no meshes, no textures.
+
+## Mini-boss lairs (E44)
+- No new models: each lair spawns that world's existing mini-boss creature (Config/Ecosystems art, procedural rig
+  when missing) and ordinary infected. Map glyph ✖ is text. No asset ids.

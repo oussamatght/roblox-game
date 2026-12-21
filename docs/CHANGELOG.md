@@ -593,3 +593,18 @@
 - Data-driven: Config/Underworld (rooms, tunnels, entrances per world), Logic/Underworld, WorldChunks/Underworld
   (builder), UnderworldService; shared ground finder Lib/OpenGround (checkpoints use it too).
 - Studio admin: `uwgo <entrance|room>`, `uwuse`. Tests: Underworld43.spec (7).
+## 2026-12-21 (E44, Phase 4: objective beam, boss order, mini-boss lairs)
+- **Objective beam**: the gold beam over the current objective turns **red** with "☠ BOSS · 431m" as soon as the next
+  step is a world's boss fight (the boss mission as next step, or the boss objective inside it), and the guide line
+  and screen-edge arrow turn red too. It widens with distance so it stays readable far away. New setting:
+  Settings → Interface → **Objective beam** (on by default; the guide line and arrow stay when it is off). Numbers
+  moved to Config/Campaign.beams.guide.
+- **Mission order** checked by a new test: in every one of the 18 worlds the missions unlock one after the other
+  (1 → 2 → 3 …), the first one after the previous world's last, and the last one is the world's boss fight.
+- **Mini-boss lairs** (Config/MiniBosses, MiniBossService): 38 lairs, two in each world with that world's own two
+  mini-bosses at places no mission uses, plus a cave lair in the Greywood jungle cavern and the Deep Mines grotto.
+  A lair wakes when you come within 110 studs (mini-boss + 3 of the world's ordinary infected), pays everyone near
+  200 credits / 150 XP (first clear of each lair: +300 / +250, saved in the profile), rests 10 minutes, and goes back
+  to sleep if nobody stays near. Surface lairs are on the map (✖).
+- Underground air: the outdoor haze and weather fog no longer fill the E43 caverns (Config/Underworld.air).
+- Studio admin: `mbgo <lair>`, `mb <lair> [reset | kill]`. Tests: Guidance44.spec (5).

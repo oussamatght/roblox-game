@@ -57,6 +57,7 @@ function S.default(): any
 			replay = {},
 			resume = {}, -- E41: { [missionId] = objective index reached } (checkpoint after a failed / left run)
 			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
+			lairs = {}, -- E44: mini-boss lairs cleared at least once { [lairId] = true }
 		},
 		skills = { class = "Assault", points = 0, unlocked = {} },
 		reputation = { Command = 0, Armory = 0, Garage = 0, Medical = 0, Pilots = 0 },

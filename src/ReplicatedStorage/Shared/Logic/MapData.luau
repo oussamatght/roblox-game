@@ -265,6 +265,20 @@ function M.extras(): { Marker }
 			end
 		end
 	end
+	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
+	for _, l in Config.get("MiniBosses").lairs do
+		local p = Pois.get(l.poi)
+		if p and p.Y > -60 then
+			local off = l.offset or { 0, 0 }
+			table.insert(out, {
+				id = "mb_" .. l.id,
+				kind = "miniboss",
+				x = p.X + off[1],
+				z = p.Z + off[2],
+				locKey = "zombie." .. l.mob,
+			})
+		end
+	end
 	for _, sh in Config.get("Shelter").safehouses do
 		local zc = zones[sh.zone].center
 		table.insert(out, {

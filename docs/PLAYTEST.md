@@ -404,3 +404,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 4. Missions board: "Below Greywood" (World 1) and "The Deep Mines" (World 2); the guide sends you to an entrance.
 5. Ironworks: Foundry lift and Workers' Housing stairs; secret drains at the Steel Mill and Fuel Depot.
 6. Tell me: is it too dark, too big/small, are there enough zombies, is the way up easy to find?
+
+## E44 checks (beam, boss order, mini-bosses)
+1. Follow the gold beam through World 1's missions; when the next one is "The Abomination" the beam turns red (☠ BOSS).
+2. Settings → Interface → Objective beam: off hides the beam only.
+3. Map (M): ✖ marks mini-boss lairs (two per world). Walk close: "A mini-boss wakes"; kill it for credits.
+4. Underground: the jungle cavern and the Deep Mines grotto each hide a lair. Is it clear to see down there now?

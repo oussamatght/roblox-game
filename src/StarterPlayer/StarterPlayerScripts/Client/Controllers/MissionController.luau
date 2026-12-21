@@ -147,12 +147,10 @@ end
 --   * a light beam rising from the objective, visible across the map
 --   * a guide line under the compass: "◆ World 1 · Greywood City · 340 m · NE" (which world to go to, how far, where)
 --   * an arrow on the screen edge pointing at the objective while it is behind you or off screen
-local GUIDE = {
-	beamHeight = 420,
-	beamWidth = 3,
-	beamNear = 30, -- hide the beam this close (you are there)
-	edgeInset = 70, -- px from the screen edge for the off-screen arrow
-}
+-- E44: numbers in Config/Campaign.beams.guide
+local function guideCfg(): any
+	return Config.get("Campaign").beams.guide
+end
 
 local function worldLabel(x: number, z: number): string
 	local id = MapData.zoneAt(x, z)
@@ -172,7 +170,7 @@ local function makeGuide(): (Part, ScreenGui, TextLabel, TextLabel)
 	beam.Anchored, beam.CanCollide, beam.CanQuery, beam.CanTouch, beam.CastShadow =
 		true, false, false, false, false
 	beam.Material, beam.Color, beam.Transparency = Enum.Material.Neon, Theme.Color.Amber, 0.55
-	beam.Size = Vector3.new(GUIDE.beamHeight, GUIDE.beamWidth, GUIDE.beamWidth)
+	beam.Size = Vector3.new(guideCfg().height, guideCfg().width, guideCfg().width)
 	local g = Instance.new("ScreenGui")
 	g.Name, g.ResetOnSpawn, g.DisplayOrder, g.IgnoreGuiInset = "MissionGuide", false, 3, true
 	local line = Instance.new("TextLabel")
@@ -215,6 +213,28 @@ local function firstPlace(objectives: { any }): Vector3?
 		end
 	end
 	return nil
+end
+
+-- E44: true when the step shown is a world's boss fight (the boss objective itself, or the boss mission / lair
+-- as the campaign's next step): the beam turns red and is marked as the boss
+local function hasBoss(def: any): boolean
+	for _, o in def and def.objectives or {} do
+		if o.kind == "boss" then
+			return true
+		end
+	end
+	return false
+end
+
+function MC.bossStage(): boolean
+	if mission then
+		return mission.kind == "boss"
+	end
+	local n = nextStep
+	if not n then
+		return false
+	end
+	return n.kind == "boss" or (n.kind == "mission" and hasBoss(Config.get("Missions")[n.id]))
 end
 
 -- E24: where the next step is and how the guide line names it
@@ -281,6 +301,8 @@ end
 function MC:Start()
 	local wp, wpText = beacon("MissionWaypoint", Theme.Color.Amber)
 	local beam, guideGui, guideLine, edgeArrow = makeGuide()
+	local bc = Config.get("Campaign").beams.colors.boss
+	local bossColor = Color3.fromRGB(bc[1], bc[2], bc[3])
 	guideGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local ev, evText = beacon("EventWaypoint", Theme.Color.Red)
 	-- Phase E14: targets are mirrored to local attributes on the player (client-only, not replicated) so the map
@@ -341,16 +363,28 @@ function MC:Start()
 			wp.Parent = Workspace
 			wpText.Text = string.format("◆ %dm", meters)
 			-- E15 guide: beam, guide line, edge arrow
-			if meters > GUIDE.beamNear then
-				beam.CFrame = CFrame.new(target.X, GUIDE.beamHeight / 2, target.Z)
-					* CFrame.Angles(0, 0, math.rad(90))
+			-- E44: red at the boss stage, wider far away, Settings → Objective beam
+			local g = guideCfg()
+			local boss = MC.bossStage()
+			local tint = if boss then bossColor else Theme.Color.Amber
+			wpText.TextColor3 = tint
+			guideLine.TextColor3 = tint
+			edgeArrow.TextColor3 = tint
+			if boss then
+				wpText.Text = string.format("☠ %s · %dm", Loc.t("guide.boss"), meters)
+			end
+			if meters > g.near and Players.LocalPlayer:GetAttribute("Setting_missionBeam") ~= false then
+				local w = math.clamp(meters * g.perStud, g.width, g.maxWidth)
+				beam.Size = Vector3.new(g.height, w, w)
+				beam.Color = tint
+				beam.CFrame = CFrame.new(target.X, g.height / 2, target.Z) * CFrame.Angles(0, 0, math.rad(90))
 				beam.Parent = Workspace
 			else
 				beam.Parent = nil
 			end
 			guideLine.Text = string.format(
 				"%s%s · %d m · %s",
-				if guideNext then "▶ " .. nextText .. " · " else "◆ ",
+				if guideNext then "▶ " .. nextText .. " · " elseif boss then "☠ " else "◆ ",
 				worldLabel(target.X, target.Z),
 				meters,
 				Loc.t(MapData.dirKey(root.Position.X, root.Position.Z, target.X, target.Z))
@@ -372,7 +406,7 @@ function MC:Start()
 					dir = Vector2.new(0, 1)
 				end
 				dir = dir.Unit
-				local half = vp / 2 - Vector2.new(GUIDE.edgeInset, GUIDE.edgeInset)
+				local half = vp / 2 - Vector2.new(g.edgeInset, g.edgeInset)
 				local k = math.min(
 					half.X / math.max(math.abs(dir.X), 1e-3),
 					half.Y / math.max(math.abs(dir.Y), 1e-3)

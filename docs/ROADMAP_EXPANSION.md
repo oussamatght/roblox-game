@@ -50,6 +50,7 @@ Builds on docs/ROADMAP.md (phases 0-11 of the original build). Each phase ends w
 | E41 | Ammo and fuel as crates: Garage Ammo & Fuel tab, carry by hand, Refuel / Reload prompt with server checks; missions survive a wipe and restart at the objective reached | Done (server path checked in Studio; prompt not held by the test tool) |
 | E42 | Checkpoint per world (save your place, start there), guide to it after missions; defend waves fixed (Fort safe zone); "use" and boss objectives guided; 3-minute nights | Done (checked in Studio; rejoin start needs a real save) |
 | E43 | Phase 3 pilot: underground regions under worlds 1–2 (villas, ruins, ravine, jungle, bunker, camp, mines, caves), open and secret entrances, two expedition side missions | Done for worlds 1–2 (Studio, admin hooks); waiting for playtest before worlds 3–18 |
+| E44 | Phase 4: objective beam red at the boss stage, wider far away, own setting; mission order tested in all 18 worlds; 38 mini-boss lairs across the worlds; underground haze fix | Done (Studio, admin hooks; real mini-boss fights not played) |
 | E35 | Release: in-game Guide, first-deploy hint, branding proposals (docs/BRANDING.md), docs/PRODUCTION_READINESS.md | Done (nothing uploaded or published) |
 
 Large phases are split into sub-phases (E6a, E6b, ...) and reported separately.

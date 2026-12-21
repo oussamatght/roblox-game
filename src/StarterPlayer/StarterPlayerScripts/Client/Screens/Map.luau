@@ -33,6 +33,7 @@ local ALWAYS = {
 	outpost = true,
 	parking = true,
 	cave = true,
+	miniboss = true,
 	npc = true,
 	station = true,
 }

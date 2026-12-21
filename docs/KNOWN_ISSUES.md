@@ -318,3 +318,12 @@
 - Caverns are big boxes with dressing (rock walls, not sculpted terrain); the look was checked in Studio screenshots
   of an Edit-mode preview, not in a real play session on a phone.
 - Only worlds 1 and 2 have an underground (pilot); worlds 3–18 unchanged.
+
+## E44
+- Lairs and the beam were tested with admin hooks (`mbgo`, `mb ... kill`, `mission`, `skip`), not by fighting the
+  mini-bosses by hand. A real fight against each world's mini-boss (balance, abilities) is not checked.
+- Play-mode screenshots in this session showed no 3D (only the HUD), on the surface and underground alike, so the
+  red beam and the lairs were checked through game state (beam colour, width, label), not by eye.
+- Underground haze: found by reading the lighting code (the game's Atmosphere is added at runtime, not in the
+  Edit-mode previews of E43). Now thinned below Y = -60; the in-game look underground still needs one look by eye.
+- Underground lairs (jungle cavern, grotto) are not on the map on purpose (found by exploring).

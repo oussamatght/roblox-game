@@ -20,9 +20,12 @@ return {
 		wallStep = "number",
 		tunnelHeight = "number",
 		passageReward = "table",
+		air = "table",
 	},
 	data = {
 		travelHold = 0.8,
+		-- E44: client atmosphere while the camera's player is below `belowY` (no outdoor haze in the caverns)
+		air = { belowY = -60, density = 0.05, haze = 0 },
 		promptRange = 9,
 		wallStep = 14, -- studs per wall / rock chunk around a chamber
 		tunnelHeight = 18,

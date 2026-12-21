@@ -227,6 +227,11 @@ return function(ctx: any)
 				end, function(v)
 					S.set("skyBeams", v)
 				end)
+				toggle(l, 5, Loc.t("set.missionBeam"), function()
+					return S.get("missionBeam")
+				end, function(v)
+					S.set("missionBeam", v)
+				end)
 			end,
 		},
 		{

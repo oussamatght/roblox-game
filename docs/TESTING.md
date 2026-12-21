@@ -46,3 +46,14 @@
   ~2,500 underground parts streamed near the player, physics 60 fps.
 - Look: Edit-mode preview screenshots of villas, ravine, jungle, ruins, mine gallery, caves (sky leaks at angled
   tunnel mouths fixed; jungle and caves lit brighter).
+
+## E44 (2026-12-21)
+- Unit tests at boot: **283 passed, 0 failed** (Studio), including Guidance44.spec (5): mission order in all 18
+  worlds ending in the boss, beam config, 38 lairs (own mini-boss, place in its world, not a mission place), text.
+- Lairs (Studio, all worlds unlocked, `mbgo` each lair): **38 / 38 woke** their mini-boss; no server errors; the
+  Deep Mines grotto mini-boss stands on the cavern floor (0.4 studs above it).
+- Rewards: first kill of the Office lair (GreyButcher) → "+500 credits"; after reset, second kill → "+200"; lair
+  "resting" after a kill, wakes again after reset when a player is near.
+- Beam (Studio, client state): free roam gold "◆ 182m"; Abomination mission step 1 gold; boss step red "☠ BOSS · 431m"
+  and the guide line starts with ☠; Objective beam setting off → beam hidden, guide line kept.
+- Underground atmosphere: density 0.05, haze 0 in the Deep Mines grotto.

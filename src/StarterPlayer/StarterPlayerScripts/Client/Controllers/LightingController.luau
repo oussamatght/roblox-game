@@ -122,6 +122,13 @@ function C:Start()
 			local fog = math.clamp(math.max(weather.fog, zoneFog * 0.8), 0, 1)
 			atmosphere.Density = 0.15 + fog * 0.45 + nightFactor * 0.1
 			atmosphere.Haze = fog * 2.5
+			-- E44: under the ground (E43 caverns) the sky's haze and weather fog do not reach: thin air, no haze
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local under = Config.get("Underworld").air
+			if root and root.Position.Y < under.belowY then
+				atmosphere.Density = under.density
+				atmosphere.Haze = under.haze
+			end
 			atmosphere.Color = Color3.fromRGB(180, 190, 200):Lerp(Color3.fromRGB(30, 40, 60), nightFactor)
 			local look = Config.get("Environment").look
 			Lighting.Brightness = look.brightnessDay

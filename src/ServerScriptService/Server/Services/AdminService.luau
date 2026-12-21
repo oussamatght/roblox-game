@@ -43,6 +43,7 @@ Admin.Deps = {
 	"SupplyService",
 	"CheckpointService",
 	"UnderworldService",
+	"MiniBossService",
 }
 local svc: any
 local commands: { [string]: (Player, string?, string?) -> string } = {}
@@ -466,6 +467,45 @@ commands.uwgo = function(p, id)
 	end)
 	c:PivotTo(CFrame.new(at + Vector3.new(4, 3.5, 0)))
 	return "ok"
+end
+-- E44 mbgo <lairId>: stand 30 studs from a mini-boss lair (it wakes); mb <lairId> [reset | kill]: its state
+commands.mbgo = function(p, id)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	local at = svc.MiniBossService.spotOf(tostring(id))
+	local c = p.Character
+	if not at or not c then
+		return "unknown"
+	end
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
+	c:PivotTo(CFrame.new(at + Vector3.new(30, 4, 0)))
+	return "ok"
+end
+commands.mb = function(p, id, what)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	local lair = tostring(id)
+	if what == "reset" then
+		svc.MiniBossService.reset(lair)
+	elseif what == "kill" then
+		local z = svc.MiniBossService.mobOf(lair)
+		if not z then
+			return "not awake"
+		end
+		svc.CombatService.damage(z.entity, 1e6, { player = p, weapon = "admin", pos = z.root.Position })
+	end
+	local z = svc.MiniBossService.mobOf(lair)
+	return string.format(
+		"%s %s%s",
+		lair,
+		svc.MiniBossService.state(lair),
+		if z then " " .. tostring(z.model:GetAttribute("ZombieType")) else ""
+	)
 end
 -- uwuse: what holding the nearest entrance / way-up prompt does (the test tool cannot hold prompts)
 commands.uwuse = function(p)

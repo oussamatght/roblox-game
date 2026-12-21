@@ -270,3 +270,12 @@
 - 2026-12-21 (E43): Secret entrances are hidden from the map and counted in the profile (`story.passages`), rewarded
   once each (credits/XP in Config/Underworld).
 - 2026-12-21 (E43): Pilot on worlds 1–2 only, as asked; the other 16 maps wait for the playtest.
+- 2026-12-21 (E44): Phase 4 items that already existed were kept, not rebuilt: the gold objective beam (E15), guide
+  line, edge arrow and map/minimap target; the chain of missions per world ending in the boss (E23), its boss gate
+  (`bossReady`) and squad sharing. Phase 4 adds the red boss stage, the beam setting, width by distance, a test for
+  the order, and the missing piece: mini-bosses in the open world (their spawn weight is 0, so before E44 they only
+  appeared in Proving Ground trials).
+- 2026-12-21 (E44): Mini-bosses live in fixed **lairs** (not random spawns) so players can find, plan for and return
+  to them; lairs are placed on places no mission uses so they never block an objective.
+- 2026-12-21 (E44): "Beam toggleable": a separate Objective beam setting, because Sky beams (E23) already turns off
+  the other coloured beams and players may want one without the other.
