@@ -2,18 +2,18 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Foundation (repo, bootstrap, Net, utils, localization, tests) | in progress |
-| 1 | Data, player, economy core | not started |
-| 2 | World blockout, Fort Sentinel, streaming, day/night | not started |
-| 3 | First-person combat, weapons, ammo, inventory | not started |
-| 4 | Infected, AI, spawn director, first boss | not started |
-| 5 | Shops, base, UI/UX | not started |
-| 6 | Missions, squads, revive, events, story core | not started |
-| 7 | Ground vehicles and tanks | not started |
-| 8 | Helicopters and air operations | not started |
-| 9 | Zones C and D, Chapter 4, remaining enemies | not started |
-| 10 | AEGIS Facility and endgame | not started |
-| 11 | Polish, audio, VFX, perf, security, release | not started |
+| 0 | Foundation (repo, bootstrap, Net, utils, localization, tests) | code complete (not yet run in Studio) |
+| 1 | Data, player, economy core | code complete (not yet run in Studio) |
+| 2 | World blockout, Fort Sentinel, streaming, day/night | code complete (not yet run in Studio) |
+| 3 | First-person combat, weapons, ammo, inventory | code complete (not yet run in Studio) |
+| 4 | Infected, AI, spawn director, first boss | code complete (not yet run in Studio) |
+| 5 | Shops, base, UI/UX | code complete (not yet run in Studio) |
+| 6 | Missions, squads, revive, events, story core | code complete (not yet run in Studio) |
+| 7 | Ground vehicles and tanks | code complete (not yet run in Studio) |
+| 8 | Helicopters and air operations | code complete (not yet run in Studio) |
+| 9 | Zones C and D, Chapter 4, remaining enemies | code complete (not yet run in Studio) |
+| 10 | AEGIS Facility and endgame | code complete (not yet run in Studio) |
+| 11 | Polish, audio, VFX, perf, security, release | partial: music, achievements, leaderboards, analytics, perf monitor, remote audit done; release docs pending |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.
