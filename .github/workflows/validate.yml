@@ -1,0 +1,14 @@
+name: validate
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: ok-nick/setup-aftman@v0.4.2
+      - run: python tools/check_utf8.py
+      - run: python tools/static_check.py
+      - run: rojo build default.project.json -o build/ci.rbxlx
+      - run: selene --allow-warnings src
