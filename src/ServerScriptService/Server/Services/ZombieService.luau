@@ -1,0 +1,348 @@
+--!strict
+-- Owns zombie lifecycle: spawn (pooled models), damage/armor/plates, stun, death, cleanup. AI lives in ZombieAIService.
+local Workspace = game:GetService("Workspace")
+local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Shared = ReplicatedStorage.Shared
+local Config = require(Shared.Config)
+local Signal = require(Shared.Util.Signal)
+local Logger = require(Shared.Util.Logger)
+local Factory = require(ServerStorage.ModelFactory.Zombies)
+local Ecosystem = require(Shared.Logic.Ecosystem)
+local ZoneLogic = require(Shared.Logic.Zones)
+
+local log = Logger.new("Zombies")
+local Zs = {}
+Zs.Deps = { "CombatService", "WorldService" }
+Zs.Spawned = Signal.new() -- (z)
+Zs.Died = Signal.new() -- (z, info)
+-- Phase E20: hits pass through the ecosystem rules first (weakness, shields, adaptation); set by ZombieAIService
+Zs.DamageFilter = nil :: ((z: any, amount: number, info: any) -> number)?
+Zs.WeakFilter = nil :: ((z: any, amount: number, info: any) -> number)? -- E25 boss weak points (BossService)
+
+export type Zombie = {
+	id: number,
+	type: string,
+	cfg: any,
+	model: Model,
+	hum: Humanoid,
+	root: BasePart,
+	hp: number,
+	maxHp: number,
+	state: string,
+	stateT: number,
+	stateT0: number, -- spawn time
+	home: Vector3,
+	target: Player?,
+	targetPos: Vector3?,
+	lastSeenT: number,
+	noisePos: Vector3?,
+	noiseT: number,
+	stunnedUntil: number,
+	attackReadyT: number,
+	plates: number,
+	plateHp: number,
+	waypoints: { Vector3 }?,
+	nextTick: number,
+	lastTick: number,
+	asleep: boolean,
+	buffUntil: number,
+	entity: any,
+	fleeing: boolean,
+	busyUntil: number,
+	lastPos: Vector3,
+	lastPosT: number,
+	stuck: number,
+	nextPath: number,
+	idleSince: number,
+	extra: { [string]: any },
+	arrived: boolean,
+}
+
+local combat: any
+local folder: Folder
+local zombies: { [number]: Zombie } = {}
+local pools: { [string]: { Model } } = {}
+local nextId = 0
+local rng = Random.new()
+
+function Zs:Init(all)
+	combat = all.CombatService
+	pcall(function()
+		PhysicsService:RegisterCollisionGroup("Zombie")
+	end)
+	PhysicsService:CollisionGroupSetCollidable("Zombie", "Zombie", false)
+	folder = Instance.new("Folder")
+	folder.Name = "Zombies"
+	folder.Parent = Workspace
+end
+
+function Zs.all(): { [number]: Zombie }
+	return zombies
+end
+
+function Zs.count(): number
+	local n = 0
+	for _ in zombies do
+		n += 1
+	end
+	return n
+end
+
+function Zs.activeCount(): number
+	local n = 0
+	for _, z in zombies do
+		if z.state ~= "Dead" and not z.asleep then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function setCollision(model: Model)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CollisionGroup = "Zombie"
+		end
+	end
+end
+
+local function obtain(typeId: string, cfg: any): Model
+	local pool = pools[typeId]
+	if pool and #pool > 0 then
+		return table.remove(pool) :: Model
+	end
+	local m = Factory.build(typeId, cfg, nil, rng)
+	setCollision(m)
+	return m
+end
+
+function Zs.setState(z: Zombie, state: string)
+	if z.state ~= state then
+		z.state = state
+		z.stateT = os.clock()
+		z.model:SetAttribute("State", state)
+	end
+end
+
+local function kill(z: Zombie, info: any)
+	if z.state == "Dead" then
+		return
+	end
+	Zs.setState(z, "Dead")
+	z.hum.WalkSpeed = 0
+	z.root.Anchored = false
+	z.root.CanCollide = false
+	combat.unregister(z.entity)
+	z.model:SetAttribute("Health", 0)
+	Zs.Died:Fire(z, info)
+	-- E16: bodies stay a little longer (Config.Mayhem.corpse)
+	task.delay(Config.get("Mayhem").corpse.seconds, function()
+		zombies[z.id] = nil
+		z.model.Parent = nil
+		z.model:SetAttribute("EntityId", nil)
+		local pool = pools[z.type] or {}
+		pools[z.type] = pool
+		-- E16: golden / flung bodies (changed colours or physics) are never reused
+		if
+			#pool < (z.cfg.world and 4 or 12) -- E20: 160 creature types share the memory of the old 14
+			and not z.cfg.plates
+			and z.cfg.tier ~= "boss"
+			and not z.model:GetAttribute("NoPool")
+		then
+			table.insert(pool, z.model)
+		else
+			z.model:Destroy()
+		end
+	end)
+end
+
+-- Phase E20: world whose infected belong at a position (nil = none: the Fort, trial arenas, beyond the wall).
+-- Open country between the regions belongs to the nearest one.
+function Zs.worldAt(pos: Vector3): number?
+	local zones, eco = Config.get("Zones"), Config.get("Ecosystems")
+	local id = ZoneLogic.zoneAt(zones, pos.X, pos.Z)
+	if id then
+		return Ecosystem.worldOfZone(eco, id)
+	end
+	local b = Config.get("Outskirts").border
+	if pos.X < b.minX or pos.X > b.maxX or pos.Z < b.minZ or pos.Z > b.maxZ then
+		return nil
+	end
+	local best, bestD = nil, math.huge
+	for key, zone in zones do
+		local dx = math.max(math.abs(pos.X - zone.center[1]) - zone.size[1] / 2, 0)
+		local dz = math.max(math.abs(pos.Z - zone.center[2]) - zone.size[2] / 2, 0)
+		local d = dx * dx + dz * dz
+		local w = Ecosystem.worldOfZone(eco, key)
+		if w and d < bestD then
+			best, bestD = w, d
+		end
+	end
+	return best
+end
+
+-- opts: exact = spawn this very type (otherwise a base archetype becomes the local creature of the same kind),
+-- world = use this world's creatures, trial = owner of a trial spawn, speedMult, hpMult, sizeMult, rewardMult
+function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): Zombie?
+	if not (opts and opts.exact) then
+		local world = opts and opts.world or Zs.worldAt(position)
+		if world then
+			local eco, roll = Config.get("Ecosystems"), rng:NextNumber()
+			typeId = Ecosystem.localType(eco, Config.get("Zombies"), typeId, world, roll) or typeId
+		end
+	end
+	local cfg = Config.get("Zombies")[typeId]
+	if not cfg then
+		return nil
+	end
+	local balance = Config.get("Balance")
+	if Zs.count() >= balance.maxActiveZombies * 2 + 10 then
+		return nil
+	end
+	local model = obtain(typeId, cfg)
+	nextId += 1
+	local hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model.PrimaryPart :: BasePart
+	local size: number = opts and opts.sizeMult or 1
+	local hpMult: number = opts and opts.hpMult or 1
+	local pay: number = opts and opts.rewardMult or 1
+	local s: number = cfg.scale * size
+	if size ~= 1 then
+		model:ScaleTo(size)
+		model:SetAttribute("Scale", s)
+		model:SetAttribute("NoPool", true)
+	end
+	local z: Zombie = {
+		id = nextId,
+		type = typeId,
+		cfg = cfg,
+		model = model,
+		hum = hum,
+		root = root,
+		hp = cfg.hp * hpMult,
+		maxHp = cfg.hp * hpMult,
+		state = "Idle",
+		stateT = os.clock(),
+		stateT0 = os.clock(),
+		home = position,
+		target = nil,
+		targetPos = nil,
+		lastSeenT = 0,
+		noisePos = nil,
+		noiseT = 0,
+		stunnedUntil = 0,
+		attackReadyT = 0,
+		plates = cfg.plates or 0,
+		plateHp = cfg.plateHp or 0,
+		waypoints = nil,
+		nextTick = os.clock() + rng:NextNumber(0, 0.3),
+		lastTick = os.clock(),
+		asleep = false,
+		buffUntil = 0,
+		entity = nil,
+		fleeing = false,
+		busyUntil = 0,
+		lastPos = position,
+		lastPosT = os.clock(),
+		stuck = 0,
+		nextPath = 0,
+		idleSince = os.clock(),
+		extra = { trial = opts and opts.trial },
+		arrived = false,
+	}
+	model:SetAttribute("State", "Idle")
+	model:SetAttribute("Health", 1)
+	model:SetAttribute("Plates", z.plates)
+	model:SetAttribute("Revealed", typeId ~= "Mimic")
+	model:SetAttribute("ZombieType", typeId)
+	model:SetAttribute("Kin", cfg.kin or typeId)
+	for _, name in
+		{ "Telegraph", "Burrowed", "Enraged", "Morph", "Adapted", "Exposed", "Airborne", "Cocoon", "Asleep" }
+	do
+		model:SetAttribute(name, nil) -- pooled bodies start clean
+	end
+	hum.WalkSpeed = cfg.speed * (opts and opts.speedMult or 1)
+	hum.Health, hum.MaxHealth = 100, 100
+	root.Anchored = false
+	root.CanCollide = true
+	model.Parent = folder
+	model:PivotTo(CFrame.new(position + Vector3.new(0, 3 * s, 0)))
+	root:SetNetworkOwner(nil)
+	z.entity = combat.register({
+		model = model,
+		root = root,
+		kind = "zombie",
+		radius = 1.2 * s,
+		height = 6 * s,
+		headY = 2.3 * s,
+		armor = cfg.armor,
+		rewards = { xp = math.ceil(cfg.xp * pay), credits = math.ceil(cfg.credits * pay) },
+		alive = function()
+			return z.state ~= "Dead"
+		end,
+		takeDamage = function(amount: number, info: any)
+			if Zs.DamageFilter then
+				amount = Zs.DamageFilter(z, amount, info)
+			end
+			if Zs.WeakFilter then
+				amount = Zs.WeakFilter(z, amount, info)
+			end
+			local dmg = amount * ((cfg.weakTo and info and info.weapon and cfg.weakTo[info.weapon]) or 1)
+			if z.plates > 0 then
+				-- plates soak damage in sequence; real HP only takes a trickle until the last plate breaks
+				-- Heavy Impact shells / plate-breaker rounds strip plates faster
+				z.plateHp -= amount * ((info and info.plateBreaker) and 2.5 or 1)
+				dmg = amount * 0.1
+				if z.plateHp <= 0 then
+					local plate = model:FindFirstChild("Plate" .. z.plates)
+					if plate then
+						plate:Destroy()
+					end
+					z.plates -= 1
+					z.plateHp = cfg.plateHp or 0
+					model:SetAttribute("Plates", z.plates)
+					z.entity.armor = z.plates > 0 and cfg.armor or 0.1
+				end
+			end
+			z.hp -= dmg
+			model:SetAttribute("Health", math.max(z.hp, 0) / z.maxHp)
+			if info and info.player and not z.target then
+				z.target = info.player
+				z.lastSeenT = os.clock()
+				z.noisePos = info.pos
+			end
+			if z.hp <= 0 then
+				kill(z, info)
+				return true
+			end
+			return false
+		end,
+		stun = function(seconds: number)
+			z.stunnedUntil = os.clock() + seconds
+		end,
+	})
+	zombies[z.id] = z
+	Zs.Spawned:Fire(z)
+	return z
+end
+
+function Zs.despawn(z: Zombie)
+	if z.state ~= "Dead" then
+		combat.unregister(z.entity)
+		z.state = "Dead"
+		zombies[z.id] = nil
+		z.model:Destroy()
+	end
+end
+
+function Zs.stun(z: Zombie, seconds: number)
+	z.stunnedUntil = os.clock() + seconds
+end
+
+function Zs:Start()
+	log:info("zombie service ready")
+end
+
+return Zs
