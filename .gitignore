@@ -5,3 +5,7 @@ ServerPackages/
 *.rbxlx.lock
 *.rbxl.lock
 sourcemap.json
+_backups/
+_trash/
+build/
+test-build.rbxlx
