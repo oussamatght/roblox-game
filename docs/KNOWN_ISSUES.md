@@ -248,3 +248,8 @@
   climbed, so the gate is the only way in or out on foot.
 - The power plant's arcs are fixed bolts with sparks; they don't hurt you (decoration, like world 15's trial arcs).
 - When you enter a region right after `/worlds`, its achievement can wait until your next visit (seen once for P).
+- E29: worlds 19–20 are switched off but their data stays (Ecosystems / trials / secrets keep their `world` 19–20
+  field; their eggs now sit in world 18). The Eclipse fight was not run through in Studio (same arena code as The
+  Origin's, which spawned). The crater arena was checked by position, not by sight.
+- E29: the prompts don't work while the main menu is open (deploy first); a test with the menu open looked like a
+  broken boss gate.

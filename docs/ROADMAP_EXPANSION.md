@@ -36,7 +36,9 @@ Builds on docs/ROADMAP.md (phases 0-11 of the original build). Each phase ends w
 | E26 | Open regions for worlds 12–14: Hollow Creek (M), Genesis Biolabs (N), Stormcrest Isle (O, a floating island with a sky lift), 9 missions, boss arenas, bodiless-boss fix | Done |
 | E27 | Loot and weapons: ammo / cash / scrap / supplies dropped by killed infected, crate ammo that fits your gun, pickup feed, 9 new generated weapon meshes for 13 weapons | Done (picture not seen: Studio viewport dark) |
 | E28 | Open regions for worlds 15–17: Ironvale Power Plant (P), Blackgate Penitentiary (Q), Saltmere the Sunken City (R), 9 missions, boss arenas | Done (picture not seen: Studio viewport dark) |
-| E29 (planned) | Open regions for worlds 18–20 (the middle of the sixth row, x 0 / z 4450, is kept for world 18; The Origin's world last) | Planned |
-| E30 (planned) | Weapons: swappable sights / scopes and attachments, more weapons per world, more realistic models (ForgeGUI if credits allow, else Studio generation) | Planned |
+| E29 | The final world: the campaign ends at world 18 (worlds 19–20 switched off), The Umbra Site (S) with Eclipse, the final boss The Origin and the last easter eggs | Done (arena, travel, eggs checked by data) |
+| E30 (planned) | Weapons: attachments whose stat changes you can see (stabilizer, grip, ...), stat bars in the shop, stats checked against zombies, more realistic weapons with real scopes, 6 weapon slots + drop | Planned |
+| E31 (planned) | Vehicles: tanks / helicopters / planes need ammo and fuel, bought when they run out | Planned |
+| E32 (planned) | Input: phone touch controls, console gamepad, keyboard/mouse, accessibility | Planned |
 
 Large phases are split into sub-phases (E6a, E6b, ...) and reported separately.

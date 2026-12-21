@@ -414,3 +414,15 @@
 - Arrival films, achievements, loot tables, codex entries and map colours for P, Q, R; secrets of worlds 15–17 moved
   into their regions (battery → plant control, spoon → prison mess, seashell → harbour master).
 - Tests: 218 (new: Regions28.spec, 3 tests).
+- E29 the final world: **the campaign ends at world 18** (`Campaign.finalWorld = 18`, `Campaign.finalBoss = "TheOrigin"`).
+  Worlds 19–20 are switched off (their ecosystem / trial data is kept, not deleted); the world list, the Worlds screen,
+  the story films, `/worlds` and travel all stop at 18.
+- New region **The Umbra Site** (zone S, x 0 / z 4450, world 18, level 63+): the black Origin Spire with a beam into the
+  sky, the impact crater north of it (the final arena), Shadow Lab, Research Archive, Containment Ring, Umbra Medbay,
+  Umbra Command, glowing obelisks and ground cracks, floating shards, dead trees, Outpost S. Road and entrance from the
+  north highway.
+- Chapter 9: `final_foothold` (take the outpost, clear the site), `final_eclipse` (Shadow Lab, then Eclipse at the
+  Eclipse Chamber), `final_origin` (Origin Spire, then **The Origin** at the Origin Gate, which spawns it in the crater).
+- **Last easter eggs**: the mirror (Research Archive), the keycard (Umbra Command) and the **crown, the final egg**,
+  inside the Origin Spire.
+- Tests: 221 (new: Final29.spec, 3 tests; World/Campaign23/Regions28 specs follow `finalWorld`).

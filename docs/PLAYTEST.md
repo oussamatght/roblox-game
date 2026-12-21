@@ -312,3 +312,13 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
    appears inside. Same for `prison_*` (SolitaryBlock) and `sunken_*` (DrownedCathedral).
 4. **Travel:** Fort → Worlds → world 17 → Travel: you arrive at Saltmere's south entrance.
 5. **Secrets:** a battery in Plant Control, a spoon in the Prison Mess, a seashell in the Harbour Master's office.
+
+## E29 checks (final world 18)
+1. **18 worlds:** Fort → Worlds shows 18 worlds; `/worlds` unlocks up to 18.
+2. **Enter:** `/god`, `/worlds`, `/goto S`: the level warning, the arrival film, the region achievement. Look at the
+   black spire and its beam, the crater north of it, the obelisks, floating shards and glowing cracks.
+3. **Final boss:** run `/mission final_foothold`, `/mission final_eclipse`, `/mission final_origin` (each with `/skip`
+   until complete; worlds 17's chain must be done first), or play them. Then `/goto OriginGate`, hold E at the spire's
+   north door: The Origin appears in the crater.
+4. **Travel:** Fort → Worlds → world 18 → Travel: you arrive at the Umbra Site's south entrance.
+5. **Easter eggs:** the mirror in the Research Archive, the keycard in Umbra Command, the crown in the Origin Spire.

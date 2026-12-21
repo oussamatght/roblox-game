@@ -196,3 +196,8 @@
   inventing a swimming system; the boss brings world 17's tide hazard.
 - 2026-12-21 (E28): Building names must be unique across the whole map (mission targets and secrets find places by
   name); E28's first names ControlRoom, PumpHouse, MessHall and AdminBlock already existed and were renamed.
+- 2026-12-21 (E29): The user chose "the game ends at world 18". `Campaign.finalWorld` and `Campaign.finalBoss` drive
+  the world list, progression, `/worlds`, the films and travel; worlds 19–20 are switched off, not deleted, so turning
+  them back on is a config change. Eclipse stays world 18's region boss before The Origin.
+- 2026-12-21 (E29): The eggs of worlds 19–20 (keycard, crown) moved into world 18 so all 20 eggs stay findable; the
+  crown, the last egg, is inside the Origin Spire.

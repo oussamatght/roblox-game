@@ -29,7 +29,7 @@ Last update: 2026-12-21 (E28).
 | Regions for worlds 12–14: village M, lab N, sky island O | Done (E26) | Partly: built, entered, lift up, fall catch, travel, first island mission; lift down / boss arenas not tested |
 | A world in the sky (Sky Island, world 14) + sky lift | Done (E26) | Yes: lift up, refused while locked, fall catch |
 | Regions for worlds 15–17: power plant P, prison Q, sunken city R | Done (E28) | Partly: built, entered, travel, The Dynamo from its arena, secrets placed; pictures not seen |
-| Regions for worlds 18–20 | Missing → E29 (trial arenas only) | — |
+| Final world 18: The Umbra Site (S), The Origin, last easter eggs; campaign of 18 worlds | Done (E29) | Yes: built, chain of 3 missions, The Origin spawned at its gate, travel 18, eggs placed |
 | Ammo / cash / scrap / supplies from killed infected + pickup feed | Done (E27) | Yes: dropped, picked up by walking over, ammo-full case; picture not seen |
 | Realistic weapon meshes | Every gun has a generated mesh (its family's or, for 13 guns since E27, its own); launchers, flamethrower, arc coil and melee stay procedural | Built in Studio by script; picture not seen |
 
@@ -44,7 +44,7 @@ Last update: 2026-12-21 (E28).
 | 15 | Ironvale Power Plant | P | 54 | 3 |
 | 16 | Blackgate Penitentiary | Q | 57 | 3 |
 | 17 | Saltmere (Sunken City) | R | 60 | 3 |
-| 18–20 | Ecosystem worlds | none (Proving Ground trial) | 63–69 | boss only |
+| 18 | The Umbra Site (final) | S | 63 | 3 (ends with The Origin) |
 
 ## How to test
-See docs/PLAYTEST.md "E23 checks", "E24 checks", "E25 checks", "E26 checks", "E27 checks" and "E28 checks".
+See docs/PLAYTEST.md "E23 checks", "E24 checks", "E25 checks", "E26 checks", "E27 checks", "E28 checks" and "E29 checks".
