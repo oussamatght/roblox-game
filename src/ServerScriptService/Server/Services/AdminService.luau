@@ -40,6 +40,8 @@ Admin.Deps = {
 	"MayhemService",
 	"SecretService",
 	"ReviveService",
+	"SupplyService",
+	"CheckpointService",
 }
 local svc: any
 local commands: { [string]: (Player, string?, string?) -> string } = {}
@@ -435,6 +437,45 @@ commands.perf = function()
 	)
 end
 -- E39: missionbot campaign [steps] | side | status | stop: Studio-only mission test bot (ServerStorage/DevTools)
+-- E41: use the nearest vehicle's Refuel / Reload prompt (the test tool cannot press prompt keys)
+commands.supplyload = function(p)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	return svc.SupplyService.testLoad(p)
+end
+-- E42 cpguide <world|off>: point the guide at a world checkpoint; cpgo <world>: stand at it
+commands.cpguide = function(p, n)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	svc.CheckpointService.testGuide(p, tonumber(n))
+	return "ok"
+end
+-- cpuse <world>: what holding the flag's prompt does (the test tool cannot hold prompts)
+commands.cpuse = function(p, n)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	return tostring(svc.CheckpointService.use(p, tonumber(n) or 1))
+end
+-- cpsaved: the saved checkpoint in the profile
+commands.cpsaved = function(p)
+	local prof = svc.DataService.get(p)
+	local c = prof and prof.checkpoint
+	return c and string.format("world %s at %.0f %.0f %.0f", tostring(c.world), c.x, c.y, c.z) or "none"
+end
+commands.cpgo = function(p, n)
+	local at = svc.CheckpointService.spotOf(tonumber(n) or 1)
+	local c = p.Character
+	if not at or not c then
+		return "no checkpoint"
+	end
+	svc.AntiExploitService.exempt(p, 3)
+	c:PivotTo(CFrame.new(at + Vector3.new(5, 3, 0)))
+	return "ok"
+end
+
 -- E40: check the downed flow alone in Studio (normally a downed state needs a second player)
 commands.downme = function(p, what)
 	if not RunService:IsStudio() then

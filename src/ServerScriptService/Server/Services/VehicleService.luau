@@ -39,6 +39,7 @@ Vehicles.Deps = {
 Vehicles.Destroyed = Signal.new() -- (vehicle)
 Vehicles.Spawned = Signal.new() -- (vehicle)
 Vehicles.Winched = Signal.new() -- (operator, targetModel) a rooftop survivor was winched aboard
+Vehicles.SupplyPrompt = Signal.new() -- (player, vehicle) E41: the Refuel / Reload prompt was used (SupplyService)
 
 local data, economy, combat, vitals, inv, ammo, noise, anti, interact, prog: any
 local folder: Folder
@@ -761,6 +762,30 @@ function Vehicles.spawn(id: string, cf: CFrame, owner: Player?): Vehicle?
 			Net.fire(player, "OpenScreen", "Warehouse", { trunk = v.uid })
 		end)
 	end
+	do
+		-- E41: load a carried supply crate (SupplyService checks the crate, the kind and who may load it)
+		local sc = Config.get("Supplies").carry
+		local att = Instance.new("Attachment")
+		att.Name = "Supply"
+		att.Position = Vector3.new(cfg.size[1] / 2 + 0.4, 0, 0)
+		att:SetAttribute("LocKey", "veh.supply")
+		att:SetAttribute("ActionKey", "supply.load")
+		att.Parent = chassis
+		local sp = Instance.new("ProximityPrompt")
+		sp.Name = "SupplyPrompt"
+		sp.MaxActivationDistance, sp.RequiresLineOfSight, sp.HoldDuration =
+			sc.promptRange, false, sc.promptHold
+		sp.UIOffset = Vector2.new(0, -40)
+		-- shown next to the Enter prompt (its own key: Reload, set on the client; guns are away while carrying)
+		sp.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
+		sp:SetAttribute("OwnKey", true)
+		sp.Parent = att
+		sp.Triggered:Connect(function(player)
+			if not v.dead then
+				Vehicles.SupplyPrompt:Fire(player, v)
+			end
+		end)
+	end
 	publishFlags(v)
 	model:SetAttribute("TurretYaw", 0)
 	model:SetAttribute("TurretPitch", 0)
@@ -880,6 +905,20 @@ local function rearmNeeds(v: Vehicle): { Need }
 		end
 	end
 	return out
+end
+
+-- E41: what a vehicle is missing of one supply kind ("fuel" | an ammo type), and filling it (SupplyService)
+function Vehicles.supplyMissing(v: Vehicle, kind: string): number
+	if kind == "fuel" then
+		return math.max(0, math.floor(v.cfg.fuel - v.fuel))
+	end
+	local n = 0
+	for _, need in rearmNeeds(v) do
+		if need.ammo == kind then
+			n += need.rounds
+		end
+	end
+	return n
 end
 
 local function pilotFire(v: Vehicle, player: Player, kind: string, target: Vector3)
@@ -1152,6 +1191,10 @@ local function service(player: Player, what: string): (boolean, string?)
 		if worst then
 			v.comps[worst].hp = math.max(v.comps[worst].hp, v.comps[worst].max * 0.5)
 		end
+	elseif (what == "refuel" or what == "resupply") and not Config.get("Supplies").carry.fieldFromReserve then
+		return false, "crates" -- E41: vehicles are filled from carried crates only
+	elseif (what == "rearm") and not Config.get("Supplies").carry.serviceRearm then
+		return false, "crates"
 	elseif what == "refuel" then
 		local st = ammo.get(player)
 		local need = math.floor(v.cfg.fuel - v.fuel)
@@ -1217,12 +1260,16 @@ local function service(player: Player, what: string): (boolean, string?)
 		for _, c in v.comps do
 			cost += math.floor((c.max - c.hp) * cfg.repair.garageCostPerHp * 0.5)
 		end
-		-- E22: a full service also rearms, at the rearm price
-		local needs = rearmNeeds(v)
+		-- E22: a full service also rearms, at the rearm price (E41: only with Supplies.carry.serviceRearm; otherwise
+		-- fuel and ammo come from carried crates and the Garage only repairs)
+		local refill = Config.get("Supplies").carry.serviceRearm
+		local needs = if refill then rearmNeeds(v) else {}
 		for _, n in needs do
 			cost += math.ceil(n.rounds * (cfg.gunnery.rearmPrice[n.ammo] or 0))
 		end
-		cost += math.max(0, math.floor(v.cfg.fuel - v.fuel)) * cfg.gunnery.fuelPrice -- E31: fuel is paid for
+		if refill then
+			cost += math.max(0, math.floor(v.cfg.fuel - v.fuel)) * cfg.gunnery.fuelPrice -- E31: fuel is paid for
+		end
 		if cost > 0 and not economy.spend(player, "credits", cost, "garage:" .. v.id) then
 			return false, "funds"
 		end
@@ -1230,7 +1277,9 @@ local function service(player: Player, what: string): (boolean, string?)
 		for _, c in v.comps do
 			c.hp = c.max
 		end
-		v.fuel = v.cfg.fuel
+		if refill then
+			v.fuel = v.cfg.fuel
+		end
 		for _, n in needs do
 			n.fill(n.rounds)
 		end
@@ -1340,6 +1389,24 @@ end
 
 -- One hit of creature `z` on the hull (mult = the attack's strength). The caller checked the reach; the cooldown per
 -- attacker is enforced here. Returns the damage dealt.
+function Vehicles.supplyFill(v: Vehicle, kind: string, amount: number)
+	if kind == "fuel" then
+		v.fuel = math.min(v.cfg.fuel, v.fuel + amount)
+		v.fuelWarned = nil
+	else
+		local left = amount
+		for _, need in rearmNeeds(v) do
+			if need.ammo == kind and left > 0 then
+				local n = math.min(left, need.rounds)
+				need.fill(n)
+				left -= n
+			end
+		end
+	end
+	publishFlags(v)
+	pushState(v)
+end
+
 function Vehicles.strike(v: Vehicle, z: any, mult: number): number
 	local now = os.clock()
 	if v.dead or now - (v.struck[z.id] or 0) < Config.get("VehicleThreat").attackerCooldown then
@@ -1802,6 +1869,10 @@ function Vehicles:Start()
 		local ok, why = service(player, what)
 		-- E22: rearming is also asked from the driver's seat (Reload key), where there is no screen to show the result
 		if what == "rearm" then
+			if not ok and why == "crates" then
+				Net.fire(player, "Notify", "veh.rearm.crates") -- E41: carry a crate to the vehicle instead
+				return ok, why
+			end
 			if not ok and why == "range" then
 				-- E31: away from a service point, R pours in your own fuel canisters and loads your own ammo
 				local fueled = service(player, "refuel")

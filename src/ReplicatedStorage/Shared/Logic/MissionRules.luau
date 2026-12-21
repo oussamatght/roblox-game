@@ -66,9 +66,20 @@ function R.wiped(members: { { dead: boolean, downed: boolean } }): boolean
 	return true
 end
 
+-- E41: the objective a run starts at: a saved checkpoint inside the mission, else the first one.
+function R.resumeIndex(def: any, saved: any): number
+	if type(saved) == "number" and saved >= 1 and saved <= #def.objectives and saved == math.floor(saved) then
+		return saved
+	end
+	return 1
+end
+
 -- The failure conditions that apply to a mission, in a stable order, for the briefing screen.
 function R.failConditions(def: any, rules: any): { string }
-	local out = { "wipe" }
+	local out = {}
+	if rules.wipeFails then
+		table.insert(out, "wipe")
+	end
 	if R.timeLimit(def, rules) > 0 then
 		table.insert(out, "time")
 	end

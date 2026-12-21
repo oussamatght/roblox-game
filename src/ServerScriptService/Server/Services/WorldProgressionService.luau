@@ -33,6 +33,7 @@ Campaign.Deps = {
 
 local data, boss, missions, vehicles, ammo, inv, guard, cine: any
 local trials: any = nil -- set by TrialService (it depends on this service)
+local checkpoints: any = nil -- E42: set by CheckpointService (it depends on this service)
 
 local function camp(): any
 	return Config.get("Campaign")
@@ -157,6 +158,11 @@ local function nextStep(player: Player): any
 	if not profile or not save then
 		return nil
 	end
+	-- E42: after a mission, first the world's checkpoint (save your place), then the next mission
+	local cp = checkpoints and checkpoints.guideFor(player)
+	if cp then
+		return cp
+	end
 	for n = 1, final() do
 		if not WorldProgression.isUnlocked(save, n) then
 			return nil
@@ -259,6 +265,10 @@ end
 
 function Campaign.setTrials(t: any)
 	trials = t
+end
+
+function Campaign.setCheckpoints(c: any)
+	checkpoints = c
 end
 
 -- ---------------------------------------------------------------------------------------------------------------

@@ -55,6 +55,7 @@ function S.default(): any
 			ending = "",
 			endings = {},
 			replay = {},
+			resume = {}, -- E41: { [missionId] = objective index reached } (checkpoint after a failed / left run)
 		},
 		skills = { class = "Assault", points = 0, unlocked = {} },
 		reputation = { Command = 0, Armory = 0, Garage = 0, Medical = 0, Pilots = 0 },
@@ -66,6 +67,8 @@ function S.default(): any
 		outposts = {},
 		storage = {}, -- Phase E3 warehouse: { [itemId] = count }
 		cosmetic = { helmet = "", vest = "" }, -- Phase E3 equipped operator gear
+		supplies = { have = {}, left = {} }, -- E41 vehicle supply crates: count per crate id, rest in the opened one
+		checkpoint = { world = 0, x = 0, y = 0, z = 0 }, -- E42: the last world checkpoint used (world 0 = none)
 		vehiclePaint = {}, -- Phase E5: { [vehicleId] = { owned = { [paintId] = true }, current = paintId } }
 		attachments = {}, -- Phase E30: { [weaponId] = { [slot] = attachmentId } } fitted attachments, saved
 		trunks = {}, -- Phase E5: { [vehicleId] = { [itemId] = count } } saved trunk contents per vehicle type

@@ -78,7 +78,7 @@ return function(t)
 			rules
 		)
 		t.ok(
-			table.find(fails, "wipe")
+			(table.find(fails, "wipe") ~= nil) == rules.wipeFails
 				and table.find(fails, "time")
 				and table.find(fails, "escort")
 				and table.find(fails, "convoy"),

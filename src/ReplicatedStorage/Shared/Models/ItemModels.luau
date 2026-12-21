@@ -307,6 +307,48 @@ BUILD.crate = function(c)
 	end
 end
 
+-- Phase E41 vehicle supply crates (Config/Supplies): carried in the hand and shown in the Garage. Each well under
+-- the 40-part prop budget.
+BUILD.FUEL_CAN = function(c) -- jerry can
+	box(c, Vector3.new(1.3, 1.6, 0.6), COL.red, MAT.Metal)
+	part(c, Vector3.new(1.32, 0.12, 0.62), at(0, 0.3, 0), rgb(140, 28, 28), MAT.Metal) -- pressed rib
+	part(c, Vector3.new(0.9, 0.16, 0.24), at(-0.1, 0.95, 0), COL.dark, MAT.Metal) -- handle
+	cyl(c, 0.12, 0.3, at(0.45, 0.95, 0) * CFrame.Angles(0, 0, math.rad(-30)), COL.steel, MAT.Metal) -- spout
+end
+BUILD.FUEL_DRUM = function(c)
+	cyl(c, 0.75, 1.9, CFrame.new(), COL.blue, MAT.Metal)
+	for _, y in { -0.55, 0.55 } do
+		cyl(c, 0.78, 0.1, at(0, y, 0), rgb(48, 98, 150), MAT.Metal) -- rolling hoops
+	end
+	cyl(c, 0.12, 0.08, at(0.35, 0.98, 0), COL.steel, MAT.Metal) -- cap
+	cyl(c, 0.6, 0.5, at(0, 0, 0), COL.amber, MAT.SmoothPlastic) -- hazard band
+end
+BUILD.MG_BELTS = function(c) -- ammo can with a belt
+	box(c, Vector3.new(1.4, 0.9, 0.7), COL.olive, MAT.Metal)
+	part(c, Vector3.new(1.42, 0.1, 0.72), at(0, 0.4, 0), COL.darkOlive, MAT.Metal) -- lid
+	part(c, Vector3.new(0.6, 0.1, 0.16), at(0, 0.52, 0), COL.black) -- handle
+	for i = 0, 4 do
+		part(c, Vector3.new(0.1, 0.3, 0.1), at(-0.4 + i * 0.2, 0.62, 0.38), COL.brass, MAT.Metal) -- belt rounds
+	end
+end
+BUILD.SHELL_CRATE = function(c)
+	box(c, Vector3.new(1.8, 0.9, 1.0), COL.wood, MAT.Wood)
+	part(c, Vector3.new(1.84, 0.14, 1.04), at(0, 0.3, 0), COL.wood:Lerp(COL.black, 0.3), MAT.Wood)
+	for _, x in { -0.5, 0, 0.5 } do -- shell noses poking out of the open lid
+		cyl(c, 0.16, 0.5, at(x, 0.55, 0), COL.brass, MAT.Metal)
+	end
+	part(c, Vector3.new(0.5, 0.2, 0.04), at(0, -0.05, 0.52), COL.amber) -- stencil plate
+end
+BUILD.ROCKET_POD = function(c)
+	box(c, Vector3.new(0.9, 0.9, 1.8), COL.steel, MAT.Metal)
+	for _, x in { -0.22, 0.22 } do
+		for _, y in { -0.22, 0.22 } do
+			cyl(c, 0.14, 0.12, at(x, y, 0.9) * CFrame.Angles(math.rad(90), 0, 0), COL.black) -- tube mouths
+		end
+	end
+	part(c, Vector3.new(0.92, 0.12, 0.6), at(0, 0.3, -0.5), COL.red) -- warning band
+end
+
 -- 3D preview for a shop offer / item. Returns nil for things with their own models (weapons: use Prefabs).
 function M.forItem(kind: string, id: string, cosmetic: any?): Model?
 	if kind == "cosmetic" and cosmetic then

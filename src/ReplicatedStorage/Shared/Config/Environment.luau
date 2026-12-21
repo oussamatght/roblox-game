@@ -148,11 +148,11 @@ return {
 			sunColor = { 255, 236, 205 }, -- ColorShift_Top: warm sunlight
 			bounceColor = { 40, 38, 30 }, -- ColorShift_Bottom
 			ambientDay = { 70, 74, 82 },
-			ambientNight = { 12, 16, 28 },
+			ambientNight = { 40, 46, 62 }, -- E42: lighter nights (was 12, 16, 28)
 			outdoorDay = { 120, 120, 118 },
-			outdoorNight = { 14, 18, 32 },
+			outdoorNight = { 50, 56, 74 }, -- E42 (was 14, 18, 32)
 			brightnessDay = 3,
-			brightnessNightDrop = 2.3,
+			brightnessNightDrop = 1.4, -- E42 (was 2.3)
 			atmosphereOffset = 0.15,
 			atmosphereGlare = 0.4,
 			atmosphereDecay = { 106, 112, 125 },

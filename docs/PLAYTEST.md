@@ -385,3 +385,14 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
    Press it (Left Alt frees the mouse, or Pause menu → Rejoin teammate): you arrive next to player 2.
 5. Down both players: both die normally (nobody left to revive).
 6. Solo in Studio: admin `downme` downs you as if a teammate were there; `downme off` ends it.
+
+## E41 checks (crates)
+1. Garage → Ammo & Fuel → Buy a Fuel can → Carry. Walk to YOUR vehicle (bought, not a test drive).
+2. Hold R (ButtonX) on the "Refuel" prompt at its side: the tank fills; what is left stays in the can.
+3. Try a Shell crate on a car: "does not take" message. X puts the crate away.
+
+## E42 checks (checkpoints and missions)
+1. Finish a mission: the guide says "Save at the World N checkpoint". Follow the beam, hold "Save here".
+2. Leave the game, join again (published place): you start at the flag.
+3. World 1 "First Horde": zombies come to the Command point; shoot them; the timer runs while the point is clear.
+4. World 1 "The Abomination": step 2 marker is the switch at the Mall's door; hold Use there.

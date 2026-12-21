@@ -30,6 +30,9 @@ local function interactKey(): Enum.KeyCode?
 end
 
 local function applyPromptKey(p: ProximityPrompt)
+	if p:GetAttribute("OwnKey") then
+		return -- E41: supply prompts use the Reload key (SupplyController)
+	end
 	local k = interactKey()
 	if k then
 		p.KeyboardKeyCode = k

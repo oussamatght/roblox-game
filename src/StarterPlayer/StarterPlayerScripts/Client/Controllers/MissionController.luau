@@ -237,6 +237,12 @@ local function resolveNext()
 			end
 		end
 		nextText = Loc.t("guide.next.boss", { boss = Loc.t("zombie." .. tostring(n.boss)) })
+	elseif n.kind == "checkpoint" then
+		-- E42: after a mission, the world's checkpoint flag (save your place there)
+		if typeof(n.pos) == "Vector3" then
+			nextPos = n.pos
+		end
+		nextText = Loc.t("guide.next.checkpoint", { n = n.world })
 	elseif n.kind == "trial" then
 		nextText = Loc.t(
 			"guide.next.trial",

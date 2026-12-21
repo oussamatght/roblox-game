@@ -24,15 +24,18 @@ Death.Deps = {
 	"AntiExploitService",
 	"VitalsService",
 }
+Death.LazyDeps = { "CheckpointService" } -- E42: respawn at the world checkpoint
 Death.Died = Signal.new() -- (player, report)
 
 local data, economy, inv, shelter, anti, vitals: any
+local services: any
 local pending: { [Player]: { at: Vector3?, weakened: number } } = {}
 
 function Death:Init(all)
 	data, economy, inv, shelter =
 		all.DataService, all.EconomyService, all.InventoryService, all.ShelterService
 	anti, vitals = all.AntiExploitService, all.VitalsService
+	services = all
 end
 
 local function cfg(): any
@@ -131,6 +134,10 @@ local function onDied(player: Player, pos: Vector3?)
 	end
 	local dropped = (mode.dropItems and pos) and dropCache(player, pos :: Vector3) or 0
 	local at = Coop.respawnPoint(mode, pos, shelter.securedSpots())
+	local cps = services.CheckpointService
+	if not at and cps then
+		at = cps.respawnAt(player, pos) -- E42: died in the world of your checkpoint: back at the flag
+	end
 	pending[player] = { at = at, weakened = mode.weakened }
 	local report = {
 		mode = id,

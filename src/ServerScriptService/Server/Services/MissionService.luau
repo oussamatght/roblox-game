@@ -1,6 +1,7 @@
 --!strict
 -- Missions: availability, start/abandon, objective tracking (Logic/Mission), squad-shared progress, waves, pickups,
 -- rewards, reputation and story progression. One active mission per squad; the starter is the run's owner.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,6 +65,11 @@ type Run = {
 	escort: Escort?,
 	limit: number,
 	wipedSince: number?,
+	waiting: boolean?, -- E41: the squad is wiped; the run waits for them at the same objective
+	wave: { any }?, -- E42: defend / restore wave zombies (they march on the point)
+	contestedAt: number?, -- E42: last time a wave zombie hit the point
+	contestNote: number?,
+	bossPush: number?,
 }
 local NEST_HP = 1400
 local NEST_SMALL_ARMS = 0.12 -- nests barely notice bullets: bring explosives or a vehicle
@@ -141,13 +147,59 @@ function Missions.availability(player: Player, id: string): (boolean, string?)
 	return true, nil
 end
 
+-- E42: where an objective without a named place is: the switch to use (the Interactable with that id nearest to the
+-- mission's previous place), or the boss (alive: where it is; else the door that wakes it). Owner: "I went to the
+-- gold mark and nothing happened" - the "use" step had no marker, so the guide kept pointing at the building.
+local function placeOf(run: Run, o: any): Vector3?
+	if o.kind == "interact" and type(o.id) == "string" then
+		local near: Vector3? = nil
+		for i = run.state.index - 1, 1, -1 do
+			local prev = run.def.objectives[i]
+			if prev and prev.poi then
+				near = Pois.get(prev.poi)
+				break
+			end
+		end
+		local best, bestD = nil, math.huge
+		for _, part in CollectionService:GetTagged("Interactable") do
+			if part:IsA("BasePart") and part:GetAttribute("InteractId") == o.id then
+				local d = near
+						and (
+							Vector3.new(part.Position.X, 0, part.Position.Z)
+							- Vector3.new(near.X, 0, near.Z)
+						).Magnitude
+					or 0
+				if d < bestD then
+					best, bestD = part.Position, d
+				end
+			end
+		end
+		return best
+	elseif o.kind == "boss" and type(o.boss) == "string" then
+		local b = boss.activeOf and boss.activeOf(o.boss)
+		if b and b.z and b.z.root then
+			return b.z.root.Position
+		end
+		for id, a in boss.ARENAS or {} do
+			if a.boss == o.boss then
+				for _, part in CollectionService:GetTagged("Interactable") do
+					if part:IsA("BasePart") and part:GetAttribute("InteractId") == id then
+						return part.Position
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
 local function snapshot(run: Run?): any
 	if not run then
 		return nil
 	end
 	local o = Mission.current(run.state)
 	local e = run.escort
-	local target = o and o.poi and Pois.get(o.poi) or nil
+	local target = o and (if o.poi then Pois.get(o.poi) else placeOf(run, o)) or nil
 	if e then
 		target = e.to
 	end
@@ -203,26 +255,70 @@ end
 
 local feed: (Run, any) -> ()
 
-local function spawnWave(centre: Vector3, size: number)
-	local roster = { "Walker", "Walker", "Runner", "Walker", "Crawler", "Runner", "Brute", "Toxic" }
-	for i = 1, size do
+local ground: (Vector3) -> Vector3
+
+-- E42: an open spot on the ring around a defended point: not on a roof, not inside a building (the old ring spawned
+-- zombies inside the Fort hangar, where they stood still)
+local function waveSpot(centre: Vector3, minR: number, maxR: number): Vector3
+	local s = rules().siege
+	local base = ground(centre)
+	local pos = centre
+	for _ = 1, 10 do
 		local a = rng:NextNumber(0, math.pi * 2)
+		pos = centre + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(minR, maxR)
+		local g = ground(pos)
+		if g.Y - base.Y <= s.maxStep then
+			return g + Vector3.new(0, 3, 0)
+		end
+	end
+	return pos + Vector3.new(0, 3, 0)
+end
+
+-- run (E42): defend / restore waves march on the point and hit it instead of only "hearing" it
+local function spawnWave(centre: Vector3, size: number, run: Run?)
+	local roster = { "Walker", "Walker", "Runner", "Walker", "Crawler", "Runner", "Brute", "Toxic" }
+	local s = rules().siege
+	for i = 1, size do
 		-- underground halls are small: spawn inside them instead of on the surface ring
 		local under = centre.Y < -1
-		local pos = centre
-			+ Vector3.new(math.cos(a), 0, math.sin(a)) * (under and rng:NextNumber(18, 40) or rng:NextNumber(
-				45,
-				70
-			))
-			+ Vector3.new(0, 3, 0)
+		local pos = if under
+			then centre + Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)).Unit * rng:NextNumber(
+				18,
+				40
+			) + Vector3.new(0, 3, 0)
+			else waveSpot(centre, s.spawnMin, s.spawnMax)
 		local z = zs.spawn(roster[rng:NextInteger(1, math.min(#roster, 3 + i))], pos)
 		if z then
 			z.noisePos, z.noiseT = centre, os.clock()
+			if run then
+				-- a point inside the Fort (safe zone) is still fought over: these zombies can be shot there
+				if z.entity then
+					z.entity.immuneInSafe = false
+				end
+				z.extra.siegeGoal = centre
+				z.extra.siegeRadius = s.radius
+				z.extra.siegeHit = function()
+					run.contestedAt = os.clock()
+				end
+				run.wave = run.wave or {}
+				table.insert(run.wave :: { any }, z)
+			end
 		end
 	end
 end
 
-local function ground(p: Vector3): Vector3
+-- the march ends with the objective (survivors become normal zombies again)
+local function releaseWave(run: Run)
+	for _, z in run.wave or {} do
+		if z.extra then
+			z.extra.siegeGoal, z.extra.siegeHit = nil, nil
+		end
+	end
+	run.wave = nil
+	run.contestedAt = nil
+end
+
+ground = function(p: Vector3): Vector3
 	local hit = Workspace:Raycast(
 		p + Vector3.new(0, p.Y < -1 and 6 or 80, 0),
 		Vector3.new(0, -200, 0),
@@ -635,6 +731,7 @@ end
 local function finish(run: Run, ok: boolean, reason: string?)
 	runs[run.owner] = nil
 	clearItems(run)
+	releaseWave(run)
 	director.setMissionStage(0)
 	local id = run.state.id
 	local players = squad.members(run.owner)
@@ -672,6 +769,7 @@ local function finish(run: Run, ok: boolean, reason: string?)
 			progression.addXp(p, r.xp, "mission")
 			prof.stats.missions += 1
 			prof.story.missions[id] = true
+			prof.story.resume[id] = nil
 			if not run.def.main then
 				prof.story.replay[id] = os.time() + cfg.replay.cooldown
 			end
@@ -712,6 +810,15 @@ feed = function(run: Run, e: any)
 			finish(run, true)
 			return
 		end
+		-- E41: checkpoint: a run that still ends later (time, leaving the game) restarts at this objective
+		if rules().checkpoints then
+			for _, p in squad.members(run.owner) do
+				local prof = data.get(p)
+				if prof then
+					prof.story.resume[run.state.id] = run.state.index
+				end
+			end
+		end
 		enter(run)
 	end
 	push(run)
@@ -750,6 +857,17 @@ function Missions.start(player: Player, id: string, force: boolean?): (boolean, 
 		limit = Rules.timeLimit(def, rules()),
 		wipedSince = nil,
 	}
+	-- E41: continue from the owner's checkpoint (objectives before it count as done)
+	local prof = data.get(player)
+	if rules().checkpoints and prof then
+		local at = Rules.resumeIndex(def, prof.story.resume[id])
+		if at > 1 then
+			run.state.index = at
+			for _, p in squad.members(player) do
+				Net.fire(p, "Notify", "mission.resumed", { n = at, total = #def.objectives })
+			end
+		end
+	end
 	runs[player] = run
 	enter(run)
 	push(run)
@@ -847,28 +965,44 @@ local function ownerLeft(run: Run)
 end
 
 -- Phase E8: failure checks shared by every mission (time limit, squad wipe, lost escort/convoy).
-local function failCheck(run: Run, players: { Player }): string?
+-- E41: a wipe no longer fails the run (unless MissionRules.wipeFails): the run waits, its clock stopped, until
+-- someone is back up; each wipe adds time for the walk back.
+local function failCheck(run: Run, players: { Player }, dt: number): string?
 	if run.state.status == "failed" then
 		return run.state.reason or "abandon"
 	end
-	if run.limit > 0 and os.clock() - run.startedAt >= run.limit then
-		return "time"
-	end
 	local cfg = rules()
-	if cfg.wipeFails then
-		local states = {}
-		for _, p in players do
-			local r = alive(p)
-			table.insert(states, { dead = r == nil, downed = p:GetAttribute("Downed") == true })
-		end
-		if Rules.wiped(states) then
-			run.wipedSince = run.wipedSince or os.clock()
-			if os.clock() - (run.wipedSince :: number) >= cfg.wipeGrace then
+	local states = {}
+	for _, p in players do
+		local r = alive(p)
+		table.insert(states, { dead = r == nil, downed = p:GetAttribute("Downed") == true })
+	end
+	if Rules.wiped(states) then
+		run.wipedSince = run.wipedSince or os.clock()
+		if os.clock() - (run.wipedSince :: number) >= cfg.wipeGrace then
+			if cfg.wipeFails then
 				return "wipe"
 			end
-		else
-			run.wipedSince = nil
+			if not run.waiting then
+				run.waiting = true
+				if run.limit > 0 then
+					run.limit += cfg.wipeReturnSeconds
+				end
+				for _, p in players do
+					Net.fire(p, "Notify", "mission.wipeWait", { name = run.def.nameKey })
+				end
+			end
 		end
+	else
+		run.wipedSince = nil
+		run.waiting = nil
+	end
+	if run.waiting then
+		run.startedAt += dt -- the mission clock stops while the squad is down
+		return nil
+	end
+	if run.limit > 0 and os.clock() - run.startedAt >= run.limit then
+		return "time"
 	end
 	return nil
 end
@@ -885,10 +1019,13 @@ local function tick(dt: number)
 			continue
 		end
 		local players = squad.members(owner)
-		local why = failCheck(run, players)
+		local why = failCheck(run, players, dt)
 		if why then
 			finish(run, false, why)
 			continue
+		end
+		if run.waiting then
+			continue -- frozen until someone is back up (escort, convoy, waves wait too)
 		end
 		local centre = o.poi and Pois.get(o.poi)
 		local inside = false
@@ -915,11 +1052,38 @@ local function tick(dt: number)
 			feed(run, { kind = "reach", poi = o.poi })
 		elseif o.kind == "restore" or o.kind == "defend" then
 			director.setMissionStage(2)
-			feed(run, { kind = "tick", dt = dt, inside = inside })
-			if inside and centre and os.clock() >= run.nextWave then
+			-- E42: zombies at the point stop the clock until they are cleared
+			local contested = run.contestedAt ~= nil
+				and os.clock() - run.contestedAt < rules().siege.contestHold
+			if contested and inside and os.clock() >= (run.contestNote or 0) then
+				run.contestNote = os.clock() + rules().siege.noticeEvery
+				for _, p in players do
+					Net.fire(p, "Notify", "mission.contested")
+				end
+			end
+			local index = run.state.index
+			feed(run, { kind = "tick", dt = dt, inside = inside and not contested })
+			if run.state.index ~= index or run.state.status ~= "active" then
+				releaseWave(run)
+			elseif inside and centre and os.clock() >= run.nextWave then
 				local waves = o.waves or 4
 				run.nextWave = os.clock() + (o.seconds or 60) / waves
-				spawnWave(centre, balance.missionWaveSize)
+				-- no new wave while the point is held by zombies or too many of them are still up
+				local up = 0
+				for _, z in run.wave or {} do
+					if z.state ~= "Dead" then
+						up += 1
+					end
+				end
+				if not contested and up < balance.missionWaveSize * rules().siege.maxWaves then
+					spawnWave(centre, balance.missionWaveSize, run)
+				end
+			end
+		elseif o.kind == "boss" then
+			-- E42: the guide follows the boss while it walks
+			if os.clock() >= (run.bossPush or 0) then
+				run.bossPush = os.clock() + 2
+				push(run)
 			end
 		elseif o.kind == "deliver" and atFort then
 			feed(run, { kind = "deliver" })

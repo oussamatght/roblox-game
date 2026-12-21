@@ -299,3 +299,13 @@
   solved through the same server code a player uses, not by pressing keys.
 - From world 12 on, a player who only plays main missions is near the required level; kills and side missions add
   more. Checked by unit test, not by a real playthrough.
+
+## E41–E42
+- The test tool cannot hold ProximityPrompts or press keys in the game. Loading a crate and saving at a checkpoint
+  were tested through the same server functions (admin `supplyload`, `cpuse`), not by holding the prompt. Hold them
+  by hand once in Play mode.
+- "Start at your checkpoint after rejoining" needs a real save (DataStore). In Studio the profile is temporary; the
+  save/load of the checkpoint has a unit test, and the respawn-at-flag path was seen in Studio.
+- Crate loading with 2 players (squad mate's vehicle) not tested.
+- Players stay protected inside the Fort during a Fort defend mission (safe zone): easy, but they cannot die there.
+- The first-person view of the held crate was not checked on a phone screen.

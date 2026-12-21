@@ -298,6 +298,9 @@ function Weapon:Start()
 		if role and role ~= "Passenger" then
 			return
 		end
+		if player:GetAttribute("Carrying") then
+			return -- E41: both hands on a supply crate
+		end
 		fire(player, dir, clientTime, aiming)
 	end)
 	Net.on("Reload", reload)

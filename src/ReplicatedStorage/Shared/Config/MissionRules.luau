@@ -6,6 +6,9 @@ return {
 		timeLimits = "table",
 		wipeFails = "boolean",
 		wipeGrace = "number",
+		wipeReturnSeconds = "number",
+		checkpoints = "boolean",
+		siege = "table",
 		retryDelay = "number",
 		replay = "table",
 		escort = "table",
@@ -25,8 +28,27 @@ return {
 			extract = 900,
 			bosshunt = 1800,
 		},
-		wipeFails = true, -- the whole squad dead or downed fails the run (solo: dying fails it)
-		wipeGrace = 4, -- seconds every squad member must stay dead/downed before the run fails
+		-- E41 (owner: "when I die or the team dies the mission must not fail, just return and finish where we
+		-- stopped"): a wipe no longer fails the run. It waits at the same objective; its clock stops while everyone is
+		-- down, and each wipe adds `wipeReturnSeconds` for the walk back from the respawn point.
+		wipeFails = false,
+		wipeGrace = 4, -- seconds every squad member must stay dead/downed to count as a wipe
+		wipeReturnSeconds = 180,
+		-- the objective reached is saved per player; a run that still ends (time, leaving the game) restarts there
+		checkpoints = true,
+		-- E42 defend / restore waves (owner: "the monsters stop in the hangar, they don't attack what I defend"): wave
+		-- zombies march on the point (never spawned on a roof or inside a building) and hit it; while they are at the
+		-- point the timer stops (`contestHold` s after the last hit) until the squad clears them. Inside the Fort (a safe
+		-- zone) wave zombies can still be shot; players there stay protected as everywhere in the Fort.
+		siege = {
+			radius = 9,
+			contestHold = 1.5,
+			noticeEvery = 10,
+			spawnMin = 45,
+			spawnMax = 70,
+			maxStep = 5,
+			maxWaves = 2, -- at most this many waves' worth of wave zombies alive at once
+		},
 		retryDelay = 5, -- seconds after a failure before the same squad may start it again
 		-- side missions can be replayed after a cooldown for reduced rewards; main missions are played once
 		replay = { cooldown = 600, credits = 0.5, xp = 0.5, tokens = 0, rep = 0 },

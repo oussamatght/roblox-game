@@ -547,3 +547,34 @@
 - Alone, or when nobody is left standing, a downed player dies normally (as before).
 - Auto-start no longer starts a mission for a downed or dead player lying in the beam (it failed again and again).
 - Studio admin `downme` / `downme off` checks the downed flow solo. Tests: Revive40.spec (4).
+
+## 2026-12-21 (E41, ammo and fuel as carried crates; missions survive a wipe)
+- Garage → new **Ammo & Fuel** tab: Fuel can, Fuel drum, Machine-gun belts, Shell crate, Rocket pod, each with a 3D
+  preview, what it holds, which vehicles take it, the price, how many you have, Buy and Carry. Config/Supplies.
+- Buying does not fill a vehicle any more: the crate goes into your saved stock (profile.supplies). Carry it (Garage
+  or Bag & ammo → Ammo → Vehicle supply crates): it is held in your hands (procedural model, guns put away), X puts
+  it back. At a vehicle, hold the **Refuel / Reload** prompt (R / ButtonX). The server checks the crate, that the
+  vehicle takes this kind (wrong one → a clear message), the distance, who may load it, and fills only what is
+  missing; the rest stays in the crate. Cars, tanks and aircraft.
+- R at a garage pad now only repairs; R in the field no longer refills from the reserve (flags
+  `Supplies.carry.serviceRearm` / `fieldFromReserve` bring the old way back).
+- Missions do not fail when you or the whole squad die: the run waits at the same objective (the clock stops, +3 min
+  to walk back) and goes on when someone is back. A run that still ends (time, leaving) restarts at the objective
+  reached (profile.story.resume, saved).
+- Tests: Supplies41.spec (9).
+
+## 2026-12-21 (E42, checkpoints, short nights, fixed missions)
+- **World checkpoints**: a gold flag in each of the 18 worlds (Config/Checkpoints, procedural, 5 parts). Hold "Save
+  here": your place is saved at once; next time you join you start at that flag (if the world is still open to you);
+  dying in that world brings you back at the flag. After each mission the guide beam, arrow and map point to the
+  world's flag until you use it, then to the next mission.
+- **Defend missions fixed** (World 1 "First Horde" and every defend / restore): the waves spawned inside the Fort
+  hangar and stood still: the Fort is a safe zone, where zombies could not be hurt and ignored players. Wave zombies
+  now spawn on open ground, march on the point and hit it, and can be shot inside the Fort. While they are at the
+  point the timer stops ("Zombies are on the point"); no new wave comes while the point is held.
+- **"Use" objectives guided**: the beam and marker now point at the switch itself (before: no marker, the guide kept
+  pointing at the building; World 1 "The Abomination" switch is outside the Mall door). Boss objectives point at the
+  boss (followed while it moves) or at its lair door. The objective line says "Go to the gold marker and hold Use".
+- **Nights**: 3 minutes in a 30-minute cycle (was 10) and lighter (Config/Balance, Config/Environment.look).
+- Crates only go into a vehicle you or your squad bought (not a test drive, not a free vehicle).
+- Studio admin: `cpguide <n>`, `cpuse <n>`, `cpgo <n>`, `cpsaved`, `supplyload`. Tests: Checkpoints42.spec (5).

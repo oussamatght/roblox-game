@@ -243,3 +243,21 @@
   the focused button, so a single stray press could send a player home.
 - 2026-12-21 (E40): A party that is all downed fails its mission after 4 s as before (MissionRules), even when a
   stranger on the server could still revive them.
+- 2026-12-21 (E41): Crates replace the old R refill. R at a garage pad only repairs and R in the field no longer
+  takes vehicle ammo from your reserve; two flags in Config/Supplies.carry restore the old behaviour.
+- 2026-12-21 (E41): Crates are saved in the profile (bought with credits, so losing them on leaving would feel like
+  lost money). The open crate keeps what is left in it.
+- 2026-12-21 (E41): The Refuel / Reload prompt uses the Reload key (R / ButtonX), not Interact: with Interact it lost
+  to the vehicle's Enter prompt (one prompt per key).
+- 2026-12-21 (E41): A squad wipe no longer fails a mission (owner: "when I die or the team dies the mission must not
+  fail, just come back and finish"). Replaces the E40 line "a party that is all downed fails its mission after 4 s".
+  The time limit still applies but stops while everyone is down, +3 min per wipe.
+- 2026-12-21 (E42): "I can't carry without buying the ammo and the vehicle" read as a rule to enforce: crates are
+  bought (already) and only go into a bought vehicle of yours or your squad. Test drives and free vehicles refuse.
+- 2026-12-21 (E42): "Remove the night / the night takes too long": nights kept (night-only content exists) but
+  shortened to 3 minutes and made lighter. A full removal is one number (Balance.nightLengthMinutes).
+- 2026-12-21 (E42): One checkpoint per world, next to the world's first mission place. Using it saves at once.
+  "Start where I saved" happens on joining; a death in the same world also respawns there (when the death rules give
+  no safe house). Missions keep their own objective checkpoint (E41).
+- 2026-12-21 (E42): Defend points inside the Fort: wave zombies can be shot there, but players in the Fort stay
+  protected (the Fort safe zone rule). The zombies hit the point (stopping the timer) instead.

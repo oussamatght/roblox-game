@@ -125,8 +125,8 @@ local function fireOnce()
 	local now = os.clock()
 	local me = Players.LocalPlayer
 	local role = me:GetAttribute("VehicleRole")
-	if (role and role ~= "Passenger") or me:GetAttribute("UIOpen") then
-		return false
+	if (role and role ~= "Passenger") or me:GetAttribute("UIOpen") or me:GetAttribute("Carrying") then
+		return false -- E41: carrying a supply crate
 	end
 	if now < reloadingUntil or now - lastShot < CombatLogic.interval(cfg.rpm) * 0.98 then
 		return false
@@ -255,7 +255,9 @@ function W:Start()
 		elseif a == "Fire" and cfg.mode == "burst" then
 			burstLeft = cfg.burst
 		elseif a == "Reload" then
-			startReload()
+			if not Players.LocalPlayer:GetAttribute("Carrying") then -- E41: R loads the carried crate instead
+				startReload()
+			end
 		elseif a == "Slot1" then
 			Net.fire("EquipSlot", "primary")
 		elseif a == "Slot2" then
@@ -298,6 +300,10 @@ function W:Start()
 			vm.inspect()
 		elseif a == "DropWeapon" then
 			-- E30: drop the held weapon (the server checks and places it on the ground)
+			-- E41: while a supply crate is in the hands, X puts the crate away instead (SupplyController)
+			if Players.LocalPlayer:GetAttribute("Carrying") then
+				return
+			end
 			if state.slots[state.equipped] and state.slots[state.equipped] ~= "" then
 				Net.fire("DropWeapon", state.equipped)
 			end

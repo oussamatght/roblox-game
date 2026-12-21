@@ -490,7 +490,7 @@ function Bot.campaign(svc: any, p: Player, maxSteps: number?)
 			say("campaign: no next step (finished or waiting)")
 			break
 		end
-		local key = step.kind .. ":" .. tostring(step.id or step.boss)
+		local key = step.kind .. ":" .. tostring(step.id or step.boss or step.world)
 		tried[key] = (tried[key] or 0) + 1
 		if tried[key] > 2 then
 			say("STOP: stuck on " .. key .. " (world " .. tostring(step.world) .. ")")
@@ -507,6 +507,21 @@ function Bot.campaign(svc: any, p: Player, maxSteps: number?)
 				say("FAIL boss " .. tostring(step.boss) .. ": " .. why)
 			end
 			task.wait(3)
+		elseif step.kind == "checkpoint" then
+			-- E42: after a mission the guide sends the player to the world's flag: stand there and use it
+			say(string.format("world %d · checkpoint", step.world))
+			local at = svc.CheckpointService.spotOf(step.world)
+			if at then
+				tp(svc, p, at + Vector3.new(4, 0, 0))
+				task.wait(1)
+			end
+			if at and svc.CheckpointService.use(p, step.world) then
+				report.pass += 1
+				say("PASS checkpoint " .. step.world)
+			else
+				report.fail += 1
+				say("FAIL checkpoint " .. step.world .. ": could not be used")
+			end
 		else
 			say("STOP: step kind " .. step.kind .. " (world " .. tostring(step.world) .. ") not automated")
 			break

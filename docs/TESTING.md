@@ -15,3 +15,20 @@
   answers "none" when alone; `downme off` (nobody left) kills the downed player normally. Zombies did not hit a
   downed player.
 - Not tested: revive and rejoin with 2 players (use Studio Test → Clients and Servers → 2 players).
+
+## E41–E42 (2026-12-21)
+- Unit tests at boot: **271 passed, 0 failed** (Studio).
+- Crates (Studio, admin): buy refused 205 studs from the Garage, allowed at 6; carry refused while seated; carried
+  crate shown in hand with the hint; load with nothing in hand → "needCrate"; 26 studs from the car → refused; shell
+  crate in a car → "wrongKind"; fuel can into a half-empty car → filled 30, 10 left in the can; again → "full".
+- Mission wipe (Studio): `die` during Lost Signal → "mission waits" notice, the run stays, no failure.
+- Checkpoints (Studio): 18 flags built on open ground; guide line "Save at the World 1 checkpoint"; use from far
+  refused; use at the flag saves (world 1) and the guide moves to the next mission; dying in World 1 respawned at the
+  flag.
+- First Horde (Studio, god mode, killing every 10 s): zombies reached the point, the timer stopped while they were
+  there, the mission completed (95 s).
+- The Abomination step 2 now targets the switch at the Mall door (-75, 475) instead of the Mall centre.
+- Mission bot after E42 (Studio, `missionbot campaign 200` then `missionbot side`): the whole campaign of worlds
+  1–18 played through with checkpoints used after missions: **78 PASS, 0 FAIL** ("no next step": all worlds done);
+  side missions **11/11 PASS** (clear_downtown passes now). The bot kills waves with server damage and simulates
+  rescue; it does not hold prompts.

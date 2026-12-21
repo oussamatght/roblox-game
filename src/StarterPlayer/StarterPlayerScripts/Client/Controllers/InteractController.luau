@@ -63,7 +63,9 @@ end
 function I:Start()
 	-- any prompt whose parent carries LocKey (revive prompts, mission pickups, NPCs) is localized when shown
 	ProximityPromptService.PromptShown:Connect(function(prompt)
-		prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+		if not prompt:GetAttribute("OwnKey") then
+			prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+		end
 		local parent = prompt.Parent
 		local char = Players.LocalPlayer.Character
 		if prompt.Name == "RevivePrompt" and char and prompt:IsDescendantOf(char) then

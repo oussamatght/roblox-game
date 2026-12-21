@@ -60,8 +60,10 @@ return {
 		lagCompWindow = 0.25,
 		maxHitDistance = 600,
 		respawnCreditPenalty = 25,
-		dayLengthMinutes = 20,
-		nightLengthMinutes = 10,
+		-- E42 (owner: "the night takes too long, remove the night"): a 3-minute night in a 30-minute cycle (was 10),
+		-- and a lighter one (Config/Environment.look); night-only content still happens, briefly
+		dayLengthMinutes = 27,
+		nightLengthMinutes = 3,
 		autosaveSeconds = 90,
 		-- E39: big progress (a mission done, a purchase) is saved within this many seconds instead of waiting for the
 		-- next autosave; one save per player per gap keeps the DataStore write budget (60 + 10 per player a minute)

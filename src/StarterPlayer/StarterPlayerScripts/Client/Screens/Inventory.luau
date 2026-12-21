@@ -163,6 +163,54 @@ return function(ctx: any)
 					TextWrapped = true,
 					TextColor3 = Theme.Color.Amber,
 				})
+				-- E41: vehicle supply crates in your stock; Carry puts one in your hands to load a vehicle
+				local sup = Config.get("Supplies")
+				local st = Net.invoke("SupplyState") or { have = {}, left = {} }
+				local order = #ids + 2
+				C.heading(list, Loc.t("inv.crates"), { LayoutOrder = order })
+				local anyCrate = false
+				for _, cid in sup.order do
+					local c = sup.crates[cid]
+					local n = st.have[cid] or 0
+					if n > 0 then
+						anyCrate = true
+						order += 1
+						local row = C.row(list, Theme.size(48), { LayoutOrder = order })
+						local left = st.left and st.left[cid] or c.amount
+						C.label(row, Loc.t(c.nameKey) .. "  ×" .. n, {
+							Size = UDim2.new(0.4, 0, 1, 0),
+							LayoutOrder = C.order(1),
+							Font = Theme.font(true),
+						})
+						C.label(
+							row,
+							Loc.t("supply.inCrate", { n = left, unit = sup.kinds[c.kind].unitKey }),
+							{
+								Size = UDim2.new(0.3, 0, 1, 0),
+								LayoutOrder = C.order(2),
+								TextColor3 = Theme.Color.TextDim,
+							}
+						)
+						local carryingThis = Players.LocalPlayer:GetAttribute("Carrying") == cid
+						C.button(
+							row,
+							Loc.t(if carryingThis then "supply.putAway" else "supply.carry"),
+							function()
+								Net.invoke("SupplyCarry", if carryingThis then nil else cid)
+								ctx.close()
+							end,
+							{ Size = UDim2.fromOffset(130, 34), LayoutOrder = C.order(3) }
+						)
+					end
+				end
+				if not anyCrate then
+					C.label(list, Loc.t("inv.crates.none"), {
+						Size = UDim2.new(1, 0, 0, Theme.size(40)),
+						LayoutOrder = order + 1,
+						TextWrapped = true,
+						TextColor3 = Theme.Color.TextDim,
+					})
+				end
 			end,
 		},
 		{

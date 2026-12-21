@@ -47,6 +47,8 @@ Builds on docs/ROADMAP.md (phases 0-11 of the original build). Each phase ends w
 | E38 | Production pass: R refuels every vehicle (unarmed ones could never refuel), refill hint on the vehicle panel, free yard vehicles Studio-only, Vehicles tab in the guide, per-system timing (`perfsys`), idle projectile cost removed, perf re-measured | Done (checked in Studio) |
 | E39 | Missions start in the gold beam; Studio mission bot; fixed buried pickups, impossible levels 61–65 (cap 70, curve x1.09), zombie cap filled by far sleepers; progress saved within 20 s after a mission or purchase | Done (bot: 54/54 main missions, 10/11 side) |
 | E40 | Revive rework: no bleed-out, 5 s revive, wait / give up, rejoin a teammate after giving up | Done (solo checks in Studio; 2-player revive and rejoin not tested) |
+| E41 | Ammo and fuel as crates: Garage Ammo & Fuel tab, carry by hand, Refuel / Reload prompt with server checks; missions survive a wipe and restart at the objective reached | Done (server path checked in Studio; prompt not held by the test tool) |
+| E42 | Checkpoint per world (save your place, start there), guide to it after missions; defend waves fixed (Fort safe zone); "use" and boss objectives guided; 3-minute nights | Done (checked in Studio; rejoin start needs a real save) |
 | E35 | Release: in-game Guide, first-deploy hint, branding proposals (docs/BRANDING.md), docs/PRODUCTION_READINESS.md | Done (nothing uploaded or published) |
 
 Large phases are split into sub-phases (E6a, E6b, ...) and reported separately.

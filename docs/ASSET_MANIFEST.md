@@ -325,3 +325,8 @@ user uploads (many labelled as ripped from commercial games), so none were used.
 ## Regions for worlds 8–10 (E21)
 - Iron Bastion, Ashen Reach and Underline are built entirely from procedural parts (`ModelFactory/Build`, `Kits`,
   `WorldChunks/ZoneJ/K/L`). No meshes, textures, decals or asset ids were added.
+
+## Vehicle supply crates (E41) and checkpoint flags (E42)
+- Fuel can, Fuel drum, Machine-gun belts, Shell crate, Rocket pod: procedural parts in `Shared/Models/ItemModels`
+  (`BUILD.FUEL_CAN` ... `BUILD.ROCKET_POD`), under 40 parts each (unit test). No asset ids.
+- Checkpoint flag: 5 procedural parts + a PointLight in `CheckpointService.build`. No asset ids.

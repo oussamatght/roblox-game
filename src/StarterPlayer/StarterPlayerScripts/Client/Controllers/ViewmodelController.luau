@@ -472,6 +472,7 @@ function VM:Start()
 			local hidden = (camera and camera.isOverridden())
 				or (hum0 ~= nil and hum0.SeatPart ~= nil)
 				or scoped
+				or Players.LocalPlayer:GetAttribute("Carrying") ~= nil -- E41: a supply crate in the hands
 			local wantParent = if hidden then nil else cam
 			if model.Parent ~= wantParent then
 				model.Parent = wantParent

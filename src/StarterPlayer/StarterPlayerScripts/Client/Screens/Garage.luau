@@ -8,6 +8,8 @@ local Loc = require(Shared.Localization)
 local Net = require(Shared.Net.Client)
 local Config = require(Shared.Config)
 local ShopScreen = require(script.Parent.ShopScreen)
+local SupplyLogic = require(Shared.Logic.Supplies)
+local ItemModels = require(Shared.Models.ItemModels)
 
 local REASON = {
 	owned = "shop.owned",
@@ -20,6 +22,7 @@ local REASON = {
 	license = "veh.license",
 	test = "test.off",
 	full = "veh.full",
+	crates = "veh.rearm.crates",
 }
 
 -- Phase E5 paint tab: one row per owned vehicle, a swatch per paint job (owned ✓, current outlined, price on hover)
@@ -141,6 +144,108 @@ local function result(status: TextLabel, ok: boolean, reason: string?)
 	status.TextColor3 = ok and Theme.Color.Green or Theme.Color.Red
 end
 
+-- E41 AMMO & FUEL tab: every vehicle supply crate with its picture, what it fills, which vehicles take it, how much
+-- one holds, the price and your stock. Buying puts crates in your stock; "Carry" puts one in your hands.
+local SUPPLY_REASON = {
+	range = "supply.why.range",
+	full = "supply.why.full",
+	funds = "notify.insufficient",
+	none = "supply.carry.none",
+	seated = "supply.carry.seated",
+	dead = "supply.carry.dead",
+}
+
+local function suppliesTab(content: Frame, vcfg: any)
+	local sup = Config.get("Supplies")
+	local state = Net.invoke("SupplyState") or { have = {}, left = {} }
+	C.label(content, Loc.t("supply.intro"), {
+		Size = UDim2.new(1, 0, 0, Theme.size(40)),
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextColor3 = Theme.Color.Amber,
+	})
+	local list = C.list(
+		content,
+		{ Position = UDim2.fromOffset(0, Theme.size(44)), Size = UDim2.new(1, 0, 1, -Theme.size(44) - 30) }
+	)
+	local status = C.label(content, "", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 26),
+	})
+	local haveLabels: { [string]: TextLabel } = {}
+	local function haveText(id: string): string
+		local c = sup.crates[id]
+		local n = state.have[id] or 0
+		local left = state.left and state.left[id] or c.amount
+		return Loc.t("supply.have", { n = n, max = c.stack })
+			.. (if n > 0 and left < c.amount then "  " .. Loc.t("supply.opened", { n = left }) else "")
+	end
+	local function refresh(res: any?)
+		state = Net.invoke("SupplyState") or state
+		for id, l in haveLabels do
+			l.Text = haveText(id)
+		end
+		if res then
+			status.Text = if res.ok
+				then Loc.t("veh.ok")
+				else Loc.t(SUPPLY_REASON[res.why or ""] or "veh.failed")
+			status.TextColor3 = if res.ok then Theme.Color.Green else Theme.Color.Red
+		end
+	end
+	for i, id in sup.order do
+		local c = sup.crates[id]
+		local kind = sup.kinds[c.kind]
+		local names = {}
+		for _, vid in SupplyLogic.vehiclesFor(vcfg.vehicles, vcfg.gunnery, c.kind) do
+			table.insert(names, Loc.t(vcfg.vehicles[vid].nameKey))
+		end
+		local row = C.row(list, Theme.size(118), { LayoutOrder = i })
+		C.viewport(row, ItemModels.forItem("supply", id), {
+			props = { Size = UDim2.fromOffset(Theme.size(96), Theme.size(96)), LayoutOrder = C.order(1) },
+		})
+		local info =
+			C.frame(row, { Size = UDim2.new(1, -Theme.size(96) - 150, 1, -8), LayoutOrder = C.order(2) })
+		C.label(info, Loc.t(c.nameKey) .. "  ·  " .. Loc.t(kind.nameKey), {
+			Size = UDim2.new(1, 0, 0, 22),
+			Font = Theme.font(true),
+		})
+		C.label(info, Loc.t(c.descKey), {
+			Position = UDim2.fromOffset(0, 22),
+			Size = UDim2.new(1, 0, 0, 20),
+			TextColor3 = Theme.Color.TextDim,
+			TextWrapped = true,
+		})
+		C.label(info, Loc.t("supply.for", { list = table.concat(names, ", ") }), {
+			Position = UDim2.fromOffset(0, 44),
+			Size = UDim2.new(1, 0, 0, 36),
+			TextWrapped = true,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		})
+		C.label(info, Loc.t("supply.gives", { n = c.amount, unit = kind.unitKey, price = c.price }), {
+			Position = UDim2.fromOffset(0, 82),
+			Size = UDim2.new(0.55, 0, 0, 20),
+			TextColor3 = Theme.Color.Amber,
+		})
+		haveLabels[id] = C.label(info, haveText(id), {
+			Position = UDim2.new(0.55, 0, 0, 82),
+			Size = UDim2.new(0.45, 0, 0, 20),
+			TextColor3 = Theme.Color.TextDim,
+		})
+		local btns = C.frame(row, { Size = UDim2.fromOffset(130, Theme.size(96)), LayoutOrder = C.order(3) })
+		C.button(btns, Loc.t("supply.buy"), function()
+			refresh(Net.invoke("SupplyBuy", id, 1))
+		end, { Size = UDim2.new(1, 0, 0, Theme.size(40)) })
+		C.button(btns, Loc.t("supply.carry"), function()
+			local res = Net.invoke("SupplyCarry", id)
+			refresh(res)
+			if res and res.ok then
+				status.Text, status.TextColor3 = Loc.t("supply.carrying"), Theme.Color.Green
+			end
+		end, { Position = UDim2.fromOffset(0, Theme.size(48)), Size = UDim2.new(1, 0, 0, Theme.size(40)) })
+	end
+end
+
 -- TEST FLEET tab: free test drives (only listed when the server enables it, i.e. in Studio by default)
 local function testTab(content: Frame, vcfg: any, list: { string }, close: () -> ())
 	C.label(content, Loc.t("test.desc"), {
@@ -196,6 +301,12 @@ return function(ctx: any)
 			label = Loc.t("garage.buy"),
 			build = function(content: Frame)
 				ShopScreen({ root = content, args = "Garage", close = ctx.close })
+			end,
+		},
+		{
+			label = Loc.t("garage.supplies"),
+			build = function(content: Frame)
+				suppliesTab(content, vcfg)
 			end,
 		},
 		{
@@ -262,7 +373,11 @@ return function(ctx: any)
 					Position = UDim2.fromScale(0, 1),
 					Size = UDim2.new(1, 0, 0, 26),
 				})
-				for i, what in { "garage", "rearm", "refuel", "resupply", "repair" } do
+				-- E41: with crates on, fuel and ammo are not sold here (Ammo & Fuel tab); the service is repairs
+				local whats = if Config.get("Supplies").carry.serviceRearm
+					then { "garage", "rearm", "refuel", "resupply", "repair" }
+					else { "garage", "repair" }
+				for i, what in whats do
 					local row = C.row(list, Theme.size(48), { LayoutOrder = i })
 					C.label(
 						row,
