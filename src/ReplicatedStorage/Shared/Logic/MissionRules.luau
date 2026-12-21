@@ -1,0 +1,85 @@
+--!strict
+-- Phase E8: pure mission rules (time limits, replay, rewards, squad wipe). Used by MissionService and tests.
+local R = {}
+
+-- Seconds allowed for a mission (0 = no limit). A mission's own timeLimit wins over its type default.
+function R.timeLimit(def: any, rules: any): number
+	if def.timeLimit ~= nil then
+		return def.timeLimit
+	end
+	return rules.timeLimits[def.type] or 0
+end
+
+-- Can this mission start for a player? done = completed before, replayAt = os.time() when a replay opens.
+-- Returns ok, reason ("owned" | "cooldown"), repeated.
+function R.replay(def: any, done: boolean, replayAt: number?, now: number): (boolean, string?, boolean)
+	if not done then
+		return true, nil, false
+	end
+	if def.main then
+		return false, "owned", true
+	end
+	if replayAt and now < replayAt then
+		return false, "cooldown", true
+	end
+	return true, nil, true
+end
+
+-- Rewards for a completion. A repeated side mission pays the replay share and never unlocks anything again.
+function R.rewards(def: any, rules: any, repeated: boolean): any
+	if not repeated then
+		return {
+			credits = def.credits,
+			xp = def.xp,
+			tokens = def.tokens or 0,
+			rep = def.rep or {},
+			unlock = def.unlock,
+		}
+	end
+	local r = rules.replay
+	local rep = {}
+	for faction, n in def.rep or {} do
+		local v = math.floor(n * r.rep)
+		if v > 0 then
+			rep[faction] = v
+		end
+	end
+	return {
+		credits = math.floor(def.credits * r.credits),
+		xp = math.floor(def.xp * r.xp),
+		tokens = math.floor((def.tokens or 0) * r.tokens),
+		rep = rep,
+		unlock = nil,
+	}
+end
+
+-- Every squad member is dead or downed (an empty squad does not count as wiped).
+function R.wiped(members: { { dead: boolean, downed: boolean } }): boolean
+	if #members == 0 then
+		return false
+	end
+	for _, m in members do
+		if not m.dead and not m.downed then
+			return false
+		end
+	end
+	return true
+end
+
+-- The failure conditions that apply to a mission, in a stable order, for the briefing screen.
+function R.failConditions(def: any, rules: any): { string }
+	local out = { "wipe" }
+	if R.timeLimit(def, rules) > 0 then
+		table.insert(out, "time")
+	end
+	for _, o in def.objectives do
+		if o.kind == "convoy" and not table.find(out, "convoy") then
+			table.insert(out, "convoy")
+		elseif o.kind == "escort" and not table.find(out, "escort") then
+			table.insert(out, "escort")
+		end
+	end
+	return out
+end
+
+return R
