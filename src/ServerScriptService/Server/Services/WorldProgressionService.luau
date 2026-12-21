@@ -1,0 +1,529 @@
+--!strict
+-- Server-authoritative campaign world progression (Phase E20, rules from E23 Config/Campaign).
+--   * A world is complete when every mission in Campaign.worlds[n].required is done (the last is the final-boss
+--     mission); worlds without missions yet (trial worlds) complete when their boss dies. Completing world n unlocks n+1.
+--   * World ACCESS is position based and covers every way of arriving (walking, cars, tanks, aircraft, teleports):
+--     a player inside a locked world's region is put back where they last stood legally, with their vehicle.
+--   * Teleport travel between unlocked worlds from a travel point (the Fort or a captured outpost); once
+--     `travel.expandedAt` worlds are unlocked it works from anywhere. Worlds without an open region (12-20) are entered
+--     through their Proving Ground trial.
+--   * Entering a world below its recommended level or with little reserve ammo gives a warning (never blocks).
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Shared = ReplicatedStorage.Shared
+local Config = require(Shared.Config)
+local WorldProgression = require(Shared.Logic.WorldProgression)
+local MapData = require(Shared.Logic.MapData)
+local Net = require(Shared.Net.Server)
+
+local Campaign = {}
+Campaign.Deps = {
+	"DataService",
+	"BossService",
+	"MissionService",
+	"VehicleService",
+	"AmmoService",
+	"InventoryService",
+	"AntiExploitService",
+	"CinematicService",
+}
+
+local data, boss, missions, vehicles, ammo, inv, guard, cine: any
+local trials: any = nil -- set by TrialService (it depends on this service)
+
+local function camp(): any
+	return Config.get("Campaign")
+end
+
+-- Phase E29: the last playable world (Config/Campaign.finalWorld)
+local function final(): number
+	return camp().finalWorld
+end
+
+local function worldOfZone(zoneId: string?): number?
+	local z = zoneId and Config.get("Zones")[zoneId]
+	return z and z.world or nil
+end
+
+local function zoneOfWorld(worldId: number): string?
+	for id, z in Config.get("Zones") do
+		if z.world == worldId then
+			return id
+		end
+	end
+	return nil
+end
+
+-- missions of world n that are done / required
+local function missionProgress(profile: any, worldId: number): (number, number)
+	local w = camp().worlds[worldId]
+	local done = 0
+	for _, id in w.required do
+		if profile.story.missions[id] then
+			done += 1
+		end
+	end
+	return done, #w.required
+end
+
+-- Re-checks the whole chain in order: a world whose required missions are all done is completed (this also brings
+-- saves from before E23, where missions were done in another order, up to date). Never takes progress away.
+local function settle(profile: any): any
+	local save = WorldProgression.ensure(profile.story.worlds)
+	profile.story.worlds = save
+	for n = 1, final() do
+		if not WorldProgression.isUnlocked(save, n) then
+			break
+		end
+		local done, need = missionProgress(profile, n)
+		if need > 0 and done >= need and not save.completed[n] then
+			WorldProgression.complete(save, n, final())
+		end
+	end
+	return save
+end
+
+-- the live save (settled once on join; completions after that go through completeWorld so they are announced)
+local function saveFor(player: Player): any
+	local profile = data.get(player)
+	if not profile then
+		return nil
+	end
+	local save = WorldProgression.ensure(profile.story.worlds)
+	profile.story.worlds = save
+	return save
+end
+
+local function unlockedCount(save: any): number
+	local n = 0
+	for i = 1, final() do
+		if WorldProgression.isUnlocked(save, i) then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function catalogFor(player: Player): { any }
+	local profile = data.get(player)
+	local save = saveFor(player)
+	local c = camp()
+	local out = {}
+	for _, world in Config.get("WorldProgression").worlds do
+		local done, need = 0, 0
+		if profile then
+			done, need = missionProgress(profile, world.id)
+		end
+		local weapons, attachments = {}, {}
+		for id, n in c.weaponWorld do
+			if n == world.id then
+				table.insert(weapons, id)
+			end
+		end
+		for id, n in c.attachmentWorld do
+			if n == world.id then
+				table.insert(attachments, id)
+			end
+		end
+		table.sort(weapons)
+		table.sort(attachments)
+		table.insert(out, {
+			id = world.id,
+			nameKey = world.nameKey,
+			envKey = world.envKey,
+			zone = world.zone,
+			status = world.status,
+			bossId = world.bossId,
+			level = c.worlds[world.id].level,
+			missionsDone = done,
+			missionsNeed = need,
+			weapons = weapons,
+			attachments = attachments,
+			unlocked = save ~= nil and WorldProgression.isUnlocked(save, world.id) or false,
+			completed = save ~= nil and save.completed[world.id] == true or false,
+		})
+	end
+	return out
+end
+
+-- E24 guide: the next thing the campaign asks of this player (the HUD guide points there when no mission runs):
+-- the first unfinished required mission of the first unfinished world, else its final boss (lair or trial)
+local function nextStep(player: Player): any
+	local profile = data.get(player)
+	local save = saveFor(player)
+	if not profile or not save then
+		return nil
+	end
+	for n = 1, final() do
+		if not WorldProgression.isUnlocked(save, n) then
+			return nil
+		end
+		if not save.completed[n] then
+			for _, id in camp().worlds[n].required do
+				if not profile.story.missions[id] then
+					return { kind = "mission", id = id, world = n }
+				end
+			end
+			local eco = Config.get("Ecosystems").worlds[n]
+			return { kind = if zoneOfWorld(n) then "boss" else "trial", boss = eco and eco.boss, world = n }
+		end
+	end
+	return nil
+end
+Campaign.nextStep = nextStep
+
+local function payload(player: Player): any
+	return {
+		worlds = catalogFor(player),
+		travelAnywhere = Campaign.travelAnywhere(player),
+		next = nextStep(player),
+	}
+end
+
+local function pushCatalog(player: Player)
+	Net.fire(player, "WorldProgressionChanged", payload(player))
+end
+
+local function completeWorld(player: Player, worldId: number)
+	local save = saveFor(player)
+	if save and WorldProgression.complete(save, worldId, final()) then
+		Net.fire(player, "Notify", "world.completed", { world = worldId })
+		if worldId < final() then
+			Net.fire(player, "Notify", "world.unlocked", { world = worldId + 1 })
+		end
+		player:SetAttribute("WorldsUnlocked", unlockedCount(save))
+		pushCatalog(player)
+		cine.victory(player, worldId) -- E24 completion film
+	end
+end
+
+-- re-send the catalogue and the unlocked count (after an admin/test change to the save)
+function Campaign.refresh(player: Player)
+	local save = saveFor(player)
+	if save then
+		player:SetAttribute("WorldsUnlocked", unlockedCount(save))
+	end
+	pushCatalog(player)
+end
+
+-- Phase E20: may this player play world n? (the previous one must be completed)
+function Campaign.unlocked(player: Player, worldId: number): boolean
+	if worldId <= 0 then
+		return true -- the Fort hub
+	end
+	local save = saveFor(player)
+	return save ~= nil and WorldProgression.isUnlocked(save, worldId)
+end
+
+-- Phase E23: the world a mission belongs to (Config/Campaign), or nil for Fort / unlisted missions
+function Campaign.worldOfMission(missionId: string): number?
+	for n, w in camp().worlds do
+		if table.find(w.required, missionId) or table.find(w.side, missionId) then
+			return n
+		end
+	end
+	return nil
+end
+
+-- Phase E23: a world's final boss can be fought once every other required mission of that world is done (bosses of
+-- worlds without missions are always ready; they are reached through their trial)
+function Campaign.bossReady(player: Player, bossId: string): (boolean, number?)
+	local profile = data.get(player)
+	if not profile then
+		return false, nil
+	end
+	for _, world in Config.get("WorldProgression").worlds do
+		if world.bossId == bossId then
+			if not Campaign.unlocked(player, world.id) then
+				return false, world.id
+			end
+			local req = camp().worlds[world.id].required
+			for i = 1, #req - 1 do
+				if not profile.story.missions[req[i]] then
+					return false, world.id
+				end
+			end
+			return true, world.id
+		end
+	end
+	return true, nil -- not a world's final boss
+end
+
+function Campaign.travelAnywhere(player: Player): boolean
+	local save = saveFor(player)
+	return save ~= nil and unlockedCount(save) >= camp().travel.expandedAt
+end
+
+function Campaign.setTrials(t: any)
+	trials = t
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- access enforcement
+type Track = { lastCF: CFrame?, lastVehCF: CFrame?, noticeAt: number, warned: { [number]: boolean } }
+local track: { [Player]: Track } = {}
+
+local function rootOf(player: Player): BasePart?
+	local c = player.Character
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function fortSpawn(): CFrame
+	local a = Config.get("Zones").A.center
+	return CFrame.new(a[1], 8, a[2])
+end
+
+local function warnPreparation(player: Player, worldId: number)
+	local t = track[player]
+	if not t or t.warned[worldId] then
+		return
+	end
+	t.warned[worldId] = true
+	local profile = data.get(player)
+	local c = camp()
+	if profile and profile.level < c.worlds[worldId].level - c.warn.levelGap then
+		Net.fire(player, "Notify", "world.warnLevel", { world = worldId, level = c.worlds[worldId].level })
+	end
+	-- reserve ammo of the weapon in hand, counted in magazines
+	local ok, low = pcall(function()
+		local id = inv.equippedId and inv.equippedId(player)
+		local w = id and Config.get("Weapons")[id]
+		if not w or not w.ammoType or not w.mag then
+			return false
+		end
+		local st = ammo.get(player)
+		return (st.reserve[w.ammoType] or 0) < w.mag * c.warn.magazines
+	end)
+	if ok and low then
+		Net.fire(player, "Notify", "world.warnAmmo", { world = worldId })
+	end
+end
+
+local function checkPlayer(player: Player, now: number)
+	local root = rootOf(player)
+	local t = track[player]
+	if not root or not t or player:GetAttribute("Trial") then
+		return
+	end
+	local zoneId = MapData.zoneAt(root.Position.X, root.Position.Z)
+	local worldId = worldOfZone(zoneId) or 0
+	local v = vehicles.occupiedBy and vehicles.occupiedBy(player)
+	if Campaign.unlocked(player, worldId) then
+		t.lastCF = root.CFrame
+		t.lastVehCF = v and v.chassis and v.chassis.CFrame or nil
+		if worldId > 0 then
+			warnPreparation(player, worldId)
+		end
+		return
+	end
+	-- inside a locked world: back to the last legal spot (with the vehicle when driving), whatever the transport
+	guard.exempt(player, 3) -- a server move, not a speed hack
+	if v and t.lastVehCF and vehicles.relocate then
+		vehicles.relocate(v, t.lastVehCF)
+	elseif t.lastCF then
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.CFrame = t.lastCF
+	else
+		root.CFrame = fortSpawn()
+	end
+	if now >= t.noticeAt then
+		t.noticeAt = now + camp().access.noticeEvery
+		Net.fire(player, "Notify", "world.locked", { world = worldId, prev = worldId - 1 })
+	end
+end
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- travel
+local lastTravel: { [Player]: number } = {}
+
+local function atTravelPoint(player: Player): boolean
+	local root = rootOf(player)
+	if not root then
+		return false
+	end
+	if MapData.zoneAt(root.Position.X, root.Position.Z) == "A" then
+		return true -- anywhere inside the Fort
+	end
+	local range = camp().travel.pointRange
+	for _, part in CollectionService:GetTagged("Interactable") do
+		local id = part:GetAttribute("InteractId")
+		if
+			part:IsA("BasePart")
+			and type(id) == "string"
+			and string.sub(id, 1, 7) == "Outpost"
+			and (part.Position - root.Position).Magnitude <= range
+		then
+			return true
+		end
+	end
+	return false
+end
+
+function Campaign.travel(player: Player, worldId: number): (boolean, string?)
+	if type(worldId) ~= "number" or worldId < 0 or worldId > final() or worldId % 1 ~= 0 then
+		return false, "unknown"
+	end
+	if not Campaign.unlocked(player, worldId) then
+		return false, "locked"
+	end
+	local c = camp().travel
+	local now = os.clock()
+	if now < (lastTravel[player] or 0) then
+		return false, "cooldown"
+	end
+	if not Campaign.travelAnywhere(player) and not atTravelPoint(player) then
+		return false, "point"
+	end
+	local root = rootOf(player)
+	if not root then
+		return false, "unknown"
+	end
+	local zoneId = if worldId == 0 then "A" else zoneOfWorld(worldId)
+	if not zoneId then
+		-- no open region yet: its Proving Ground trial is the way in
+		if not trials then
+			return false, "unknown"
+		end
+		local ok, why = trials.enter(player, worldId, false)
+		if ok then
+			lastTravel[player] = now + c.cooldown
+		end
+		return ok, why
+	end
+	if vehicles.occupiedBy and vehicles.occupiedBy(player) and vehicles.exit then
+		vehicles.exit(player)
+	end
+	local e = Config.get("Roads").entrances[zoneId]
+	local zc = Config.get("Zones")[zoneId].center
+	local y = (Config.get("Zones")[zoneId].altitude or 0) + c.arrivalHeight -- E26: the sky island's landing pad
+	local at = if e then Vector3.new(e[1], y, e[2]) else Vector3.new(zc[1], y, zc[2])
+	guard.exempt(player, 5) -- the jump is the server's own
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.CFrame = CFrame.lookAt(at, Vector3.new(zc[1], at.Y, zc[2]))
+	lastTravel[player] = now + c.cooldown
+	Net.fireAll("EcoFx", "burst", at, 6) -- teleport flash for everyone nearby
+	return true, nil
+end
+
+function Campaign:Init(all)
+	data, boss, missions, vehicles, ammo, inv =
+		all.DataService,
+		all.BossService,
+		all.MissionService,
+		all.VehicleService,
+		all.AmmoService,
+		all.InventoryService
+	guard = all.AntiExploitService
+	cine = all.CinematicService
+end
+
+function Campaign:Start()
+	Net.on("WorldCatalog", function(player)
+		return catalogFor(player)
+	end)
+	Net.on("WorldProgressionRequest", function(player)
+		return payload(player)
+	end)
+	Net.on("WorldTravel", function(player, worldId: number)
+		local ok, why = Campaign.travel(player, worldId)
+		-- reasons from TrialService are already localisation keys ("trial.busy")
+		local key = if ok
+			then "travel.done"
+			elseif why and string.find(why, ".", 1, true) then why
+			else "travel.err." .. tostring(why)
+		Net.fire(player, "Notify", key, { world = worldId })
+		return ok, why
+	end)
+
+	-- missions of the world gate their own world; the boss door waits for the rest of the world's missions
+	if missions.addGate then
+		missions.addGate(function(player: Player, missionId: string): (boolean, string?)
+			local n = Campaign.worldOfMission(missionId)
+			if n and not Campaign.unlocked(player, n) then
+				return false, "world"
+			end
+			return true, nil
+		end)
+	end
+	if boss.setGate then
+		boss.setGate(function(player: Player, bossId: string): boolean
+			local ok, worldId = Campaign.bossReady(player, bossId)
+			if not ok then
+				Net.fire(player, "Notify", "world.bossLocked", { world = worldId or 0 })
+			end
+			return ok
+		end)
+	end
+
+	-- completion: the last required mission done (missions), or a mission-less world's boss killed (trials)
+	missions.Completed:Connect(function(missionId: string, players: { Player })
+		local n = Campaign.worldOfMission(missionId)
+		if not n then
+			return
+		end
+		for _, player in players do
+			local profile = data.get(player)
+			if profile then
+				local done, need = missionProgress(profile, n)
+				if need > 0 and done >= need then
+					completeWorld(player, n)
+				else
+					pushCatalog(player)
+				end
+			end
+		end
+	end)
+	boss.Defeated:Connect(function(bossId: string, participants: { Player })
+		for _, world in Config.get("WorldProgression").worlds do
+			if world.bossId == bossId and #camp().worlds[world.id].required == 0 then
+				for _, player in participants do
+					completeWorld(player, world.id)
+				end
+			end
+		end
+	end)
+
+	local function join(player: Player)
+		track[player] = { lastCF = nil, lastVehCF = nil, noticeAt = 0, warned = {} }
+		task.spawn(function()
+			-- the profile loads asynchronously
+			for _ = 1, 60 do
+				if data.get(player) then
+					break
+				end
+				task.wait(0.5)
+			end
+			local profile = data.get(player)
+			if profile then
+				player:SetAttribute("WorldsUnlocked", unlockedCount(settle(profile)))
+				pushCatalog(player) -- E24: the guide's first "next step"
+			end
+		end)
+	end
+	for _, p in Players:GetPlayers() do
+		join(p)
+	end
+	Players.PlayerAdded:Connect(join)
+	Players.PlayerRemoving:Connect(function(p)
+		track[p] = nil
+		lastTravel[p] = nil
+	end)
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < camp().access.checkEvery then
+			return
+		end
+		acc = 0
+		local now = os.clock()
+		for _, p in Players:GetPlayers() do
+			if data.get(p) then
+				checkPlayer(p, now)
+			end
+		end
+	end)
+end
+
+return Campaign
