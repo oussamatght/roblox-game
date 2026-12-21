@@ -1,0 +1,278 @@
+--!strict
+-- Phase E15: Test panel (testers only: Studio, or Balance.adminIds; the server re-checks every command). One click per
+-- test step: free vehicles of every kind, any weapon, money / XP / god mode, teleport to any world, start any mission,
+-- skip objectives, time of day, zombies. Every button sends the same Admin command as the chat commands
+-- (docs/PLAYTEST.md); the result comes back as a toast.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local C = require(Shared.UI.Components)
+local Theme = require(Shared.UI.Theme)
+local Loc = require(Shared.Localization)
+local Net = require(Shared.Net.Client)
+local Config = require(Shared.Config)
+
+-- short command -> vehicle id (the same aliases as AdminService)
+local VEHICLES = {
+	{ "car", "SEDAN" },
+	{ "pickup", "PICKUP" },
+	{ "bike", "SCOUT" },
+	{ "jeep", "WOLFHOUND" },
+	{ "truck", "MULE" },
+	{ "apc", "BASTION" },
+	{ "tank", "COBRA" },
+	{ "heavytank", "TITAN" },
+	{ "heli", "KESTREL" },
+	{ "transport", "ALBATROSS" },
+	{ "gunship", "HORNET_H" },
+	{ "medevac", "GUARDIAN" },
+	{ "plane", "SPARROW" },
+	{ "cargo", "ATLAS" },
+}
+local CLASSES = { "pistol", "assault", "smg", "shotgun", "sniper", "lmg", "special", "melee" }
+
+local function admin(cmd: string, a: string?, b: string?)
+	Net.fire("Admin", cmd, a, b)
+end
+
+-- a wrapping grid of buttons
+local function grid(parent: Instance, order: number, cellW: number): Frame
+	local f = C.frame(
+		parent,
+		{ Size = UDim2.new(1, -12, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order }
+	)
+	local g = Instance.new("UIGridLayout")
+	g.CellSize = UDim2.fromOffset(cellW, Theme.size(40))
+	g.CellPadding = UDim2.fromOffset(6, 6)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.HorizontalAlignment = Loc.isRtl() and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left
+	g.Parent = f
+	return f
+end
+
+local function button(parent: Instance, text: string, i: number, fn: () -> (), color: Color3?)
+	local b = C.button(parent, text, fn, { LayoutOrder = i, TextSize = Theme.size(14), TextWrapped = true })
+	if color then
+		b.TextColor3 = color
+	end
+	return b
+end
+
+local function heading(parent: Instance, text: string, order: number)
+	C.heading(parent, text, { Size = UDim2.new(1, -12, 0, Theme.size(30)), LayoutOrder = order })
+end
+
+local function note(parent: Instance, text: string, order: number)
+	C.label(parent, text, {
+		Size = UDim2.new(1, -12, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		TextWrapped = true,
+		TextColor3 = Theme.Color.TextDim,
+		LayoutOrder = order,
+	})
+end
+
+return function(ctx: any)
+	C.tabs(ctx.root, {
+		{
+			label = Loc.t("test.tab.vehicles"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.vehicleHint"), 1)
+				local g = grid(list, 2, 200)
+				for i, v in VEHICLES do
+					button(g, Loc.t("veh." .. v[2]), i, function()
+						admin("vehicle", v[1])
+						ctx.close()
+					end)
+				end
+				heading(list, Loc.t("poi.testYard"), 3)
+				note(list, Loc.t("test.yardHint"), 4)
+				local y = grid(list, 5, 200)
+				button(y, Loc.t("yard.return"), 1, function()
+					admin("yard", "return")
+				end)
+			end,
+		},
+		{
+			label = Loc.t("test.tab.weapons"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.weaponHint"), 1)
+				local top = grid(list, 2, 220)
+				button(top, Loc.t("test.allWeapons"), 1, function()
+					admin("allweapons")
+				end, Theme.Color.Amber)
+				local weapons = Config.get("Weapons")
+				for ci, cls in CLASSES do
+					local ids = {}
+					for id, w in weapons do
+						if type(w) == "table" and w.category == cls then
+							table.insert(ids, id)
+						end
+					end
+					if #ids > 0 then
+						table.sort(ids, function(a, b)
+							return weapons[a].level < weapons[b].level
+						end)
+						heading(list, Loc.t("shop.wcat." .. cls) .. "  (" .. #ids .. ")", 10 + ci * 2)
+						local g = grid(list, 11 + ci * 2, 190)
+						for i, id in ids do
+							button(g, Loc.t(weapons[id].nameKey), i, function()
+								admin("weapon", id)
+							end)
+						end
+					end
+				end
+			end,
+		},
+		{
+			label = Loc.t("test.tab.player"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				local g = grid(list, 1, 200)
+				local rows = {
+					{ "test.money", "money", "10000" },
+					{ "test.scrap", "scrap", "200" },
+					{ "test.xp", "xp", "5000" },
+					{ "test.heal", "heal" },
+					{ "test.god", "god" },
+					{ "test.ammo", "ammo" },
+					{ "test.items", "item", "MEDKIT", "5" },
+				}
+				for i, r in rows do
+					button(g, Loc.t(r[1]), i, function()
+						admin(r[2], r[3], r[4])
+					end)
+				end
+			end,
+		},
+		{
+			label = Loc.t("test.tab.world"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				heading(list, Loc.t("test.travel"), 1)
+				local g = grid(list, 2, 230)
+				local zones = Config.get("Zones")
+				local ids = {}
+				for id in zones do
+					table.insert(ids, id)
+				end
+				table.sort(ids, function(a, b)
+					return (zones[a].world or 0) < (zones[b].world or 0)
+				end)
+				for i, id in ids do
+					local z = zones[id]
+					local w = if (z.world or 0) == 0
+						then Loc.t("zone.hub")
+						else Loc.t("zone.world", { n = z.world })
+					button(g, w .. " · " .. Loc.t(z.nameKey), i, function()
+						admin("goto", id)
+						ctx.close()
+					end)
+				end
+				heading(list, Loc.t("test.worldTools"), 3)
+				local t = grid(list, 4, 200)
+				local rows = {
+					{ "test.day", "time", "12" },
+					{ "test.night", "time", "0" },
+					{ "test.clearWeather", "weather", "Clear" },
+					{ "test.spawnZombies", "spawn", "Walker", "5" },
+					{ "test.clearZombies", "clear" },
+					{ "test.hurt", "hurt", "3000" },
+				}
+				for i, r in rows do
+					button(t, Loc.t(r[1]), i, function()
+						admin(r[2], r[3], r[4])
+					end)
+				end
+			end,
+		},
+		{
+			label = Loc.t("test.tab.missions"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.missionHint"), 1)
+				local top = grid(list, 2, 220)
+				button(top, Loc.t("test.skip"), 1, function()
+					admin("skip")
+				end, Theme.Color.Amber)
+				button(top, Loc.t("test.board"), 2, function()
+					ctx.open("Missions")
+				end)
+				local missions = Config.get("Missions")
+				local ids = {}
+				for id, m in missions do
+					if type(m) == "table" and m.nameKey then
+						table.insert(ids, id)
+					end
+				end
+				table.sort(ids, function(a, b)
+					local ma, mb = missions[a], missions[b]
+					if ma.chapter ~= mb.chapter then
+						return ma.chapter < mb.chapter
+					end
+					return ma.level < mb.level
+				end)
+				local chapter = -1
+				local g: Frame = top
+				for i, id in ids do
+					local m = missions[id]
+					if m.chapter ~= chapter then
+						chapter = m.chapter
+						heading(list, Loc.t("test.chapter", { n = chapter }), 10 + i * 2)
+						g = grid(list, 11 + i * 2, 260)
+					end
+					button(
+						g,
+						Loc.t(m.nameKey) .. "  (" .. Loc.t("test.lvl", { n = m.level }) .. ")",
+						i,
+						function()
+							admin("mission", id)
+							ctx.close()
+						end,
+						m.main and Theme.Color.Amber or nil
+					)
+				end
+			end,
+		},
+		{
+			-- Phase E20: the 20 ecosystems
+			label = Loc.t("test.tab.eco"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.ecoHint"), 1)
+				local top = grid(list, 2, 220)
+				button(top, Loc.t("test.skip"), 1, function()
+					admin("trial", "skip")
+				end, Theme.Color.Amber)
+				button(top, Loc.t("trial.leave"), 2, function()
+					admin("trial", "leave")
+					ctx.close()
+				end)
+				for i, w in Config.get("Ecosystems").worlds do
+					heading(list, w.id .. " · " .. Loc.t(w.nameKey), 10 + i * 2)
+					local g = grid(list, 11 + i * 2, 190)
+					button(g, Loc.t("test.ecoShow"), 1, function()
+						admin("eco", tostring(w.id))
+						ctx.close()
+					end)
+					button(g, Loc.t("test.ecoTrial"), 2, function()
+						admin("trial", tostring(w.id))
+						ctx.close()
+					end)
+					button(g, Loc.t("zombie." .. w.boss), 3, function()
+						admin("boss", w.boss)
+						ctx.close()
+					end, Theme.Color.Red)
+				end
+			end,
+		},
+		{
+			label = Loc.t("test.tab.help"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.help.chat"), 1)
+			end,
+		},
+	})
+end
