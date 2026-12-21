@@ -1,0 +1,145 @@
+--!strict
+-- Phase E12: front-end tuning. Main menu (shown on join, camera orbit over Fort Sentinel), automatic UI scaling by
+-- viewport (plus the player's own multiplier from Settings) and the Operator (character) screen layout.
+return {
+	schema = {
+		mainMenu = "table",
+		uiScale = "table",
+		operator = "table",
+		map = "table",
+	},
+	data = {
+		mainMenu = {
+			showOnJoin = true,
+			zone = "A", -- the orbit centres on this zone (Fort Sentinel)
+			orbitRadius = 120,
+			orbitHeight = 55,
+			orbitSpeed = 0.05, -- radians per second
+			lookHeight = 8,
+			-- buttons, top to bottom; "deploy" closes the menu, the rest open a screen over it
+			buttons = { "deploy", "Operator", "Missions", "Settings", "Codex" },
+			languages = { "en", "ar", "fr" },
+		},
+		uiScale = {
+			-- HUD and screens are laid out for a 640-pixel-tall viewport; scale = height / refHeight, clamped.
+			refHeight = 640,
+			refWidth = 1100, -- narrow screens (portrait tablets) scale by width instead
+			min = 0.72,
+			max = 1.25,
+			-- the Settings slider multiplies the automatic value
+			userMin = 0.8,
+			userMax = 1.3,
+			userStep = 0.05,
+			-- Roblox-owned ScreenGuis in PlayerGui that must never be rescaled (mobile sticks, chat, freecam)
+			-- plus our own touch buttons, which must keep a finger-sized hit area on small phones
+			skip = { "TouchGui", "Freecam", "BubbleChat", "Chat", "RbxCameraUI", "TouchControls" },
+		},
+		operator = {
+			-- Records rows (profile.stats keys) in display order
+			stats = {
+				"kills",
+				"headshots",
+				"deaths",
+				"revives",
+				"missions",
+				"bossKills",
+				"opsClaimed",
+				"creditsEarned",
+				"distanceDriven",
+				"distanceFlown",
+				"dawnBest",
+			},
+			distanceUnit = 1000, -- studs per displayed kilometre (fictional scale)
+			collectibleKinds = { "audiolog", "document", "dogtag", "beacon" },
+			spin = 0.35, -- operator preview spin, rad/s
+		},
+		-- Phase E14: round minimap (top-left) and the full-screen map. North (+Z) is up on both.
+		map = {
+			minimapSize = 156, -- diameter in pixels (before UI scale)
+			minimapRange = 200, -- studs from the centre to the rim
+			dynamicHz = 6, -- teammates / vehicles / objective refresh rate
+			vehicleRange = 500, -- vehicles further than this are not drawn on the minimap
+			rimKinds = { "mission", "event", "team", "yard" }, -- out of range: pinned to the rim instead of hidden
+			zoomMin = 1,
+			zoomMax = 14,
+			zoomStep = 1.3,
+			roadColor = { 120, 120, 112 },
+			-- marker kinds in legend order: glyph, colour
+			kinds = {
+				{ id = "you", glyph = "▲", color = { 235, 70, 55 } },
+				{ id = "team", glyph = "●", color = { 90, 200, 220 } },
+				{ id = "mission", glyph = "◆", color = { 235, 160, 30 } },
+				{ id = "event", glyph = "!", color = { 230, 60, 60 } },
+				{ id = "yard", glyph = "Y", color = { 255, 200, 60 } },
+				{ id = "garage", glyph = "G", color = { 225, 225, 220 } },
+				{ id = "helipad", glyph = "H", color = { 225, 225, 220 } },
+				{ id = "vehicle", glyph = "■", color = { 170, 200, 120 } },
+				{ id = "shop", glyph = "$", color = { 240, 205, 90 } },
+				{ id = "medic", glyph = "+", color = { 120, 220, 120 } },
+				{ id = "command", glyph = "★", color = { 235, 160, 30 } },
+				{ id = "safe", glyph = "⌂", color = { 110, 190, 90 } },
+				{ id = "boss", glyph = "☠", color = { 235, 70, 70 } }, -- E15b boss lairs
+				{ id = "outpost", glyph = "⚑", color = { 120, 210, 140 } },
+				{ id = "parking", glyph = "P", color = { 110, 160, 235 } },
+				{ id = "cache", glyph = "▣", color = { 200, 170, 110 } },
+				{ id = "npc", glyph = "☺", color = { 140, 200, 255 } }, -- E15b people you can talk to
+				{ id = "station", glyph = "◘", color = { 240, 205, 90 } }, -- Fort / market stations
+				{ id = "intel", glyph = "✉", color = { 190, 160, 230 } }, -- documents, logs, tags, beacons
+				{ id = "poi", glyph = "•", color = { 205, 185, 145 } },
+			},
+			-- Phase E15b full map: panel size (fraction of the screen), detail thresholds (zoom levels), grid, colours
+			panel = { 0.97, 0.95 },
+			buildingNamesZoom = 2.2, -- building names appear at this zoom
+			poiNamesZoom = 1.6, -- place names (markers) appear at this zoom
+			gridStep = 250, -- studs between grid lines
+			-- E15b live-world detail (MapService.detail): water, trees, NPCs, stations, intel pickups
+			detail = {
+				waterNames = { "Lake", "FrozenLake", "Water", "River", "Pond" },
+				waterMinArea = 100,
+				waterColor = { 52, 92, 140 },
+				stationPrefixes = { fort = true, market = true, yard = true, course = true },
+				maxTrees = 1800, -- E16: forests and the tree belt around the countryside
+				treeColor = { 40, 78, 40 },
+				treeSize = 6, -- pixels at zoom 1 (grows with zoom)
+				intelZoom = 2.5, -- intel pickups appear at this zoom
+				stationZoom = 2.0, -- Fort stations appear at this zoom (they crowd the Fort at the whole-map zoom)
+			},
+			scaleBar = { 50, 100, 250, 500, 1000 }, -- candidate lengths (studs = metres on screen)
+			groundColor = { 46, 52, 40 },
+			buildingColor = { 34, 34, 34 },
+			-- fill colour per zone (map only)
+			zoneColors = {
+				A = { 80, 110, 70 },
+				B = { 92, 96, 104 },
+				C = { 110, 80, 60 },
+				D = { 50, 84, 52 },
+				E = { 104, 104, 92 },
+				F = { 70, 82, 100 },
+				G = { 60, 90, 104 },
+				H = { 190, 205, 220 },
+				I = { 140, 124, 100 },
+				J = { 96, 100, 84 }, -- Phase E21
+				K = { 104, 112, 70 },
+				L = { 84, 80, 76 },
+				M = { 112, 100, 66 }, -- Phase E26
+				N = { 150, 120, 150 },
+				O = { 150, 170, 210 },
+				P = { 96, 110, 140 }, -- Phase E28
+				Q = { 110, 100, 92 },
+				R = { 70, 120, 130 },
+				S = { 90, 70, 120 }, -- Phase E29
+			},
+			-- Fort facility id -> marker kind (Config.Fort.facilities)
+			facilityKinds = {
+				command = "command",
+				armory = "shop",
+				garage = "garage",
+				medical = "medic",
+				barracks = "safe",
+				mess = "shop",
+				workshop = "shop",
+				radio = "poi",
+			},
+		},
+	},
+}
