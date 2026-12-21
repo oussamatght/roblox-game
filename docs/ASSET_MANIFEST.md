@@ -40,4 +40,288 @@ Claude Code cannot sculpt high-poly art by hand, so we use a three-tier pipeline
 
 | ID | Category | Budget | Dimensions (studs) | Attachments | Priority | Status | Art brief |
 |---|---|---|---|---|---|---|---|
-| (populated per phase; first rows added in Phase 2/3) | | | | | | | |
+| WPN_VG7 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical compact fictional assault rifle, angular polymer furniture, rail on top; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_KR47 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical compact fictional assault rifle, angular polymer furniture, rail on top; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_T9 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical compact fictional assault rifle, angular polymer furniture, rail on top; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_ARX | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical compact fictional assault rifle, angular polymer furniture, rail on top; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_LW2 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical long bolt-action marksman rifle, fluted barrel, large scope; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_H14 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical long bolt-action marksman rifle, fluted barrel, large scope; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_NIGHTGLASS | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical long bolt-action marksman rifle, fluted barrel, large scope; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_B12 | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical pump/semi shotgun, chunky fore-end, tube magazine; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_STORMLINE | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical pump/semi shotgun, chunky fore-end, tube magazine; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_HAILSTORM | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical pump/semi shotgun, chunky fore-end, tube magazine; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_HAMMERFALL | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical belt-fed light machine gun, box magazine, bipod; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_BULWARK | weapon (viewmodel + world) | <150 parts / 3k tris | 3.5–4 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical belt-fed light machine gun, box magazine, bipod; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_HORNET | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical short submachine gun, folding stock; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_SIDEWINDER | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical short submachine gun, folding stock; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_P9 | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical service pistol, slab sides; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_MK4 | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical service pistol, slab sides; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_WHISPER | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical service pistol, slab sides; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_KNIFE | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical field tool/blade, worn grip; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_AXE | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical field tool/blade, worn grip; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_MACHETE | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical field tool/blade, worn grip; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_BATON | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical field tool/blade, worn grip; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_THUNDERCLAP | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical experimental launcher, boxy tube; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_BEACON | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical experimental launcher, boxy tube; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_FIREBREAK | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical experimental launcher, boxy tube; fictional design, olive/black polymer + worn steel, no real-world markings |
+| WPN_ARCCOIL | weapon (viewmodel + world) | <150 parts / 3k tris | 1–2.5 long | Muzzle, EjectPort, Grip, Sight | MVP | procedural | Low-poly tactical experimental launcher, boxy tube; fictional design, olive/black polymer + worn steel, no real-world markings |
+| VEH_SCOUT | vehicle (bike) | <400 parts / 15k tris | 2×3×7 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military bike vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_WOLFHOUND | vehicle (wheeled) | <400 parts / 15k tris | 8×5×15 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military wheeled vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_MULE | vehicle (wheeled) | <400 parts / 15k tris | 9×7×22 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military wheeled vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_BASTION | vehicle (wheeled) | <400 parts / 15k tris | 10×7×22 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military wheeled vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_COBRA | vehicle (tracked) | <400 parts / 15k tris | 11×7×20 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military tracked vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_TITAN | vehicle (tracked) | <400 parts / 15k tris | 13×7×24 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military tracked vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_MARGARET | vehicle (tracked) | <400 parts / 15k tris | 12×7×22 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | MVP | procedural | Fictional military tracked vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_KESTREL | vehicle (heli) | <400 parts / 15k tris | 6×6×18 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | v1 | procedural | Fictional military heli vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_ALBATROSS | vehicle (heli) | <400 parts / 15k tris | 9×8×26 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | v1 | procedural | Fictional military heli vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_HORNET_H | vehicle (heli) | <400 parts / 15k tris | 7×7×22 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | v1 | procedural | Fictional military heli vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| VEH_GUARDIAN | vehicle (heli) | <400 parts / 15k tris | 11×9×32 | Seat*, TurretPivot, GunBarrel, Headlight, ExhaustFX, Rotor/TailRotor (heli), WinchHook/SlingHook | v1 | procedural | Fictional military heli vehicle, chunky silhouette, olive drab with weathering, readable at 30 studs |
+| ZMB_Walker | infected (normal) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; normal silhouette at scale 1.0 |
+| ZMB_Runner | infected (normal) | <60 parts / 4k tris | 5.2 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; normal silhouette at scale 0.95 |
+| ZMB_Brute | infected (special) | <60 parts / 4k tris | 8.0 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, worker outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.45 |
+| ZMB_Armored | infected (special) | <60 parts / 4k tris | 5.8 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, military outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.05 |
+| ZMB_Toxic | infected (special) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, worker outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.0 |
+| ZMB_Screamer | infected (special) | <60 parts / 4k tris | 5.2 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, medical outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 0.95 |
+| ZMB_Crawler | infected (normal) | <60 parts / 4k tris | 3.0 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; normal silhouette at scale 0.55 |
+| ZMB_Leaper | infected (special) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.0 |
+| ZMB_Spitter | infected (special) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, medical outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.0 |
+| ZMB_Bloater | infected (special) | <60 parts / 4k tris | 7.2 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, worker outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.3 |
+| ZMB_Juggernaut | infected (miniboss) | <60 parts / 4k tris | 9.3 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, military outfit, pale skin, faint cyan 'Choir vein' accents; miniboss silhouette at scale 1.7 |
+| ZMB_Stalker | infected (special) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.0 |
+| ZMB_Conductor | infected (elite) | <60 parts / 4k tris | 6.3 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, medical outfit, pale skin, faint cyan 'Choir vein' accents; elite silhouette at scale 1.15 |
+| ZMB_Mimic | infected (special) | <60 parts / 4k tris | 5.5 tall | Head, HumanoidRootPart, Plate* (armored) | MVP | procedural | Stylised low-poly infected, civilian outfit, pale skin, faint cyan 'Choir vein' accents; special silhouette at scale 1.0 |
+| ZMB_Abomination | infected (boss) | <60 parts / 4k tris | 13.2 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, worker outfit, pale skin, faint cyan 'Choir vein' accents; boss silhouette at scale 2.4 |
+| ZMB_Prototype | infected (boss) | <60 parts / 4k tris | 6.1 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, white outfit, pale skin, faint cyan 'Choir vein' accents; boss silhouette at scale 1.1 |
+| ZMB_IronJuggernaut | infected (boss) | <60 parts / 4k tris | 11.6 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, military outfit, pale skin, faint cyan 'Choir vein' accents; boss silhouette at scale 2.1 |
+| ZMB_Tidecaller | infected (boss) | <60 parts / 4k tris | 14.3 tall | Head, HumanoidRootPart, Plate* (armored) | v1 | procedural | Stylised low-poly infected, worker outfit, pale skin, faint cyan 'Choir vein' accents; boss silhouette at scale 2.6 |
+| NPC_Voss | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Voss', distinct colour accent, readable silhouette |
+| NPC_Brooks | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Brooks (Anvil)', distinct colour accent, readable silhouette |
+| NPC_Volkov | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Volkov (Wrench)', distinct colour accent, readable silhouette |
+| NPC_Okafor | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Okafor', distinct colour accent, readable silhouette |
+| NPC_Tanaka | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Tanaka', distinct colour accent, readable silhouette |
+| NPC_Kessler | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Kessler', distinct colour accent, readable silhouette |
+| NPC_Survivor | NPC | <30 parts | 5.5 tall | Head, HumanoidRootPart | MVP | procedural | Low-poly soldier/civilian NPC 'Survivor', distinct colour accent, readable silhouette |
+| KIT_wall | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly wall in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_crate | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly crate in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_militaryCrate | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly militaryCrate in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_barrel | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly barrel in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_barrier | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly barrier in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_sandbags | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly sandbags in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_tent | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly tent in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_tower | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly tower in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_tree | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly tree in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_rock | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly rock in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_fence | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly fence in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_lamp | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly lamp in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_generator | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly generator in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_vehicleWreck | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly vehicleWreck in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_container | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly container in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_bed | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly bed in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_shelf | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly shelf in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_vendingMachine | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly vendingMachine in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_sign | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly sign in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_radioTower | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly radioTower in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_helipad | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly helipad in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_roadSegment | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly roadSegment in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_dumpster | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly dumpster in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_bench | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly bench in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_memorialWall | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly memorialWall in the shared palette, tactical-realism style, wear via colour variation |
+| KIT_floodlightPost | prop kit | <40 parts | varies | PrimaryPart | MVP | procedural | Modular low-poly floodlightPost in the shared palette, tactical-realism style, wear via colour variation |
+| BLD_FortSentinelfaci | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Fort Sentinel facilities: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_Greywoodbuilding | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Greywood buildings: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_RavenAirfieldhan | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Raven Airfield hangars/tower: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_Ironworksmillfou | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Ironworks mill/foundry/depot: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_Blackpinecabinsb | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Blackpine cabins/bunker: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_AEGIScampussuble | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | AEGIS campus + 5 sublevels: modular walls/floors/roofs, enterable interiors, roof access |
+| BLD_LakesideDamwallc | buildings | modular, grid-snapped | per Config | Interact_*, LootSpawn, ZombieSpawn | MVP | procedural | Lakeside Dam wall + control house: modular walls/floors/roofs, enterable interiors, roof access |
+| SND_weapons | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: weapons (fire/suppressed/reload/empty/equip × every weapon); upload under your own account and paste ids into Config/Audio |
+| SND_ui | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: ui (click/hover/notify/levelup/hit/headshot/kill); upload under your own account and paste ids into Config/Audio |
+| SND_zombies | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: zombies (idle/alert/attack/hurt/death × type); upload under your own account and paste ids into Config/Audio |
+| SND_vehicles | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: vehicles (engine/horn/crash/mg/cannon/explode/rotor/winch); upload under your own account and paste ids into Config/Audio |
+| SND_music | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: music layers (Safe/Exploration/Tension/Combat/Boss/Night); upload under your own account and paste ids into Config/Audio |
+| SND_ambience | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: ambience (rain/wind); upload under your own account and paste ids into Config/Audio |
+| SND_radio | audio | — | — | — | MVP | placeholder (empty id in Config/Audio) | Source/compose: radio (open/close/static); upload under your own account and paste ids into Config/Audio |
+| ANIM_viewmodel | animation | — | — | — | v1 | procedural (code-driven) | Animation set — viewmodel: idle/fire/reload/inspect per class |
+| ANIM_zombie | animation | — | — | — | v1 | procedural (code-driven) | Animation set — zombie: walk/run/crawl/attack/hurt/death |
+| ANIM_bosstelegraphs | animation | — | — | — | v1 | procedural (code-driven) | Animation set — boss telegraphs: charge/slam/summon/vents/blink/pulse |
+| ANIM_NPCidle/talk | animation | — | — | — | v1 | procedural (code-driven) | Animation set — NPC idle/talk |
+| ANIM_vehicle | animation | — | — | — | v1 | procedural (code-driven) | Animation set — vehicle: rotor/turret via Motor6D.Transform (code) |
+| VFX_muzzle | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | muzzle flash: readable, short-lived, pooled emitters |
+| VFX_tracers | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | tracers: readable, short-lived, pooled emitters |
+| VFX_impact | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | impact sparks/dust/blood: readable, short-lived, pooled emitters |
+| VFX_explosion | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | explosion: readable, short-lived, pooled emitters |
+| VFX_toxic | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | toxic cloud: readable, short-lived, pooled emitters |
+| VFX_rotor | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | rotor wash: readable, short-lived, pooled emitters |
+| VFX_exhaustdamage | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | exhaust/damage smoke: readable, short-lived, pooled emitters |
+| VFX_telegraph | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | telegraph circles: readable, short-lived, pooled emitters |
+| VFX_Choir | vfx | pooled | — | — | MVP | procedural (ParticleEmitter/Beam) | Choir pulse: readable, short-lived, pooled emitters |
+
+115 entries. Weapons and zombies load `meshId` from Config when present (fallback: procedural); vehicles also call the same swap; buildings are procedural-only.
+No asset ids are invented: every sound id in Config/Audio is an empty placeholder.
+
+## Generated weapon meshes (2026-12-17)
+Created in Roblox Studio with the built-in mesh generator (Assistant `generate_mesh`) and owned by the place creator. Stored as `src/ServerStorage/ArtLibrary/Weapons/<Key>.rbxmx`. Fictional in-game names; silhouettes only.
+
+| Key | Used by | MeshId | TextureID |
+|---|---|---|---|
+| AR | VG7, ARX | rbxassetid://135635937595327 | rbxassetid://112763691144044 |
+| AK | KR47 | rbxassetid://119761157838073 | rbxassetid://77739467096136 |
+| SMG | HORNET, SIDEWINDER | rbxassetid://98846125504942 | rbxassetid://126127752538758 |
+| Pistol | P9, MK4, WHISPER | rbxassetid://102104620260928 | rbxassetid://96867490539408 |
+| Pump | B12 | rbxassetid://94575753077075 | rbxassetid://128289950399719 |
+| AutoShotgun | STORMLINE, HAILSTORM | rbxassetid://136543689252484 | rbxassetid://122668489805116 |
+| Sniper | LW2, NIGHTGLASS | rbxassetid://93700219354806 | rbxassetid://124983027555418 |
+| DMR | H14 | rbxassetid://75165488144710 | rbxassetid://128906988104416 |
+| LMG | HAMMERFALL, BULWARK | rbxassetid://112535713148399 | rbxassetid://75808842243129 |
+
+### Added 2026-12-21 (E27), same generator, same folder
+Ids were read back from the generated MeshParts in Studio (not typed by hand). Muzzle direction (-Z) checked from the
+mesh vertices against the AR mesh (thin barrel end vs. tall stock/grip end); the pictures were not seen (Studio 3D
+viewport stayed dark).
+
+| Key | Used by | MeshId | TextureID |
+|---|---|---|---|
+| Revolver | BULLDOG, WARDEN | rbxassetid://124807253757613 | rbxassetid://72691850391017 |
+| MachinePistol | STINGER | rbxassetid://88176902141459 | rbxassetid://84258039861750 |
+| CoachGun | SAWBACK | rbxassetid://109047261438445 | rbxassetid://101627547597258 |
+| RiotShotgun | RIOT8, WARDOG | rbxassetid://103620869377314 | rbxassetid://110235179184580 |
+| Bullpup | IRONCLAD | rbxassetid://97262357273386 | rbxassetid://101346546063306 |
+| BattleRifle | GRIZZLY | rbxassetid://84084320019347 | rbxassetid://89377209661838 |
+| Carbine | T9, SABER | rbxassetid://131374276941729 | rbxassetid://111232576247856 |
+| SuppressedSniper | SPECTRE | rbxassetid://90767337370195 | rbxassetid://135728254222114 |
+| AntiMateriel | KODIAK | rbxassetid://128599851973805 | rbxassetid://92422116853565 |
+
+Not used: a rocket launcher mesh (front/back of the tube could not be told apart without a picture), kept in
+`_trash/e27/Launcher.rbxmx`; a first, too stubby anti-materiel rifle (replaced).
+
+## Phase E27 kill drops (procedural, no asset ids)
+- KillDropService pickups: ammo can, cash bundles, scrap (gear + plate + bolt), white supply box with a red cross; each
+  3 parts + a glowing ground ring; at most 36 on the map.
+
+
+## Phase E3 (procedural, no asset ids)
+- Market stalls (ModelFactory/Market): ~50 parts each, canopy/counter/sign/lamp + display goods.
+- Item preview + gear models (Shared/Models/ItemModels): 20 item shapes, helmet (~10 parts), plate carrier (~13 parts), mannequin bust for previews.
+- Trader NPCs reuse ModelFactory/Npc (now ~19 parts with a procedural face).
+
+## Phase E4 (procedural, no asset ids)
+- ModelFactory/Fort: sentry turret (~20 parts, rotating head rig), gate barricade (~14), searchlight (~8), obstacle-course pieces (vault wall, steps, laser bars, tire run, climb wall, numbered checkpoint flags, start arch).
+- Shared/Models/FortDecor: per-tier facility dressing (flag, sandbags, flood-light mast, crates, camo net, jersey barrier, roof antenna/dish) + star plaque, ~8-40 parts per facility, client-built.
+
+## Phase E5 (procedural, no asset ids)
+- ModelFactory/Vehicles: Marlow Sedan (~49 parts) and Holt Pickup (~51 parts) bodies; rear lamps on every ground vehicle; invisible rest skids on civilian cars; `V.paint` recolours `Paint`-tagged panels.
+- WorldChunks/Highways: road network (~680 anchored parts incl. lines, lamps, signs) + 8 parking lots (curbs, bay lines, numbered bays, terminal, lamp, sign).
+
+## Phase E6 (procedural, no asset ids)
+- ModelFactory/Interiors: 12 furniture pieces (desk, table, sofa, cabinet, locker, counter, rack, workbench, machine, crate stack, bench, stove; bed/shelf reuse Kits), 3-6 parts each.
+- ModelFactory/Buildings: optional hinged door panel and furniture pass.
+- WorldChunks/Shelters: 3 safe houses (~95 parts each) + supply-cache markers (LootService builds the cache crates).
+- WorldChunks/Landmarks: Metro Tunnel ~41, Survivor Camp ~110, Harbor ~80, Container Port ~140, Substation ~118, Scrapyard ~200, Lookout ×3 ~24, Plane Wreck ~47 parts.
+- Phase E7 landmarks (procedural): Raven Radar ~68 parts, Cargo Depot ~59, Spillway Tunnel ~31, Deadwater Marsh ~81; ItemModels HAND_WARMER (2 parts).
+- Phase E8: escort NPCs reuse ModelFactory/Npc (new Npc.walker: same ~17 parts, welded, Humanoid); no new assets.
+- Phase E10: client wildlife (crow = 3 parts, rat = 2 parts; max ~60 parts), footprints (pool of 48 flat parts), wind debris and water splash emitters (built-in engine particle textures rbxasset://textures/particles/*, not asset ids). Audio still needed (PLACEHOLDER): footsteps x8 surfaces, doorOpen/doorClose/doorBreak, crow/crowFlush/rat, windGust, lightBuzz, ambience.wind loop.
+- Phase E11: Black Ledger turret (ModelFactory/Ledger.turret, 9-11 parts) and patrol drone (Ledger.drone, 11 parts), 14 units total; ECHO Beacon pickup = 1 amber part. Procedural only, no asset ids. Audio still needed (PLACEHOLDER): ledger windup / burst / destroyed.
+- Phase E12: no new assets. The Operator preview clones your own character (scripts, tools and sounds stripped) into a ViewportFrame; the main menu uses the live world as its backdrop.
+- Phase E13: no new assets.
+- Phase E14: no new assets. Testing Yard, minimap icons (text glyphs) and first-person sleeves/gloves are procedural.
+- Phase E15: no new assets. 27 new weapons reuse the existing 9 art meshes by family (recoloured by Config finish). Ashfall Quarry (WorldChunks/ZoneI), the Quarry Colossus (ModelFactory/Zombies), the rockfall boulder, the mission beam and the Test panel are procedural.
+
+## Original synthesized audio (E15b)
+Generated by `tools/sfx/gen_sfx.py` (seeded, numpy only; no samples or third-party audio) into `assets/audio`:
+weapons (fire_pistol/smg/assault/lmg/sniper/shotgun/launcher, fire_suppressed, reload, reload_shell, empty, equip,
+melee_swing, melee_hit), ui (click, hover, notify, levelup, hit, headshot, kill), zombies (idle, alert, attack, hurt,
+death, boss_roar), vehicles (engine, horn, crash, mg, cannon, explode, rotor, winch), ambience (Safe, Exploration,
+Tension, Combat, Boss, Night, rain, wind), radio (open, close, static), footsteps (hard, metal, wood, dirt, grass,
+sand, snow, water), world (doorOpen, doorClose, doorBreak, crow, crowFlush, rat, windGust, lightBuzz).
+Status: **uploaded by the owner on 2026-12-18; all 61 slots in Config/Audio have ids (assets/audio/ids.json).** Creator Store search was checked: only
+user uploads (many labelled as ripped from commercial games), so none were used.
+
+## World dressing (E15b)
+- `src/ServerStorage/WorldChunks/Dressing.luau`: procedural grass clumps, rocks, ground patches, puddles, litter,
+  tyres, oil stains, cracks, rubble; car wrecks, barrels, crates, dumpsters, barriers and sandbags from
+  ModelFactory/Kits. No meshes, textures or asset ids. Sky and Clouds are engine defaults (no ids).
+
+## Voices (E15b)
+- `assets/audio/voice/en_1..3.wav`, `fr_1..3.wav`: 170 lines per language rendered with the Windows built-in voices
+  (Microsoft Zira, Hazel, Hortense) by `tools/voice/gen_voices.py`; offsets in `Config/Voices.luau`. Uploaded
+  by the owner on 2026-12-18 (ids in `assets/audio/ids.json` and Config/Voices). Licence of TTS output: to be confirmed by the owner before commercial release (docs/KNOWN_ISSUES.md).
+
+## Countryside, quarantine wall and fun extras (E16)
+- `src/ServerStorage/WorldChunks/Outskirts.luau`: barn, silo, farmhouse (ModelFactory/Buildings), crop fields, rail
+  fences, tractor, hay bales, cabin, tents, campfires (engine Fire + PointLight), pond, gas canopy and pumps, store,
+  checkpoint props (Kits), cemetery fence, gravestones, crypt, dead trees, pine trees, power pylons and wires, the
+  quarantine wall, towers, gate and mountain ridges. All procedural parts; no meshes, textures or asset ids.
+- `MayhemService` / `MayhemController`: power-up orbs, hats (cone, bucket, party, chef), scorch marks, flares, golden
+  runner (engine Sparkles, Highlight, PointLight). Procedural; no asset ids. Explosion sound reuses
+  Config/Audio.vehicles.explode.
+- Voices: `assets/audio/voice/en_4.wav`, `fr_4.wav` (26 new lines each, same TTS pipeline). **Not uploaded yet.**
+
+## Fort residents and props (E18)
+- `src/ReplicatedStorage/Shared/Models/Resident.luau`: procedural resident rig (~17–20 parts: fatigues, vest,
+  helmet / cap / beret / chef hat / hood, procedural face, slung generic rifle shape, crate, torch). No meshes,
+  decals or asset ids.
+- FortLifeController props: campfire (engine Fire + PointLight), cots, tripod pot (engine smoke particle texture
+  `rbxasset://textures/particles/smoke_main.dds`), car on jack stands, crate piles; welding sparks use the built-in
+  `rbxasset://textures/particles/sparkles_main.dds`. Built-in engine textures only; no uploaded asset ids.
+
+## Creature bodies (E20 — 20 world ecosystems)
+- 43 textured bodies in `src/ServerStorage/ArtLibrary/Creatures/<Key>.rbxmx`, generated on 2026-12-20 with Roblox
+  Studio's built-in `generate_mesh` (Roblox AI 3D generation, owned by the owner's Roblox account, usable in their
+  experiences). Not downloaded from the Toolbox, no scripts inside, no third-party licence. Every limb's MeshId is
+  in the .rbxmx file; the colour map is `MeshPart.TextureID`.
+- Each body is segmented into head / torso / arms / legs (wings for Winged Ravager and Storm Tyrant) and welded onto
+  the invisible procedural rig by `ModelFactory/CreatureArt`. 13–21 parts per creature (budget 60).
+- ForgeGUI (the owner's suggestion) needs a paid plan for 3D generation (https://forgegui.com/plans); nothing was
+  made with it. No Blender was available.
+- Roblox moderation refused a few prompts (an executioner, a hazmat creature, a warden, three tunnel-boss
+  versions, a frost yeti); those were redesigned with milder prompts and the replacements are listed here.
+
+| Body | Generation asset id | Texture id | Parts | Status |
+|---|---|---|---|---|
+| Abomination | 105318180774700 | 74779077045306 | 6 | generated |
+| AbyssalKing | (not returned) | 126713642618592 | 6 | generated |
+| AcidSpitter | (not returned) | 88685544247523 | 6 | generated |
+| ArmoredSoldier | (not returned) | 111387696160102 | 6 | generated |
+| BioMutant | (not returned) | 135437507739840 | 6 | generated |
+| Bloated | 92583176258655 | 118112079598535 | 6 | generated |
+| Civilian | 109062728208119 | 116524684820156 | 6 | generated |
+| DrownedHunter | (not returned) | 130996936926142 | 6 | generated |
+| Eclipse | (not returned) | 108343582271411 | 6 | generated |
+| Executioner | (not returned) | 102324549284695 | 6 | generated |
+| ForestStalker | (not returned) | 95324237418955 | 6 | generated |
+| FrostWalker | (not returned) | 93259624583763 | 6 | generated |
+| FrozenBeast | 116730404948722 | 137020206832898 | 6 | generated |
+| GeneralIronclad | (not returned) | 80367035607002 | 6 | generated |
+| Hazmat | (not returned) | 99141573955141 | 6 | generated |
+| HollowReaper | (not returned) | 92042601823036 | 6 | generated |
+| HowlerHunter | (not returned) | 104677634334836 | 6 | generated |
+| IronBrute | (not returned) | 109473513632826 | 6 | generated |
+| IronJuggernaut | 136333838413928 | 90173298540983 | 6 | generated |
+| Leviathan | 74085558839842 | 115439998467290 | 6 | generated |
+| LeviathanSpawn | 125472198245642 | 85505257852353 | 6 | generated |
+| Meltdown | (not returned) | 75017579814428 | 6 | generated |
+| PatientGenesis | (not returned) | 87491115702707 | 6 | generated |
+| Phantom | (not returned) | 118283435367842 | 6 | generated |
+| Prototype | 98554410266398 | 108373121178027 | 6 | generated |
+| PrototypeHunter | 71446625827402 | 120104113620653 | 6 | generated |
+| QuarryColossus | 87126428893502 | 98756667054118 | 6 | generated |
+| RadioactiveExploder | (not returned) | 100148369752657 | 6 | generated |
+| RavenScreamer | (not returned) | 110041528832039 | 6 | generated |
+| SandJuggernaut | 71741808651069 | 134921233698740 | 6 | generated |
+| StormTyrant | (not returned) | 138658535686859 | 8 | generated |
+| StreetRunner | (not returned) | 132523475493521 | 6 | generated |
+| TheDynamo | (not returned) | 120380427647673 | 6 | generated |
+| TheOrigin | (not returned) | 81718007956139 | 6 | generated |
+| TheOverseer | (not returned) | 104191597282345 | 6 | generated |
+| TheScreamer | 76500161136155 | 74805941059896 | 6 | generated |
+| TheStalker | 107500810027906 | 119422589815772 | 6 | generated |
+| TunnelCrawler | (not returned) | 82929910764752 | 6 | generated |
+| TunnelMaw | 103025813276479 | 130935544796042 | 6 | generated |
+| VoltInfected | (not returned) | 94538338952765 | 6 | generated |
+| WardenZero | (not returned) | 123568143045163 | 6 | generated |
+| WingedRavager | 98176760554371 | 115780647094457 | 8 | generated |
+| Worker | 83993506208993 | 75383929896564 | 6 | generated |
+
+## Regions for worlds 8–10 (E21)
+- Iron Bastion, Ashen Reach and Underline are built entirely from procedural parts (`ModelFactory/Build`, `Kits`,
+  `WorldChunks/ZoneJ/K/L`). No meshes, textures, decals or asset ids were added.
