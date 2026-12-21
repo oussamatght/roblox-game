@@ -32,3 +32,17 @@
   1–18 played through with checkpoints used after missions: **78 PASS, 0 FAIL** ("no next step": all worlds done);
   side missions **11/11 PASS** (clear_downtown passes now). The bot kills waves with server damage and simulates
   rescue; it does not hold prompts.
+
+## E43 (2026-12-21)
+- Unit tests at boot: **278 passed, 0 failed** (Studio), including Underworld43.spec (7).
+- Build: "underworld built (2173 parts)"; UnderworldService started without errors.
+- Entrances (Studio, admin `uwgo` + `uwuse`): all 8 entrances take you to their cavern (4 Greywood, 4 Ironworks);
+  4 secret grates → "secret found 1..4 / 4", the second use of a grate pays nothing; the way up returns to the
+  nearest open entrance on the surface; Ironworks refused while World 2 was locked ("world.locked").
+- Zombies: 25 s after arriving in the villas cavern, 19 of 23 live zombies were underground near the player.
+- Mission bot `missionbot side`: **13/13 PASS** (og_expedition, dm_expedition included), 0 fail, 3 warnings (test
+  profile level / locked worlds, simulated winch — same as before E43).
+- Client: map shows 4 ▼ entrances (secrets hidden); guide for OGJungle / OGBunker / DMVault points at an entrance;
+  ~2,500 underground parts streamed near the player, physics 60 fps.
+- Look: Edit-mode preview screenshots of villas, ravine, jungle, ruins, mine gallery, caves (sky leaks at angled
+  tunnel mouths fixed; jungle and caves lit brighter).

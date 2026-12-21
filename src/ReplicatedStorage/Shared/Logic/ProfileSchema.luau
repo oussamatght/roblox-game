@@ -56,6 +56,7 @@ function S.default(): any
 			endings = {},
 			replay = {},
 			resume = {}, -- E41: { [missionId] = objective index reached } (checkpoint after a failed / left run)
+			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
 		},
 		skills = { class = "Assault", points = 0, unlocked = {} },
 		reputation = { Command = 0, Armory = 0, Garage = 0, Medical = 0, Pilots = 0 },

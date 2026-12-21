@@ -15,3 +15,27 @@ Scale target: MVP map ≈ 1.5 × 1.5 km (in studs adapted to Roblox scale), expa
 Each zone has: a threat level (1–5), music theme, ambient sound set, loot table set, spawn rules, 3+ landmarks, 1+ secret, 1+ unique mission, and a "safe room" checkpoint.
 
 World rules: real travel (walk/drive/fly), no teleport menus except Fort Sentinel fast-travel to unlocked "Forward Outposts" (outposts must be captured and defended first). Dynamic threat: areas players clear become "Secured" for a time and then slowly reinfest.
+
+---
+
+## Phase 3 (E43, 2026-12-21): underground layout, pilot on worlds 1–2
+
+The surface of Greywood is already full, so the "bigger world" goes down. Each pilot map gets one underground
+region, described only by data in `src/ReplicatedStorage/Shared/Config/Underworld.luau`:
+
+- `depth`: how far below the surface (240; keep it below the zombie spawner's 170-stud ring).
+- `rooms`: id, `kind` (hub, villas, ruins, ravine, jungle, bunker, camp, cave, mine), `pos` (x, z offset from the
+  zone centre), `size` (x, z), `h` height, optional `zombies`, `lootTable`, `villas`, `drop` (ravine).
+- `tunnels`: pairs of room ids; the builder cuts doors in the facing walls and lays a timbered tunnel between.
+- `entrances`: id, surface `poi` + `offset`, target `room`, `secret` true/false. Open ones are drawn on the map (▼);
+  secret ones are hidden and rewarded once (`passageReward`).
+
+Each room kind has its own dressing and lighting (`DRESS` / `LOOK` in `WorldChunks/Underworld`). Rooms become POIs
+(missions and the guide can use them). The spec `Underworld43.spec` checks: rooms inside the zone and not
+overlapping, every room reachable, valid entrances (at least one open and one secret per region), loc keys.
+
+Pilot regions:
+- **Below Greywood** (world 1): Landing (hub) · Infected Villas · Ruins · Ravine · Jungle · Bunker · Survivor Camp.
+- **The Deep Mines** (world 2): Shaft (hub) · Gallery · Chasm · Grotto · Vault · Crystal Caves · Miners' Camp.
+
+Rolling out to another map = add one region entry (and its loc keys); no code change. Waiting for the playtest.

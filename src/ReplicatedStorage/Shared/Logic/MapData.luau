@@ -3,6 +3,7 @@
 -- Each marker: { id, kind, x, z, locKey }. Kinds and their glyphs/colours live in Config.Interface.map.kinds.
 local Config = require(script.Parent.Parent.Config)
 local Pois = require(script.Parent.Pois)
+local Underworld = require(script.Parent.Underworld)
 
 local M = {}
 
@@ -251,6 +252,18 @@ function M.extras(): { Marker }
 			z = zc[2] + c.pos[2],
 			locKey = "map.kind.cache",
 		})
+	end
+	-- E43: open ways into the underground (secret ones are not marked)
+	for _, region in Underworld.regions() do
+		for _, e in region.entrances do
+			local spot = not e.secret and Underworld.entranceSpot(e, Pois.get)
+			if spot then
+				table.insert(
+					out,
+					{ id = "uw_" .. e.id, kind = "cave", x = spot.X, z = spot.Z, locKey = region.nameKey }
+				)
+			end
+		end
 	end
 	for _, sh in Config.get("Shelter").safehouses do
 		local zc = zones[sh.zone].center

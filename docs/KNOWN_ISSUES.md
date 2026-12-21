@@ -309,3 +309,12 @@
 - Crate loading with 2 players (squad mate's vehicle) not tested.
 - Players stay protected inside the Fort during a Fort defend mission (safe zone): easy, but they cannot die there.
 - The first-person view of the held crate was not checked on a phone screen.
+
+## E43
+- Going down / up and the secret grates were tested with the admin hook `uwuse` (same server function as the
+  prompt), not by holding the prompt. Hold them by hand once.
+- No vehicles underground (by design for now): a vehicle stays at the entrance.
+- The minimap/full map shows the surface only; underground caverns are not drawn (entrances are, ▼).
+- Caverns are big boxes with dressing (rock walls, not sculpted terrain); the look was checked in Studio screenshots
+  of an Edit-mode preview, not in a real play session on a phone.
+- Only worlds 1 and 2 have an underground (pilot); worlds 3–18 unchanged.

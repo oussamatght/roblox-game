@@ -231,6 +231,41 @@ return {
 				{ kind = "kill", n = 12, zone = "B" },
 			},
 		},
+		-- Phase E43: expeditions into the underground regions (Config/Underworld), side missions of worlds 1 and 2
+		og_expedition = {
+			nameKey = "m.og_expedition",
+			descKey = "m.og_expedition.d",
+			type = "investigate",
+			level = 3,
+			credits = 950,
+			xp = 600,
+			chapter = 1,
+			main = false,
+			objectives = {
+				{ kind = "reach", poi = "OGLanding" },
+				{ kind = "collect", n = 3, id = "log", poi = "OGVillas" },
+				{ kind = "kill", n = 8 },
+				{ kind = "reach", poi = "OGJungle" },
+				{ kind = "reach", poi = "OGCamp" },
+			},
+		},
+		dm_expedition = {
+			nameKey = "m.dm_expedition",
+			descKey = "m.dm_expedition.d",
+			type = "retrieve",
+			level = 10,
+			credits = 1500,
+			xp = 950,
+			chapter = 4,
+			main = false,
+			objectives = {
+				{ kind = "reach", poi = "DMShaft" },
+				{ kind = "collect", n = 3, id = "crate", poi = "DMGallery" },
+				{ kind = "kill", n = 10 },
+				{ kind = "reach", poi = "DMVault" },
+				{ kind = "reach", poi = "DMCamp" },
+			},
+		},
 		-- Chapter 3: Broken Wings
 		raven_recon = {
 			nameKey = "m.raven_recon",

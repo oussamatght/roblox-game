@@ -578,3 +578,18 @@
 - **Nights**: 3 minutes in a 30-minute cycle (was 10) and lighter (Config/Balance, Config/Environment.look).
 - Crates only go into a vehicle you or your squad bought (not a test drive, not a free vehicle).
 - Studio admin: `cpguide <n>`, `cpuse <n>`, `cpgo <n>`, `cpsaved`, `supplyload`. Tests: Checkpoints42.spec (5).
+## 2026-12-21 (E43, Phase 3 pilot: underground worlds below Greywood and Ironworks)
+- **Below Greywood** (World 1) and **The Deep Mines** (World 2): a large underground region under each map, 240 studs
+  down, 7 caverns joined by tunnels. Greywood: metro landing, 3 infected villas, collapsed ruins, a lit ravine with a
+  bridge, an overgrown jungle cavern, a sealed bunker (military cache) and a survivor camp (no zombies). Ironworks:
+  the mine shaft, a mine gallery with rails, a chasm, a crystal-cave grotto, a vault bunker, crystal caves and a
+  miners' camp. Every cavern has zombie spawns and loot points; caverns are lit.
+- **Entrances**: per map two open stairwells (marked ▼ on the map: Metro / Harbor in Greywood, Foundry lift / Workers'
+  Housing in Ironworks) and two **secret** grates (Hospital, Police Station; Steel Mill drain, Fuel Depot hatch). The
+  first time you go through a secret one it is recorded in your profile and pays 150 credits and 120 XP. Every cavern
+  has a green "Way up" stair back to the nearest open entrance.
+- **Missions**: new side missions "Below Greywood" (World 1, level 3) and "The Deep Mines" (World 2, level 10). When a
+  target is underground and you are on the surface, the guide points to the entrance first.
+- Data-driven: Config/Underworld (rooms, tunnels, entrances per world), Logic/Underworld, WorldChunks/Underworld
+  (builder), UnderworldService; shared ground finder Lib/OpenGround (checkpoints use it too).
+- Studio admin: `uwgo <entrance|room>`, `uwuse`. Tests: Underworld43.spec (7).

@@ -330,3 +330,8 @@ user uploads (many labelled as ripped from commercial games), so none were used.
 - Fuel can, Fuel drum, Machine-gun belts, Shell crate, Rocket pod: procedural parts in `Shared/Models/ItemModels`
   (`BUILD.FUEL_CAN` ... `BUILD.ROCKET_POD`), under 40 parts each (unit test). No asset ids.
 - Checkpoint flag: 5 procedural parts + a PointLight in `CheckpointService.build`. No asset ids.
+
+## Underground regions (E43)
+- All procedural parts from `ServerStorage/WorldChunks/Underworld` (caverns, tunnels, villas via Buildings.build,
+  ruins, trees, crystals, rails, camp) and `UnderworldService` (entrance huts, grates, signs). About 2,200 parts for
+  both regions. No asset ids, no meshes, no textures.

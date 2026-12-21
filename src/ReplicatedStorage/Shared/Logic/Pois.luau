@@ -1,6 +1,7 @@
 --!strict
 -- World positions of named points of interest, derived from Config (Fort facilities + Greywood buildings). Pure.
 local Config = require(script.Parent.Parent.Config)
+local Underworld = require(script.Parent.Underworld)
 local P = {}
 
 local cache: { [string]: Vector3 }? = nil
@@ -70,6 +71,13 @@ local function build(): { [string]: Vector3 }
 	for _, s in Config.get("Outskirts").sites do
 		out[s.id] = Vector3.new(s.pos[1], 0, s.pos[2])
 		keys[s.id] = s.locKey
+	end
+	-- Phase E43: underground chambers (Config/Underworld), at their floor depth
+	for _, region in Underworld.regions() do
+		for _, room in region.rooms do
+			out[room.id] = Underworld.roomPos(region, room)
+			keys[room.id] = room.locKey
+		end
 	end
 	for id, z in zones do
 		out["zone_" .. id] = Vector3.new(z.center[1], z.altitude or 0, z.center[2])

@@ -11,6 +11,7 @@ local Config = require(Shared.Config)
 local Mission = require(Shared.Logic.Mission)
 local Rules = require(Shared.Logic.MissionRules)
 local Pois = require(Shared.Logic.Pois)
+local Underworld = require(Shared.Logic.Underworld)
 local Net = require(Shared.Net.Server)
 local Signal = require(Shared.Util.Signal)
 local Logger = require(Shared.Util.Logger)
@@ -221,6 +222,8 @@ local function snapshot(run: Run?): any
 		poi = o and (o.to or o.poi) and Pois.locKey(o.to or o.poi),
 		boss = o and o.boss,
 		target = target,
+		-- E43: a target in the underground: the surface entrance to go to first (the client uses it while above)
+		via = if typeof(target) == "Vector3" then Underworld.wayDown(target, Pois.get) else nil,
 	}
 end
 

@@ -213,6 +213,38 @@ function Secret.collect(p: Player, id: string): boolean
 	return true
 end
 
+-- E43: secret ways into the underground (Config/Underworld entrances with secret = true). The first use is a find:
+-- saved (profile.story.passages), a small reward and a notice. Returns true the first time.
+function Secret.passage(p: Player, id: string): boolean
+	local prof = data.get(p)
+	if not prof then
+		return false
+	end
+	prof.story.passages = prof.story.passages or {}
+	if prof.story.passages[id] then
+		return false
+	end
+	prof.story.passages[id] = true
+	local r = Config.get("Underworld").passageReward
+	economy.add(p, "credits", r.credits, "passage")
+	progression.addXp(p, r.xp, "secret")
+	local n = 0
+	for _ in prof.story.passages do
+		n += 1
+	end
+	local total = 0
+	for _, region in Config.get("Underworld").regions do
+		for _, e in region.entrances do
+			if e.secret then
+				total += 1
+			end
+		end
+	end
+	Net.fire(p, "Notify", "uw.secretFound", { n = n, total = total })
+	log:info("%s found passage %s", p.Name, id)
+	return true
+end
+
 function Secret:Start()
 	for _, s in cfg().list do
 		local at = Pois.get(s.poi)

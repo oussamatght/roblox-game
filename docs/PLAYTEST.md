@@ -396,3 +396,11 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Leave the game, join again (published place): you start at the flag.
 3. World 1 "First Horde": zombies come to the Command point; shoot them; the timer runs while the point is clear.
 4. World 1 "The Abomination": step 2 marker is the switch at the Mall's door; hold Use there.
+
+## E43 checks (underground, worlds 1–2)
+1. Open the map (M): ▼ markers at Greywood Metro and Harbor; walk there, hold the prompt on the stair hut.
+2. Explore: villas, ruins, ravine bridge, jungle, bunker, camp; find the green "Way up" stairs.
+3. Look for the secret grates by the Hospital and the Police Station (dust rising from the ground). First use pays.
+4. Missions board: "Below Greywood" (World 1) and "The Deep Mines" (World 2); the guide sends you to an entrance.
+5. Ironworks: Foundry lift and Workers' Housing stairs; secret drains at the Steel Mill and Fuel Depot.
+6. Tell me: is it too dark, too big/small, are there enough zombies, is the way up easy to find?

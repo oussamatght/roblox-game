@@ -253,8 +253,24 @@ end
 
 -- Phase E14: current mission target and world-event position for the minimap / full map (nil when none).
 -- E24: with no mission running, the campaign's next step is the target.
+-- E43: while you are above ground, a target in the underground is reached through its region's entrance
+local function viaEntrance(target: any): any
+	local root = Players.LocalPlayer.Character
+		and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if
+		mission
+		and typeof(mission.via) == "Vector3"
+		and typeof(target) == "Vector3"
+		and root
+		and root.Position.Y > target.Y + 100
+	then
+		return mission.via
+	end
+	return target
+end
+
 function MC.targets(): (Vector3?, Vector3?)
-	local m = mission and mission.target
+	local m = mission and viaEntrance(mission.target)
 	if not mission then
 		m = nextPos
 	end
@@ -312,7 +328,7 @@ function MC:Start()
 	RunService.RenderStepped:Connect(Profile.wrap("C/Mission", function()
 		local root = Players.LocalPlayer.Character
 			and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local target = mission and mission.target
+		local target = mission and viaEntrance(mission.target)
 		local guideNext = not mission and nextStep ~= nil
 		if guideNext then
 			target = nextPos

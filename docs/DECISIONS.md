@@ -261,3 +261,12 @@
   no safe house). Missions keep their own objective checkpoint (E41).
 - 2026-12-21 (E42): Defend points inside the Fort: wave zombies can be shot there, but players in the Fort stay
   protected (the Fort safe zone rule). The zombies hit the point (stopping the timer) instead.
+- 2026-12-21 (E43): "Bigger world" on the first two maps is built **underground**: Greywood's city grid already fills
+  ~630 of the 700-stud zone, so new caves/villas/ruins/jungle/bunkers/ravines/camps go in a region below each map.
+- 2026-12-21 (E43): Depth 240 studs: the zombie spawner picks spawn points 55–170 studs from a player, so surface
+  players never pull underground spawns and the other way round.
+- 2026-12-21 (E43): Entrances move you with a short stair "travel" (like a door into a basement), not a drivable ramp:
+  no vehicles underground. Way up takes you to the nearest open entrance of the region.
+- 2026-12-21 (E43): Secret entrances are hidden from the map and counted in the profile (`story.passages`), rewarded
+  once each (credits/XP in Config/Underworld).
+- 2026-12-21 (E43): Pilot on worlds 1–2 only, as asked; the other 16 maps wait for the playtest.

@@ -102,6 +102,7 @@ return {
 				{ id = "outpost", glyph = "⚑", color = { 120, 210, 140 } },
 				{ id = "parking", glyph = "P", color = { 110, 160, 235 } },
 				{ id = "cache", glyph = "▣", color = { 200, 170, 110 } },
+				{ id = "cave", glyph = "▼", color = { 230, 150, 70 } }, -- E43 ways into the underground
 				{ id = "npc", glyph = "☺", color = { 140, 200, 255 } }, -- E15b people you can talk to
 				{ id = "station", glyph = "◘", color = { 240, 205, 90 } }, -- Fort / market stations
 				{ id = "intel", glyph = "✉", color = { 190, 160, 230 } }, -- documents, logs, tags, beacons

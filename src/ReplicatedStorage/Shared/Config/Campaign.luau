@@ -26,12 +26,13 @@ local worlds = {
 			"police_cache",
 			"armored_assault",
 			"rooftop_rescue",
+			"og_expedition", -- E43 underground
 		},
 	},
 	[2] = {
 		level = 9,
 		required = { "iron_foothold", "iron_fuel", "iron_rails", "iron_juggernaut" },
-		side = {},
+		side = { "dm_expedition" }, -- E43 underground
 	},
 	[3] = {
 		level = 13,

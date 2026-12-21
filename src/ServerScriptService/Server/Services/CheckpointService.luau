@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Pois = require(Shared.Logic.Pois)
-local MapData = require(Shared.Logic.MapData)
+local OpenGround = require(script.Parent.Parent.Lib.OpenGround)
 local Net = require(Shared.Net.Server)
 local Signal = require(Shared.Util.Signal)
 local Logger = require(Shared.Util.Logger)
@@ -54,63 +54,9 @@ local function worldAt(pos: Vector3): number?
 	return z and z.world or nil
 end
 
--- open ground near `at`: the first spot (rings of 4 studs, 8 angles) whose floor is no higher than 6 studs above the
--- point's own ground and that has nothing solid where a player stands
+-- E43: the open-ground search moved to Lib/OpenGround (also used for the underground entrances)
 local function groundNear(at: Vector3): Vector3
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local skip = {}
-	for _, name in { "Zombies", "Vehicles", "Checkpoints" } do
-		local f = Workspace:FindFirstChild(name)
-		if f then
-			table.insert(skip, f)
-		end
-	end
-	for _, p in Players:GetPlayers() do
-		if p.Character then
-			table.insert(skip, p.Character)
-		end
-	end
-	params.FilterDescendantsInstances = skip
-	local overlap = OverlapParams.new()
-	overlap.FilterType = Enum.RaycastFilterType.Exclude
-	overlap.FilterDescendantsInstances = skip
-	local base = MapData.altitudeAt(at.X, at.Z)
-	local top = math.max(at.Y, base) + 150
-	local function probe(x: number, z: number): Vector3?
-		local hit = Workspace:Raycast(Vector3.new(x, top, z), Vector3.new(0, -400, 0), params)
-		if not hit then
-			return nil
-		end
-		if hit.Position.Y > math.max(at.Y, base) + 6 then
-			return nil -- a roof or a rock
-		end
-		local box = Workspace:GetPartBoundsInBox(
-			CFrame.new(hit.Position + Vector3.new(0, 3.5, 0)),
-			Vector3.new(4, 5, 4),
-			overlap
-		)
-		for _, part in box do
-			if part.CanCollide then
-				return nil
-			end
-		end
-		return hit.Position
-	end
-	local first = probe(at.X, at.Z)
-	if first then
-		return first
-	end
-	for r = 4, cfg().groundSearch * 3, 4 do
-		for i = 0, 7 do
-			local a = i / 8 * math.pi * 2
-			local p = probe(at.X + math.cos(a) * r, at.Z + math.sin(a) * r)
-			if p then
-				return p
-			end
-		end
-	end
-	return Vector3.new(at.X, base, at.Z)
+	return OpenGround.near(at, cfg().groundSearch, { "Checkpoints" })
 end
 
 -- the flag: base slab, pole, cloth, lamp (5 parts, procedural)

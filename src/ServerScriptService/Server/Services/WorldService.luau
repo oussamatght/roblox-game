@@ -91,6 +91,17 @@ function World:Init()
 	else
 		log:error("outskirts failed: %s", tostring(outParts))
 	end
+	-- Phase E43: the underground regions under worlds 1 and 2 (Config/Underworld); built here so their loot markers
+	-- exist before LootService starts
+	local okUw, uwParts = pcall(function()
+		local _, n = (require(ServerStorage.WorldChunks.Underworld) :: any).build(root)
+		return n
+	end)
+	if okUw then
+		log:info("underworld built (%d parts)", uwParts)
+	else
+		log:error("underworld failed: %s", tostring(uwParts))
+	end
 	local lifted = World.fixCoplanar(root)
 	-- E15b realism: grass clumps, rocks, patches, puddles, litter and road wear (after the z-fight fix: it gives its
 	-- own flat pieces distinct heights)

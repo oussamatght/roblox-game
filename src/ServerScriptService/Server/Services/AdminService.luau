@@ -42,6 +42,7 @@ Admin.Deps = {
 	"ReviveService",
 	"SupplyService",
 	"CheckpointService",
+	"UnderworldService",
 }
 local svc: any
 local commands: { [string]: (Player, string?, string?) -> string } = {}
@@ -451,6 +452,48 @@ commands.cpguide = function(p, n)
 	end
 	svc.CheckpointService.testGuide(p, tonumber(n))
 	return "ok"
+end
+-- E43 uwgo <entranceId | roomId>: stand at an underground entrance (surface) or a room's way up
+commands.uwgo = function(p, id)
+	local at = svc.UnderworldService.spotOf(tostring(id))
+	local c = p.Character
+	if not at or not c then
+		return "unknown"
+	end
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
+	c:PivotTo(CFrame.new(at + Vector3.new(4, 3.5, 0)))
+	return "ok"
+end
+-- uwuse: what holding the nearest entrance / way-up prompt does (the test tool cannot hold prompts)
+commands.uwuse = function(p)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return "no character"
+	end
+	local best, bestD = nil, 14
+	for _, d in workspace:GetDescendants() do
+		if
+			d:IsA("ProximityPrompt")
+			and d.Name == "UnderworldPrompt"
+			and d.Parent
+			and d.Parent:IsA("BasePart")
+		then
+			local dist = ((d.Parent :: BasePart).Position - root.Position).Magnitude
+			if dist < bestD then
+				best, bestD = d, dist
+			end
+		end
+	end
+	if not best then
+		return "no entrance within 14 studs"
+	end
+	return tostring(svc.UnderworldService.testUse(p, (best :: ProximityPrompt).Parent :: BasePart))
 end
 -- cpuse <world>: what holding the flag's prompt does (the test tool cannot hold prompts)
 commands.cpuse = function(p, n)
