@@ -12,13 +12,14 @@ local Logger = require(Shared.Util.Logger)
 
 local log = Logger.new("Secret")
 local Secret = {}
-Secret.Deps = { "DataService", "EconomyService", "ProgressionService" }
+Secret.Deps = { "DataService", "EconomyService", "ProgressionService", "CinematicService" }
 
-local data, economy, progression: any
+local data, economy, progression, cine: any
 local spots: { [string]: Vector3 } = {}
 
 function Secret:Init(all)
 	data, economy, progression = all.DataService, all.EconomyService, all.ProgressionService
+	cine = all.CinematicService
 end
 
 local function cfg(): any
@@ -192,7 +193,17 @@ function Secret.collect(p: Player, id: string): boolean
 	Net.fire(p, "Notify", "secret." .. id .. ".d")
 	Net.fire(p, "SecretFound", id, spots[id])
 	Net.fireAll("EcoFx", "burst", spots[id], 4)
+	-- E30a: every egg plays its own short film; the last egg (the crown) plays the finale (Config/Story.eggFilms)
+	local films = Config.get("Story").eggFilms
+	local film = if id == films.final then films.finale else "egg_" .. id
+	if spots[id] and Config.get("Story").cutscenes[film] then
+		cine.play(p, film, spots[id], nil, 1, {})
+	end
 	if n >= total then
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			cine.play(p, films.all, root.Position, nil, 1, {}) -- queued after the egg's film
+		end
 		local bonus = cfg().allReward
 		economy.add(p, "tokens", bonus.tokens, "secrets")
 		economy.add(p, "credits", bonus.credits, "secrets")

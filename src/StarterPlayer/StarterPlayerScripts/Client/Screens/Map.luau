@@ -518,7 +518,7 @@ return function(ctx: any)
 	scaleText.ZIndex = 10
 
 	-- side column: controls, selected zone info, legend
-	local bar = C.frame(side, { Size = UDim2.new(1, 0, 0, 76), BackgroundTransparency = 1 })
+	local bar = C.frame(side, { Size = UDim2.new(1, 0, 0, 116), BackgroundTransparency = 1 })
 	local grid = Instance.new("UIGridLayout")
 	grid.CellSize = UDim2.new(0.5, -4, 0, 34)
 	grid.CellPadding = UDim2.fromOffset(6, 6)
@@ -541,9 +541,14 @@ return function(ctx: any)
 			setZoom(math.max(zoom, 4))
 		end
 	end, { LayoutOrder = 4 })
+	-- E31 (owner: "teleport between the worlds I opened, from the map"): the world list with Travel buttons;
+	-- locked worlds are shown locked and the server refuses them
+	C.button(bar, Loc.t("map.travel"), function()
+		ctx.open("Worlds")
+	end, { LayoutOrder = 5, BackgroundColor3 = Theme.Color.Amber, Name = "MapTravel" })
 
 	local info = C.frame(side, {
-		Position = UDim2.fromOffset(0, 84),
+		Position = UDim2.fromOffset(0, 124),
 		Size = UDim2.new(1, 0, 0, 170),
 		BackgroundTransparency = 0.3,
 		BackgroundColor3 = Theme.Color.Black,
@@ -596,8 +601,8 @@ return function(ctx: any)
 	end
 
 	local legend = C.list(side, {
-		Position = UDim2.fromOffset(0, 262),
-		Size = UDim2.new(1, 0, 1, -262 - 60),
+		Position = UDim2.fromOffset(0, 302),
+		Size = UDim2.new(1, 0, 1, -302 - 60),
 	})
 	C.label(legend, Loc.t("map.legend"), {
 		Size = UDim2.new(1, 0, 0, 20),

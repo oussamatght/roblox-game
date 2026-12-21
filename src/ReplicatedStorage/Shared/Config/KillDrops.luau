@@ -25,10 +25,20 @@ return {
 		crateAmmoFits = "boolean",
 		fullNotice = "number",
 		look = "table",
+		weaponDrop = {
+			lifetime = "number",
+			maxActive = "number",
+			forward = "number",
+			range = "number",
+			hold = "number",
+		},
 	},
 	data = {
 		chance = { normal = 0.3, special = 0.65, miniboss = 1, boss = 1 },
 		count = { normal = 1, special = 1, miniboss = 2, boss = 4 },
+		-- Phase E30: weapons a player drops (X): how long they stay, how many at once on the server, how far in front
+		-- they land, prompt range and hold time
+		weaponDrop = { lifetime = 180, maxActive = 24, forward = 3, range = 8, hold = 0.3 },
 		lifetime = 45,
 		blink = 8,
 		pickupRadius = 5,

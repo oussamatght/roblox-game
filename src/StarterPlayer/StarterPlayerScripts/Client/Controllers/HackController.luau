@@ -61,7 +61,7 @@ function H:Start()
 	local function close()
 		accepting = false
 		gui.Enabled = false
-		camera.setUiOpen(false)
+		camera.setUiOpen(false, "hack")
 		if conn then
 			conn:Disconnect()
 			conn = nil
@@ -106,7 +106,7 @@ function H:Start()
 		seqLabel.Text = table.concat(shown, " ")
 		hint.Text, hint.TextColor3 = Loc.t("hack.memorise"), Theme.Color.TextDim
 		gui.Enabled = true
-		camera.setUiOpen(true)
+		camera.setUiOpen(true, "hack")
 		task.delay(showSeconds, function()
 			if not gui.Enabled then
 				return

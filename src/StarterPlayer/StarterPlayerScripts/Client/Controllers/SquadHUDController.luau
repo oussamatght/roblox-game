@@ -76,11 +76,8 @@ local function stateOf(p: Player): (number, string, number?, number?)
 	local frac = hum and hum.MaxHealth > 0 and math.clamp(hp / hum.MaxHealth, 0, 1) or 0
 	local status = Coop.status(hp, p:GetAttribute("Downed") == true, hum ~= nil and hum.SeatPart ~= nil)
 	local dist = (root and myRoot) and (root.Position - myRoot.Position).Magnitude or nil
-	local bleed = nil
-	if status == "downed" then
-		bleed = math.max(0, (p:GetAttribute("BleedUntil") or 0) - Workspace:GetServerTimeNow())
-	end
-	return frac, status, dist, bleed
+	-- E40: no bleed-out countdown any more (a downed teammate waits until revived or gives up)
+	return frac, status, dist, nil
 end
 
 -- Phase E11: an ending title follows the name (e.g. "Ana • Warden")

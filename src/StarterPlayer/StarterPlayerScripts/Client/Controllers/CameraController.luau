@@ -105,11 +105,22 @@ function Cam.setCrouch(drop: number)
 	crouchTarget = drop
 end
 
-function Cam.setUiOpen(open: boolean)
-	uiOpen = open
-	Players.LocalPlayer:SetAttribute("UIOpen", open)
-	UserInputService.MouseBehavior = open and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
-	UserInputService.MouseIconEnabled = open
+-- E31 (owner: "the cursor hides when I open any page"): several things free the mouse (screens, the main menu,
+-- films, the hack pad, the ending vote). Each holds its own reason, so one of them closing no longer hides the
+-- cursor while another is still open; the cursor shows while any reason is held.
+local openReasons: { [string]: boolean } = {}
+function Cam.setUiOpen(open: boolean, reason: string?)
+	openReasons[reason or "screen"] = if open then true else nil
+	uiOpen = next(openReasons) ~= nil
+	Players.LocalPlayer:SetAttribute("UIOpen", uiOpen)
+	UserInputService.MouseBehavior = if uiOpen
+		then Enum.MouseBehavior.Default
+		else Enum.MouseBehavior.LockCenter
+	UserInputService.MouseIconEnabled = uiOpen
+end
+
+function Cam.uiOpen(): boolean
+	return uiOpen
 end
 
 -- Vehicles supply their own camera placement; mouse/stick look still drives yaw/pitch (world space).
@@ -269,6 +280,14 @@ function Cam:Start()
 			cam.CameraType = Enum.CameraType.Scriptable
 			setCharacterFirstPersonVisible(char, provider == nil)
 			local fovScale = (cam.FieldOfView / BASE_FOV)
+			if uiOpen then
+				-- keep the cursor free and visible every frame while a page is open (Roblox's own scripts can
+				-- re-lock it, e.g. after the Escape menu)
+				if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+					UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+				end
+				UserInputService.MouseIconEnabled = true
+			end
 			if not uiOpen and hum.Health > 0 then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 				local d = UserInputService:GetMouseDelta()

@@ -672,10 +672,13 @@ local data = {
 	gunnery = {
 		aimCone = 10,
 		hitPad = { mg = 0.9, cannon = 1.6 },
-		turretReserveMags = 6,
-		pilotReserveMags = 4,
+		-- E31 (owner: "tanks and helis are OP, make them need ammo and buy fuel when it runs out"): smaller reserves,
+		-- fuel bought per unit at the same service points (or poured from your own fuel canisters, R away from them)
+		turretReserveMags = 3,
+		pilotReserveMags = 2,
 		pilotAmmo = { gun = "heavy", rocket = "rocket" },
 		rearmPrice = { heavy = 1, shell = 12, rocket = 60 },
+		fuelPrice = 1,
 		rearmRange = 60,
 		emptyNoticeSeconds = 3,
 	},
@@ -717,7 +720,8 @@ local data = {
 	-- driver. studioOnly = true keeps it out of live servers (set false only for a private test server).
 	testFleet = {
 		enabled = true,
-		studioOnly = false,
+		-- E34 production: the free test fleet works in Studio only; set false to give it to everyone on live servers
+		studioOnly = true,
 		vehicles = { "SEDAN", "COBRA", "KESTREL", "SPARROW" },
 		distance = 18,
 	},
@@ -726,6 +730,9 @@ local data = {
 	-- Separate from testFleet (the Studio/admin aid). Positions are relative to zone A's centre; vehicles face +X.
 	testYard = {
 		enabled = true,
+		-- E38 production: free yard vehicles in Studio only (they gave every live player a free tank and jet);
+		-- set false to open the yard to everyone again
+		studioOnly = true,
 		locKey = "poi.testYard",
 		pos = { -148, -60 },
 		size = { 50, 44 },

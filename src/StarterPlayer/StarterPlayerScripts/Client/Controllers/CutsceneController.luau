@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
@@ -59,6 +60,7 @@ type Shot = {
 	fx: { Fx },
 	actors: { ActorSpec },
 	fall: boolean,
+	clamp: boolean?, -- E30a: anchored shot: keep the camera on the subject's side of walls
 }
 
 -- the player's own keys for the how-to-play cards (AZERTY players see Z Q S D, M, ...)
@@ -187,6 +189,7 @@ local function expand(def: any, ctx: Ctx, depth: number?): { Shot }
 				fx = fx,
 				actors = actors,
 				fall = shot.fall == true,
+				clamp = true,
 			})
 		elseif shot.showcase then
 			local sc = Config.get("Story").showcase
@@ -277,8 +280,28 @@ local function rayParams(): RaycastParams
 end
 
 local function ground(pos: Vector3): Vector3
-	local hit = Workspace:Raycast(pos + Vector3.new(0, 60, 0), Vector3.new(0, -200, 0), rayParams())
+	-- E30a: a short ray first, so effects of a scene indoors (easter eggs) land on the floor, not on the roof
+	local params = rayParams()
+	local near = Workspace:Raycast(pos + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), params)
+	if near then
+		return near.Position
+	end
+	local hit = Workspace:Raycast(pos + Vector3.new(0, 60, 0), Vector3.new(0, -200, 0), params)
 	return if hit then hit.Position else pos
+end
+
+-- E30a: an anchored camera point pulled in front of the first wall between the subject and the camera (eggs hide
+-- inside buildings; boss scenes happen beside them)
+local function clampCam(look: Vector3, cam: Vector3): Vector3
+	local dir = cam - look
+	if dir.Magnitude < 0.5 then
+		return cam
+	end
+	local hit = Workspace:Raycast(look, dir, rayParams())
+	if hit then
+		return look + dir.Unit * math.max(hit.Distance - 1.2, 1.5)
+	end
+	return cam
 end
 
 local function holder(parent: Instance, pos: Vector3, size: number?): Part
@@ -329,7 +352,12 @@ local function playFx(f: Fx)
 	if not parent or not parent.Parent then
 		return
 	end
-	local pos = if f.kind == "flare" or f.kind == "flash" or f.kind == "sparks" then f.pos else ground(f.pos)
+	local pos = if f.kind == "flare"
+			or f.kind == "flash"
+			or f.kind == "sparks"
+			or f.kind == "relic"
+		then f.pos
+		else ground(f.pos)
 	if f.kind == "explosion" then
 		local e = Instance.new("Explosion")
 		e.Position = pos + Vector3.new(0, 2, 0)
@@ -395,6 +423,87 @@ local function playFx(f: Fx)
 				task.wait(0.14)
 			end
 			light.Brightness = 1.5
+		end)
+	elseif f.kind == "ring" then
+		-- E30a: a shock ring that sweeps out along the ground and fades
+		local color = f.color or Color3.fromRGB(255, 255, 255)
+		local ring = holder(parent, pos + Vector3.new(0, 0.3, 0))
+		ring.Shape, ring.Material, ring.Color, ring.Transparency =
+			Enum.PartType.Cylinder, Enum.Material.Neon, color, 0.15
+		ring.Size = Vector3.new(0.25, 2, 2)
+		ring.CFrame = CFrame.new(ring.Position) * CFrame.Angles(0, 0, math.pi / 2)
+		local info = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(ring, info, { Size = Vector3.new(0.25, 42, 42), Transparency = 1 }):Play()
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = color, 30, 4
+		light.Parent = ring
+		TweenService:Create(light, info, { Brightness = 0 }):Play()
+	elseif f.kind == "beam" then
+		-- E30a: a pillar of light that rises into the sky from the spot
+		local color = f.color or Color3.fromRGB(190, 110, 255)
+		local beam = holder(parent, pos)
+		beam.Shape, beam.Material, beam.Color, beam.Transparency =
+			Enum.PartType.Cylinder, Enum.Material.Neon, color, 0.45
+		beam.Size = Vector3.new(0.2, 1.3, 1.3)
+		local base = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
+		beam.CFrame = base
+		local info = TweenInfo.new(1.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+		TweenService:Create(beam, info, {
+			Size = Vector3.new(200, 1.3, 1.3),
+			CFrame = base * CFrame.new(100, 0, 0),
+		}):Play()
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = color, 40, 5
+		light.Parent = holder(parent, pos + Vector3.new(0, 3, 0))
+	elseif f.kind == "relic" then
+		-- E30a: the found object, glowing, turning and bobbing in the shot (easter egg films)
+		local color = f.color or Color3.fromRGB(255, 205, 80)
+		local relic = Instance.new("Model")
+		relic.Name = "Relic"
+		local function piece(size: Vector3, offset: CFrame, mat: Enum.Material, shape: Enum.PartType?): Part
+			local q = Instance.new("Part")
+			q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = true, false, false, false, false
+			q.Size, q.Material, q.Color = size, mat, color
+			if shape then
+				q.Shape = shape
+			end
+			q.CFrame = CFrame.new(pos) * offset
+			q.Parent = relic
+			return q
+		end
+		local core = piece(Vector3.one * 0.9, CFrame.identity, Enum.Material.Neon, Enum.PartType.Ball)
+		piece(
+			Vector3.new(0.3, 2.2, 2.2),
+			CFrame.Angles(0, 0, math.pi / 2),
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		for i = 1, 5 do
+			local a = i * math.pi * 2 / 5
+			piece(
+				Vector3.new(0.22, 0.9, 0.22),
+				CFrame.new(math.cos(a) * 1, 0.45, math.sin(a) * 1),
+				Enum.Material.Neon
+			)
+		end
+		relic.PrimaryPart = core
+		relic.Parent = parent
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = color, 18, 3
+		light.Parent = core
+		local sp = Instance.new("Sparkles")
+		sp.SparkleColor = color
+		sp.Parent = core
+		task.spawn(function()
+			local t0 = os.clock()
+			while relic.Parent and parent.Parent do
+				local t = os.clock() - t0
+				relic:PivotTo(
+					CFrame.new(pos + Vector3.new(0, math.sin(t * 2) * 0.35, 0))
+						* CFrame.Angles(0.25, t * 1.6, 0)
+				)
+				task.wait()
+			end
 		end)
 	elseif f.kind == "lightning" then
 		lightning(parent, pos)
@@ -616,6 +725,11 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 		standIn = o.standIn == true,
 	}
 	local shots = expand(def, ctx)
+	for _, sh in shots do
+		if sh.clamp then
+			sh.from, sh.to = clampCam(sh.look, sh.from), clampCam(sh.look, sh.to)
+		end
+	end
 	local film = Config.get("Story").film
 	-- E15b: hide the HUD and every other screen while the film plays; restored afterwards
 	local hidden: { ScreenGui } = {}
@@ -719,7 +833,7 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 	local c2 = UserInputService.InputEnded:Connect(function()
 		holding = false
 	end)
-	camera.setUiOpen(true)
+	camera.setUiOpen(true, "film")
 	camera.setOverride(true)
 	local skipped = false
 	local cam = Workspace.CurrentCamera
@@ -827,7 +941,7 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 		end
 	end
 	camera.setOverride(false)
-	camera.setUiOpen(false)
+	camera.setUiOpen(false, "film")
 	playing = false
 end
 

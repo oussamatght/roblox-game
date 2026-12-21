@@ -105,7 +105,7 @@ return function(t)
 	end)
 
 	t.test("travel, access and guidance tuning and text", function()
-		t.ok(camp.travel.expandedAt == 10, "teleport from anywhere after 10 worlds")
+		t.ok(camp.travel.expandedAt == 1, "teleport from anywhere between unlocked worlds (E31)")
 		t.ok(camp.access.checkEvery > 0 and camp.access.checkEvery <= 1, "access check interval")
 		for _, k in { "main", "side", "boss", "safe" } do
 			t.ok(camp.beams.colors[k] ~= nil, "beam colour " .. k)

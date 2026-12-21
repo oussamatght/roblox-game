@@ -17,6 +17,21 @@ local MULTIPLIED = {
 	"moveSpeed",
 }
 
+-- Phase E30: the attachments in use: the fitted ones, plus the weapon's built-in scope (Config/Weapons.builtinOptic)
+-- when no optic is fitted. Returns { [slot] = attachmentId }.
+function S.fitted(weapon: any, equipped: { [string]: string }?): { [string]: string }
+	local out: { [string]: string } = {}
+	for slot, attId in equipped or {} do
+		if attId ~= "" then
+			out[slot] = attId
+		end
+	end
+	if out.optic == nil and weapon.builtinOptic then
+		out.optic = weapon.builtinOptic
+	end
+	return out
+end
+
 -- equipped: { [slot] = attachmentId }
 function S.effective(weapon: any, equipped: { [string]: string }?, attachments: any): any
 	local out = table.clone(weapon)
@@ -24,7 +39,9 @@ function S.effective(weapon: any, equipped: { [string]: string }?, attachments: 
 	out.thermal = 0
 	out.light = 0
 	out.flash = 1
-	for _, attId in equipped or {} do
+	local fitted = S.fitted(weapon, equipped)
+	out.optic = fitted.optic -- E30: the optic in use (scope view, models)
+	for _, attId in fitted do
 		local att = attachments[attId]
 		if att then
 			for k, v in att.mods do

@@ -15,11 +15,14 @@ local Net = require(Shared.Net.Client)
 
 local HUD = {}
 HUD.Deps = { "WeaponController", "UIController" }
+HUD.LazyDeps = { "InputController", "CameraController" } -- E36 menu bar: key hints and the free-cursor toggle
 
 local gui: ScreenGui
 local refs: { [string]: any } = {}
 local weapon: any
 local ui: any
+local input: any
+local camera: any
 
 local function make<T>(class: string, props: { [string]: any }, parent: Instance?): T
 	local i = Instance.new(class)
@@ -86,6 +89,7 @@ end
 function HUD:Init(all)
 	weapon = all.WeaponController
 	ui = all.UIController
+	input, camera = all.InputController, all.CameraController
 	local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 	-- Phase E14: Roblox's own health bar drew over the wallet (top-right) after taking damage; the HUD has its own
 	pcall(function()
@@ -160,6 +164,59 @@ function HUD:Init(all)
 	}, deltas)
 	refs.moneyDeltas = deltas
 
+	-- E36: menu bar under the wallet: one button per page, with its key for the device in use.
+	-- On PC the mouse is locked to aim: Left Alt (FreeCursor) frees it so the bar can be clicked.
+	local barCfg = Config.get("Interface").hudBar
+	if barCfg.enabled then
+		local menuBar = make("Frame", {
+			Name = "MenuBar",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -16, 0, barCfg.top),
+			Size = UDim2.fromOffset(barCfg.width, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+		}, gui)
+		make("UIListLayout", {
+			Padding = UDim.new(0, barCfg.gap),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}, menuBar)
+		refs.menuBar = {}
+		refs.menuBarFrame = menuBar
+		for i, it in barCfg.items do
+			local b = make("TextButton", {
+				Name = "Bar_" .. it.screen,
+				LayoutOrder = i,
+				Size = UDim2.new(1, 0, 0, barCfg.rowHeight),
+				BackgroundColor3 = Theme.Color.Panel,
+				BackgroundTransparency = 0.2,
+				BorderSizePixel = 0,
+				Text = Loc.t(it.key),
+				TextColor3 = Theme.Color.Text,
+				Font = Theme.font(false),
+				TextSize = Theme.size(15),
+				AutoButtonColor = true,
+			}, menuBar) :: TextButton
+			make("UICorner", { CornerRadius = Theme.Radius }, b)
+			b.Activated:Connect(function()
+				-- the page shows its own cursor; drop the bar's so closing the page locks the mouse again
+				camera.setUiOpen(false, "cursor")
+				ui.open(it.screen)
+			end)
+			table.insert(refs.menuBar, { button = b, item = it })
+		end
+		refs.menuHint = make("TextLabel", {
+			Name = "Hint",
+			LayoutOrder = #barCfg.items + 1,
+			Size = UDim2.new(1, 0, 0, Theme.size(16)),
+			BackgroundTransparency = 1,
+			Text = "",
+			TextColor3 = Theme.Color.Amber,
+			Font = Theme.font(false),
+			TextSize = Theme.size(13),
+			TextWrapped = true,
+		}, menuBar)
+	end
+
 	-- vitals bottom-left
 	local vit = make("Frame", {
 		Name = "Vitals",
@@ -170,6 +227,9 @@ function HUD:Init(all)
 	refs.health = bar(vit, "Health", 0, Theme.Color.Red)
 	refs.armor = bar(vit, "Armor", 20, Theme.Color.Steel)
 	refs.stamina = bar(vit, "Stamina", 40, Theme.Color.Amber)
+	-- E31: no stamina bar while running never tires you (Balance.staminaEnabled)
+	local staminaBack = refs.stamina.Parent :: Frame
+	staminaBack.Visible = Config.get("Balance").staminaEnabled
 
 	-- ammo bottom-right
 	local am = make("Frame", {
@@ -191,6 +251,10 @@ function HUD:Init(all)
 		am.Visible = role == nil or role == "Passenger"
 		if refs.weaponBar then
 			refs.weaponBar.Visible = role == nil or role == "Passenger"
+		end
+		-- E38: the vehicle panel uses the top-right corner while you are in any seat
+		if refs.menuBarFrame then
+			refs.menuBarFrame.Visible = role == nil
 		end
 	end
 	Players.LocalPlayer:GetAttributeChangedSignal("VehicleRole"):Connect(seatedHide)
@@ -387,7 +451,9 @@ end
 
 local function refreshAmmo()
 	local cfg = weapon.cfg()
-	refs.weaponName.Text = Loc.t(cfg.nameKey)
+	-- E31: the ammo the gun uses, next to its name
+	local ammoCfg = Config.get("Ammo")[cfg.ammoType or ""]
+	refs.weaponName.Text = Loc.t(cfg.nameKey) .. (if ammoCfg then "  ·  " .. Loc.t(ammoCfg.nameKey) else "")
 	if cfg.kind == "melee" then
 		refs.mag.Text, refs.reserve.Text = "—", ""
 	else
@@ -417,7 +483,38 @@ end
 
 local DIRS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 
+-- E36: labels of the menu bar with the key of the device in use ("Map  [M]"); phones show no keys
+local function refreshMenuBar()
+	if not refs.menuBar then
+		return
+	end
+	local device = input.device()
+	for _, e in refs.menuBar do
+		local text = Loc.t(e.item.key)
+		if e.item.action and device ~= "touch" then
+			local k = input.label(e.item.action)
+			if k ~= "—" then
+				text ..= "  [" .. k .. "]"
+			end
+		end
+		e.button.Text = text
+	end
+	refs.menuHint.Text = if device == "keyboard"
+		then Loc.t("hud.bar.alt", { key = input.label("FreeCursor") })
+		else ""
+	refs.menuHint.Visible = device == "keyboard"
+end
+
 function HUD:Start()
+	refreshMenuBar()
+	input.DeviceChanged:Connect(refreshMenuBar)
+	input.BindingsChanged:Connect(refreshMenuBar)
+	Loc.Changed:Connect(refreshMenuBar)
+	input.ActionBegan:Connect(function(action: string)
+		if action == "FreeCursor" and not ui.isOpen() then
+			camera.setUiOpen(not camera.uiOpen(), "cursor")
+		end
+	end)
 	local player = Players.LocalPlayer
 	local function refreshCredits()
 		refs.credits.Text = "$ " .. tostring(player:GetAttribute("Credits") or 0)
@@ -533,6 +630,7 @@ function HUD:Start()
 	}, gui)
 	local bossName = label(bossBar, "Name", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 18), 15, true)
 	bossName.TextXAlignment = Enum.TextXAlignment.Center
+	local bossNameColor = bossName.TextColor3
 	local bossFill = bar(bossBar, "Fill", 20, Theme.Color.Red)
 	local bossModel: Model? = nil
 	Net.on("BossState", function(kind: string, id: any, phase: any)
@@ -545,6 +643,11 @@ function HUD:Start()
 				end
 			end
 			bossName.Text = Loc.t("zombie." .. tostring(id))
+			-- E30a: the boss's own colour (Config/BossLook) and the fill of its health bar
+			local own = Config.get("BossLook").looks[id]
+			local tint = if own then Color3.fromRGB(own.aura[1], own.aura[2], own.aura[3]) else nil
+			bossName.TextColor3 = if tint then tint:Lerp(Color3.new(1, 1, 1), 0.35) else bossNameColor
+			bossFill.BackgroundColor3 = if tint then tint:Lerp(Theme.Color.Red, 0.4) else Theme.Color.Red
 			bossBar.Visible = bossModel ~= nil
 		elseif kind == "phase" then
 			bossName.Text = Loc.t("zombie." .. tostring(id)) .. "  ·  " .. string.rep("◆", phase)

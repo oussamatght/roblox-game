@@ -30,6 +30,9 @@ Missions.Deps = {
 	"CombatService",
 }
 Missions.Started = Signal.new() -- (missionId, players)
+-- E39: the Studio mission test bot (ServerStorage/DevTools/MissionBot) speeds up timed objectives with this; always 1
+-- in a real game (nothing else sets it)
+Missions.testTimeScale = 1
 Missions.Completed = Signal.new() -- (missionId, players)
 Missions.Failed = Signal.new() -- (missionId, players)
 
@@ -540,6 +543,52 @@ local function escortTick(run: Run, dt: number, players: { Player })
 	end
 end
 
+-- E39 fix (mission test bot: Logging Camp / Signal Source pickups were inside walls, a workbench, a dumpster or
+-- the hills): a spot a player can reach. A free spot is dropped onto the floor below it (indoor floors work); a
+-- blocked one moves to the nearest free spot beside it.
+local function solidAt(pos: Vector3): boolean
+	local op = OverlapParams.new()
+	op.FilterType = Enum.RaycastFilterType.Exclude
+	op.FilterDescendantsInstances = {
+		Workspace:FindFirstChild("Zombies") :: Instance,
+		Workspace:FindFirstChild("Vehicles") :: Instance,
+	}
+	for _, hit in Workspace:GetPartBoundsInBox(CFrame.new(pos), Vector3.new(1.6, 1, 1.6), op) do
+		if hit.CanCollide and hit.Transparency < 1 then
+			return true
+		end
+	end
+	-- terrain: the surface straight above must not be higher than the spot
+	local tp = RaycastParams.new()
+	tp.FilterType = Enum.RaycastFilterType.Include
+	tp.FilterDescendantsInstances = { Workspace.Terrain }
+	local top = Workspace:Raycast(pos + Vector3.new(0, 40, 0), Vector3.new(0, -40, 0), tp)
+	return top ~= nil and top.Position.Y > pos.Y + 0.3
+end
+
+local function reachable(pos: Vector3): Vector3
+	local params = combat.rayParams({
+		Workspace:FindFirstChild("Zombies") :: Instance,
+		Workspace:FindFirstChild("Vehicles") :: Instance,
+	})
+	-- the spot itself, then rings around it (3, 6, 9 studs): the first free one is dropped onto the floor below it
+	for ring = 0, 3 do
+		local steps = if ring == 0 then 1 else 8
+		for k = 1, steps do
+			local ang = (k / steps) * math.pi * 2
+			local at = pos + Vector3.new(math.cos(ang) * ring * 3, 0, math.sin(ang) * ring * 3)
+			if not solidAt(at) then
+				local floor = Workspace:Raycast(at + Vector3.new(0, 1, 0), Vector3.new(0, -14, 0), params)
+				if floor and not solidAt(floor.Position + Vector3.new(0, 1.2, 0)) then
+					return floor.Position + Vector3.new(0, 1.2, 0)
+				end
+			end
+		end
+	end
+	local top = Workspace:Raycast(pos + Vector3.new(0, 220, 0), Vector3.new(0, -440, 0), params)
+	return (if top then top.Position else pos) + Vector3.new(0, 1.2, 0)
+end
+
 -- Objective setup when an objective becomes current (pickups, boss arena, waves).
 local function enter(run: Run)
 	clearItems(run)
@@ -559,7 +608,7 @@ local function enter(run: Run)
 			p.Size = Vector3.new(2, 1.4, 1.4)
 			p.Anchored, p.CanCollide = true, false
 			p.Color, p.Material = Color3.fromRGB(196, 160, 60), Enum.Material.Metal
-			p.CFrame = CFrame.new(centre + Vector3.new(math.cos(a) * 14, 2.2, math.sin(a) * 14))
+			p.CFrame = CFrame.new(reachable(centre + Vector3.new(math.cos(a) * 14, 2.2, math.sin(a) * 14)))
 			p:SetAttribute("InteractId", "MissionItem")
 			p:SetAttribute("ItemId", o.id or "crate")
 			p:SetAttribute("Owner", run.owner.UserId)
@@ -651,6 +700,9 @@ local function finish(run: Run, ok: boolean, reason: string?)
 		end
 	end
 	log:info("mission complete", id, #players)
+	for _, p in players do
+		data.saveSoon(p) -- E39: a finished mission is written within seconds, not at the next autosave
+	end
 	Missions.Completed:Fire(id, players)
 end
 
@@ -1008,7 +1060,7 @@ function Missions:Start()
 	game:GetService("RunService").Heartbeat:Connect(Profile.wrap("S/Mission", function(dt)
 		acc += dt
 		if acc >= 0.5 then
-			tick(acc)
+			tick(acc * Missions.testTimeScale)
 			acc = 0
 		end
 	end))

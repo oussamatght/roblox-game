@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage.Shared
 local Profile = require(Shared.Util.Profile)
 local Config = require(Shared.Config)
 local Stats = require(Shared.Logic.Stats)
+local AttachmentModels = require(Shared.Models.AttachmentModels)
 local Recoil = require(Shared.Logic.Recoil)
 local CombatLogic = require(Shared.Logic.Combat)
 local Net = require(Shared.Net.Client)
@@ -22,7 +23,7 @@ W.Damaged = Signal.new() -- (worldDirection, damage)
 
 local input, camera, vm, vfx, audio: any
 local state = {
-slots = { primary = "HORNET", secondary = "P9", melee = "KNIFE", slot4 = "", slot5 = "", slot6 = "" } :: { [string]: string },
+	slots = { primary = "HORNET", secondary = "P9", melee = "KNIFE", slot4 = "", slot5 = "", slot6 = "" } :: { [string]: string },
 	equipped = "primary",
 	attachments = {} :: { [string]: { [string]: string } },
 	items = {} :: { [string]: number },
@@ -74,9 +75,37 @@ local function rayParams(): RaycastParams
 	return p
 end
 
+-- E30: the attachments in use on the held gun as one string (redraw the gun when it changes)
+local function fittedKey(): string
+	local id = W.weaponId()
+	local w = id and Config.get("Weapons")[id]
+	if not w then
+		return ""
+	end
+	local parts = {}
+	for slot, att in Stats.fitted(w, state.attachments[id]) do
+		table.insert(parts, slot .. "=" .. att)
+	end
+	table.sort(parts)
+	return id .. ":" .. table.concat(parts, ",")
+end
+local shownKey = ""
+
 local function equipVisual()
 	local prefab =
 		ReplicatedStorage:WaitForChild("Prefabs"):WaitForChild("Weapons"):FindFirstChild(W.weaponId())
+	-- E30: draw the fitted attachments (and a sniper's built-in scope) on a copy of the gun
+	local w = Config.get("Weapons")[W.weaponId()]
+	if prefab and w and w.kind ~= "melee" then
+		local copy = (prefab :: Model):Clone()
+		AttachmentModels.fit(
+			copy,
+			Stats.fitted(w, state.attachments[W.weaponId()]),
+			Config.get("Attachments")
+		)
+		prefab = copy
+	end
+	shownKey = fittedKey()
 	vm.setWeapon(prefab :: Model?, W.cfg().rpm)
 	audio.weapon(W.weaponId(), "equip")
 	W.Changed:Fire()
@@ -130,9 +159,13 @@ local function fireOnce()
 		camera.kick(p, y)
 		vm.kick(cfg.recoilPitch)
 		-- cosmetics
-		local mz = vm.muzzleCFrame()
+		-- E30: through a scope the gun is off screen; tracers and impacts start just under the camera
+		local mzReal = vm.muzzleCFrame()
+		local mz: CFrame? = mzReal or cam.CFrame * CFrame.new(0, -0.25, -1)
 		if mz then
-			vfx.muzzleFlash(mz, cfg.flash)
+			if mzReal then
+				vfx.muzzleFlash(mzReal, cfg.flash)
+			end
 			local hit = Workspace:Raycast(cam.CFrame.Position, look * cfg.range, rayParams())
 			local endPos = hit and hit.Position or cam.CFrame.Position + look * cfg.range
 			vfx.tracer(mz.Position, endPos)
@@ -178,7 +211,7 @@ function W:Start()
 		local changed = l.slots[l.equipped] ~= W.weaponId()
 		state.slots, state.equipped, state.attachments, state.items =
 			l.slots, l.equipped, l.attachments, l.items
-		if changed or not vm.muzzleCFrame() then
+		if changed or not vm.hasWeapon() or fittedKey() ~= shownKey then
 			equipVisual()
 		end
 		W.Changed:Fire()
@@ -240,7 +273,9 @@ function W:Start()
 			local i = table.find(order, state.equipped) or 1
 			for _ = 1, 6 do
 				i = (i + (a == "NextWeapon" and 1 or -1) - 1) % 6 + 1
-				if state.slots[order[i]] then
+				-- E37 fix: empty slots hold "" (truthy), so the wheel used to stop on an empty slot and stay stuck there
+				local id = state.slots[order[i]]
+				if id and id ~= "" then
 					Net.fire("EquipSlot", order[i])
 					break
 				end
@@ -261,6 +296,11 @@ function W:Start()
 			Net.fire("UseItem", "MEDKIT")
 		elseif a == "Inspect" then
 			vm.inspect()
+		elseif a == "DropWeapon" then
+			-- E30: drop the held weapon (the server checks and places it on the ground)
+			if state.slots[state.equipped] and state.slots[state.equipped] ~= "" then
+				Net.fire("DropWeapon", state.equipped)
+			end
 		end
 	end)
 

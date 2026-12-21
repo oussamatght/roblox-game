@@ -1708,6 +1708,7 @@ local looks: { any } = {
 }
 data.film.looks = looks
 
+local FINAL_WORLD = require(script.Parent.Campaign).data.finalWorld
 for n = 1, 20 do
 	local look = looks[n]
 	local shots: { any } = {
@@ -1761,8 +1762,9 @@ for n = 1, 20 do
 			actors = { { kind = "soldier", n = 5, from = { -16, 0, -6 }, to = { 10, 0, 18 } } },
 		},
 		{
-			card = if n < 20 then "film.next" else "film.end",
-			body = if n < 20 then "film.next.d" else "film.end.d",
+			-- E30a: the campaign ends at Campaign.finalWorld (18): its victory card is the ending, not "next world"
+			card = if n < FINAL_WORLD then "film.next" else "film.end",
+			body = if n < FINAL_WORLD then "film.next.d" else "film.end.d",
 			t = 5,
 		},
 	}
@@ -1897,6 +1899,214 @@ data.cutscenes.origin_down = {
 		{ card = "film.credits", body = "film.credits.d", t = 7 },
 	},
 }
+-- Phase E30a: every boss gets its own entrance film, built from Config/BossLook (camera style, effects, colour):
+-- a title card with its name and tagline, its signature camera move with its effects, then the close-up. The Origin
+-- keeps its hand-made films.
+local BossLook = require(script.Parent.BossLook).data
+local STYLE: { [string]: { from: { number }, to: { number }, look: { number } } } = {
+	charge = { from = { -2, 0.5, -15 }, to = { -1, 1.2, -7 }, look = { 0, 3, 0 } },
+	orbit = { from = { -13, 3, -5 }, to = { 6, 3.5, -12 }, look = { 0, 2.6, 0 } },
+	crane = { from = { -4, 20, -10 }, to = { -3, 4, -8 }, look = { 0, 2.5, 0 } },
+	rise = { from = { -3.5, 0.4, -6 }, to = { -3, 6.5, -6.5 }, look = { 0, 4.5, 0 } },
+}
+local FX_AT: { [string]: { at: { number }, delay: number?, tinted: boolean } } = {
+	smoke = { at = { -4, 0, 3 }, tinted = false },
+	flash = { at = { 0, 3, 0 }, delay = 0.8, tinted = true },
+	explosion = { at = { 5, 0, 6 }, delay = 1.4, tinted = false },
+	sparks = { at = { 2, 3, -1 }, tinted = true },
+	lightning = { at = { 6, 0, 6 }, delay = 0.5, tinted = false },
+	fire = { at = { -3, 0, -3 }, tinted = false },
+	flare = { at = { 0, 14, 8 }, tinted = true },
+	ring = { at = { 0, 0, 0 }, delay = 0.3, tinted = true },
+	beam = { at = { 0, 0, 0 }, tinted = true },
+}
+local bossIds: { string } = {}
+for id in BossLook.looks do
+	table.insert(bossIds, id)
+end
+table.sort(bossIds)
+for _, id in bossIds do
+	local look = BossLook.looks[id]
+	if data.bossFilms[id] == nil then
+		local st = STYLE[look.style]
+		local fx: { any } = {}
+		for _, kind in look.fx do
+			local f = FX_AT[kind]
+			table.insert(fx, {
+				kind = kind,
+				at = f.at,
+				delay = f.delay,
+				color = if f.tinted then look.aura else nil,
+			})
+		end
+		data.cutscenes["reveal_" .. id] = {
+			zone = "A", -- unused: anchored on the boss
+			music = "Boss",
+			once = false,
+			shots = {
+				{ card = "zombie." .. id, body = "boss.tag." .. id, t = 4 },
+				{ anchor = true, from = st.from, to = st.to, look = st.look, t = 4.6, shake = 0.25, fx = fx },
+				{
+					anchor = true,
+					from = { -3, 3.2, -4.6 },
+					to = { -2, 2.7, -3.4 },
+					look = { 0, 2.8, 0 },
+					t = 4,
+					title = "@subject",
+					line = "@subject",
+					shake = 0.4,
+					fx = { { kind = "flash", at = { 0, 3, 0 }, color = look.aura } },
+				},
+			},
+		}
+		data.bossFilms[id] = { reveal = "reveal_" .. id, down = "boss_down" }
+	end
+end
+
+-- Phase E30a: easter egg films. Owner: "make the easter egg a peak video with cinema and animation". Every egg plays
+-- a short film when found (the relic spins in its light, a shock ring, a beam into the sky); the crown, the last egg,
+-- plays a long finale, and finding all of them plays the collector's film. Anchored on the egg (or the player).
+local Secrets = require(script.Parent.Secrets).data
+data.eggFilms = { final = "crown", finale = "egg_finale", all = "egg_all" }
+for _, sc in Secrets.list do
+	data.cutscenes["egg_" .. sc.id] = {
+		zone = "A",
+		music = "Safe",
+		once = false,
+		shots = {
+			{
+				anchor = true,
+				from = { -7, 1.4, -7 },
+				to = { -3.6, 2.2, -3.6 },
+				look = { 0, 1.6, 0 },
+				t = 4.2,
+				title = "secret." .. sc.id,
+				caption = "film.egg.caption",
+				line = "secret." .. sc.id .. ".d",
+				fx = {
+					{ kind = "relic", at = { 0, 1.6, 0 }, color = sc.color },
+					{ kind = "ring", at = { 0, 0, 0 }, delay = 0.6, color = sc.color },
+					{ kind = "sparks", at = { 0, 2, 0 }, color = sc.color },
+				},
+			},
+			{
+				anchor = true,
+				from = { 3, 3, 5 },
+				to = { 10, 24, 15 },
+				look = { 0, 7, 0 },
+				t = 4.2,
+				title = "film.egg.title",
+				caption = "film.egg.caption",
+				fx = {
+					{ kind = "relic", at = { 0, 1.6, 0 }, color = sc.color },
+					{ kind = "beam", at = { 0, 0, 0 }, color = { 190, 110, 255 } },
+					{ kind = "flash", at = { 0, 2, 0 }, color = sc.color, delay = 0.4 },
+				},
+			},
+		},
+	}
+end
+local GOLD = { 255, 205, 80 }
+local VIOLET = { 170, 90, 255 }
+data.cutscenes.egg_finale = {
+	zone = "A",
+	music = "Boss",
+	once = false,
+	shots = {
+		{ card = "film.egg.final.t", body = "film.egg.final.card", t = 5 },
+		{
+			anchor = true,
+			from = { -1, 0.6, -12 },
+			to = { -0.5, 1.4, -5 },
+			look = { 0, 1.8, 0 },
+			t = 5.5,
+			caption = "film.egg.caption",
+			line = "film.egg.final.1",
+			shake = 0.12,
+			fx = {
+				{ kind = "relic", at = { 0, 1.8, 0 }, color = GOLD },
+				{ kind = "smoke", at = { -3, 0, 2 }, color = { 70, 40, 110 } },
+				{ kind = "lightning", at = { 7, 0, 6 }, delay = 2.2 },
+			},
+		},
+		{
+			anchor = true,
+			from = { 11, 3, -7 },
+			to = { 6, 4.5, 11 },
+			look = { 0, 1.8, 0 },
+			t = 5.5,
+			caption = "film.egg.caption",
+			line = "film.egg.final.2",
+			shake = 0.2,
+			fx = {
+				{ kind = "relic", at = { 0, 1.8, 0 }, color = GOLD },
+				{ kind = "ring", at = { 0, 0, 0 }, delay = 1, color = VIOLET },
+				{ kind = "ring", at = { 0, 0, 0 }, delay = 2.6, color = GOLD },
+				{ kind = "sparks", at = { 0, 2.2, 0 }, color = GOLD },
+			},
+		},
+		{
+			anchor = true,
+			from = { -16, 3, -16 },
+			to = { -9, 2.6, -9 },
+			look = { 0, 1.8, 0 },
+			t = 6,
+			caption = "film.egg.caption",
+			line = "film.egg.final.3",
+			fx = {
+				{ kind = "relic", at = { 0, 1.8, 0 }, color = GOLD },
+				{ kind = "flare", at = { 6, 16, 10 }, color = VIOLET },
+			},
+			actors = { { kind = "soldier", n = 6, from = { -22, 0, -18 }, to = { -6, 0, -4 } } },
+		},
+		{
+			anchor = true,
+			from = { 4, 4, 6 },
+			to = { 28, 64, 38 },
+			look = { 0, 26, 0 },
+			t = 6.5,
+			title = "film.egg.final.title",
+			caption = "film.egg.caption",
+			line = "film.egg.final.4",
+			shake = 0.3,
+			fx = {
+				{ kind = "relic", at = { 0, 1.8, 0 }, color = GOLD },
+				{ kind = "beam", at = { 0, 0, 0 }, color = GOLD },
+				{ kind = "flash", at = { 0, 3, 0 }, color = GOLD, delay = 0.3 },
+				{ kind = "ring", at = { 0, 0, 0 }, delay = 0.5, color = GOLD },
+				{ kind = "lightning", at = { -9, 0, 7 }, delay = 1.8 },
+			},
+		},
+		{ card = "film.egg.final.end.t", body = "film.egg.final.end", t = 6 },
+	},
+}
+data.cutscenes.egg_all = {
+	zone = "A",
+	music = "Safe",
+	once = false,
+	shots = {
+		{
+			anchor = true,
+			from = { -10, 3, -12 },
+			to = { 8, 9, -14 },
+			look = { 0, 4, 0 },
+			t = 6,
+			title = "film.egg.all.title",
+			caption = "film.egg.caption",
+			line = "film.egg.all.1",
+			fx = {
+				{ kind = "flare", at = { -8, 22, 10 }, color = { 255, 80, 60 } },
+				{ kind = "flare", at = { 0, 26, 14 }, color = GOLD },
+				{ kind = "flare", at = { 8, 22, 10 }, color = { 90, 255, 120 } },
+				{ kind = "ring", at = { 0, 0, 0 }, delay = 0.8, color = VIOLET },
+				{ kind = "beam", at = { 0, 0, 6 }, color = VIOLET },
+			},
+			actors = { { kind = "soldier", n = 5, from = { -14, 0, 10 }, to = { -2, 0, 3 } } },
+		},
+		{ card = "film.egg.all.t", body = "film.egg.all", t = 6 },
+	},
+}
+
 return {
 	schema = {
 		chapters = "table",
@@ -1912,6 +2122,7 @@ return {
 		cinematics = "table",
 		film = "table",
 		bossFilms = "table",
+		eggFilms = { final = "string", finale = "string", all = "string" },
 	},
 	data = data,
 }

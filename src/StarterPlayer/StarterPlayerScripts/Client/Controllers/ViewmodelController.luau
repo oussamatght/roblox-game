@@ -28,6 +28,7 @@ local muzzle: Attachment? = nil
 local sway = Spring.new(90, 14, Vector3.zero)
 local recoil = Spring.new(160, 15, Vector3.zero) -- x = pitch, y = up, z = back
 local aim = 0
+local scoped = false -- E30: looking through a magnified scope (ScopeController): the gun leaves the screen
 local bobT = 0
 local sprinting = false
 -- E19 animation state
@@ -166,7 +167,8 @@ end
 local function visibleBox(m: Model, root: BasePart): (CFrame, Vector3)
 	local minV, maxV = Vector3.one * math.huge, -Vector3.one * math.huge
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 1 then
+		-- E30: fitted attachments don't change the gun's on-screen size
+		if d:IsA("BasePart") and d.Transparency < 1 and not d:GetAttribute("AttachmentPart") then
 			local cf = root.CFrame:ToObjectSpace(d.CFrame)
 			local h = d.Size * 0.5
 			for _, c in
@@ -299,6 +301,11 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 			or CFrame.new(0.55, -0.35, -0.6) * CFrame.new(-anchor)
 		-- ADS: the top-centre of the gun's rear end sits just under the eye, the gun pointing straight ahead
 		adsRoot = CFrame.new(0, -HOLD.adsDrop, HOLD.adsRear) * CFrame.new(-anchor)
+		-- E30: with a sight fitted, aiming looks through it (its dot / ring / eyepiece on the eye line)
+		local sight = namedPoint(m, root, { "Att_Dot", "Att_HoloRing", "Att_ScopeEye", "Att_ThermalScreen" })
+		if sight then
+			adsRoot = CFrame.new(0, 0, HOLD.adsRear) * CFrame.new(-Vector3.new(sight.X, sight.Y, anchor.Z))
+		end
 	end
 	-- build the arms in root space from camera-space shoulders (at the hip pose)
 	local toRoot = hipRoot:Inverse()
@@ -430,8 +437,24 @@ function VM.inspect()
 	end
 end
 
+-- E30: the scope view is on (hide the gun and arms)
+function VM.setScoped(on: boolean)
+	scoped = on
+end
+
+function VM.aimAmount(): number
+	return aim
+end
+
 function VM.muzzleCFrame(): CFrame?
+	if scoped then
+		return nil -- the gun is off screen: shots start at the camera
+	end
 	return muzzle and muzzle.WorldCFrame
+end
+
+function VM.hasWeapon(): boolean
+	return muzzle ~= nil
 end
 
 function VM:Start()
@@ -446,7 +469,9 @@ function VM:Start()
 			-- Phase E14: hidden behind the main menu, in cutscenes and while seated (vehicles have their own view)
 			local char0 = Players.LocalPlayer.Character
 			local hum0 = char0 and char0:FindFirstChildOfClass("Humanoid")
-			local hidden = (camera and camera.isOverridden()) or (hum0 ~= nil and hum0.SeatPart ~= nil)
+			local hidden = (camera and camera.isOverridden())
+				or (hum0 ~= nil and hum0.SeatPart ~= nil)
+				or scoped
 			local wantParent = if hidden then nil else cam
 			if model.Parent ~= wantParent then
 				model.Parent = wantParent

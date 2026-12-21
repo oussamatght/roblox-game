@@ -63,6 +63,7 @@ export type Vehicle = {
 	pitch: number,
 	aimYaw: number,
 	emptyWarned: number?,
+	fuelWarned: boolean?, -- E31: "out of fuel" told to the crew once per empty tank
 	aimPitch: number,
 	nextShot: number,
 	reloadUntil: number,
@@ -133,6 +134,17 @@ end
 
 function Vehicles.of(player: Player): Vehicle?
 	return occupied[player]
+end
+
+-- admin / test (E31): set the fuel of the vehicle you sit in to a fraction of its tank
+function Vehicles.adminFuel(player: Player, frac: number): boolean
+	local v = occupied[player]
+	if not v then
+		return false
+	end
+	v.fuel = v.cfg.fuel * math.clamp(frac, 0, 1)
+	v.fuelWarned = if v.fuel > 0 then nil else v.fuelWarned
+	return true
 end
 
 function Vehicles.all(): { [number]: Vehicle }
@@ -1150,6 +1162,7 @@ local function service(player: Player, what: string): (boolean, string?)
 		end
 		st.reserve.fuel = have - take
 		v.fuel += take
+		v.fuelWarned = nil
 	elseif what == "resupply" then
 		-- from the player's own ammo, round for round
 		local st = ammo.get(player)
@@ -1182,7 +1195,10 @@ local function service(player: Player, what: string): (boolean, string?)
 		for _, n in needs do
 			cost += n.rounds * (g.rearmPrice[n.ammo] or 0)
 		end
-		if #needs == 0 then
+		-- E31: the tank is filled here too, bought per unit
+		local fuelNeed = math.max(0, math.floor(v.cfg.fuel - v.fuel))
+		cost += fuelNeed * g.fuelPrice
+		if #needs == 0 and fuelNeed <= 0 then
 			return false, "full"
 		end
 		if cost > 0 and not economy.spend(player, "credits", math.ceil(cost), "rearm:" .. v.id) then
@@ -1191,6 +1207,8 @@ local function service(player: Player, what: string): (boolean, string?)
 		for _, n in needs do
 			n.fill(n.rounds)
 		end
+		v.fuel = math.max(v.fuel, v.cfg.fuel)
+		v.fuelWarned = nil
 	elseif what == "garage" then
 		if not (nearBay(player, 60) or nearPad(player, 60) or nearGarage(player)) then
 			return false, "range"
@@ -1204,6 +1222,7 @@ local function service(player: Player, what: string): (boolean, string?)
 		for _, n in needs do
 			cost += math.ceil(n.rounds * (cfg.gunnery.rearmPrice[n.ammo] or 0))
 		end
+		cost += math.max(0, math.floor(v.cfg.fuel - v.fuel)) * cfg.gunnery.fuelPrice -- E31: fuel is paid for
 		if cost > 0 and not economy.spend(player, "credits", cost, "garage:" .. v.id) then
 			return false, "funds"
 		end
@@ -1451,7 +1470,7 @@ local yardLast: { [Player]: number } = {}
 
 local function yardOrigin(): CFrame?
 	local y = vcfg().testYard
-	if not y or not y.enabled then
+	if not require(Shared.Logic.TestYard).open(y) then -- E38: Studio-only for release
 		return nil
 	end
 	local a = Config.get("Zones").A.center
@@ -1783,6 +1802,17 @@ function Vehicles:Start()
 		local ok, why = service(player, what)
 		-- E22: rearming is also asked from the driver's seat (Reload key), where there is no screen to show the result
 		if what == "rearm" then
+			if not ok and why == "range" then
+				-- E31: away from a service point, R pours in your own fuel canisters and loads your own ammo
+				local fueled = service(player, "refuel")
+				local loaded = service(player, "resupply")
+				if fueled or loaded then
+					Net.fire(player, "Notify", "veh.field")
+					return true, nil
+				end
+				Net.fire(player, "Notify", "veh.rearm.nostock")
+				return ok, why
+			end
 			Net.fire(player, "Notify", if ok then "veh.rearmed" else ("veh.rearm." .. tostring(why)))
 		end
 		return ok, why
@@ -2146,6 +2176,13 @@ function Vehicles:Start()
 			end
 			if broken(v, "fuelTank") then
 				v.fuel = math.max(0, v.fuel - cfg.effects.fuelLeakPerSecond * step)
+			end
+			-- E31: tell the crew once when the tank runs dry, and how to fill it
+			if v.fuel <= 0 and not v.fuelWarned then
+				v.fuelWarned = true
+				for _, p in crew(v) do
+					Net.fire(p, "Notify", "veh.nofuel")
+				end
 			end
 			if broken(v, "engine") then
 				Vehicles.damage(v, cfg.effects.engineFireDps * step / (1 - v.cfg.armor), "fire")

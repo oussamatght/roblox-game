@@ -201,3 +201,45 @@
   them back on is a config change. Eclipse stays world 18's region boss before The Origin.
 - 2026-12-21 (E29): The eggs of worlds 19–20 (keycard, crown) moved into world 18 so all 20 eggs stay findable; the
   crown, the last egg, is inside the Origin Spire.
+- 2026-12-21 (E30a): "The same boss in every world": the data and art were already one per boss (own meshes and
+  textures), but the textures arrived late and the bosses showed white. Fixed by preloading the art and giving
+  every boss a colour, glow, boss bar colour and entrance film (Config/BossLook), not by new models.
+- 2026-12-21 (E30a): Egg films are built from the existing film system (cards + camera shots + effects), not a video
+  file: Roblox can't play a generated video file without uploading it, and these films stay in en/ar/fr.
+- 2026-12-21 (E30): Snipers get a `builtinOptic` (bolt guns 8x, others 4x) instead of a free attachment; fitting
+  another optic replaces it. The scope view starts when the aim zoom is 2x or more.
+- 2026-12-21 (E30): Dropped guns: you can drop any weapon in your hands, but owned guns stay owned (only the slot
+  empties); a picked-up gun you don't own is session-only so dropping can't be used to give away saved items.
+- 2026-12-21 (E31): Stamina is switched off (`Balance.staminaEnabled = false`) as the user asked; the code stays so
+  it can come back. The water item's stamina effect no longer matters.
+- 2026-12-21 (E31): Travel is allowed from anywhere (`travel.expandedAt = 1`), but only to unlocked worlds; on foot,
+  by vehicle and by teleport the server refuses locked worlds as before.
+- 2026-12-21 (E33): Party progression: a party launches into the highest world all members unlocked
+  (`Logic/Party.commonWorld`). Each player keeps their own save; nobody unlocks a world by joining a friend.
+- 2026-12-21 (E33): PartyService has no boot dependencies (`Deps = {}`) and reads WorldProgressionService at run time
+  (`LazyDeps`) to break a boot cycle.
+- 2026-12-21 (E34): Test vehicles are Studio-only (release blocker); the testYard free vehicles stay on for now:
+  the user asked for free test vehicles. Switch off before release if not wanted.
+- 2026-12-21 (E35): The user asked earlier to remove the tutorial; it stays off. The Guide is a page you open
+  yourself (and one short hint), not a forced tutorial.
+- 2026-12-21 (E35): The game keeps the name TASK FORCE ECHO until the user picks one of the names in docs/BRANDING.md.
+- 2026-12-21 (E36): The owner chose the name "18 Worlds: Zombie Siege". It is shown the same in en / ar / fr (a brand
+  name, and it matches the Roblox page). "Task Force Echo" stays as the squad's name in the story; code names,
+  logs and CLAUDE.md keep TASK FORCE ECHO. The Roblox experience name itself is changed by the owner in the
+  Creator Dashboard (not done by me).
+- 2026-12-21 (E37): Weapon slots are not tied to gun type any more for buying and equipping (pick-ups already worked
+  like this): the owner asked that new guns fill empty slots and nothing is replaced until they drop it.
+- 2026-12-21 (E38): For release the free testYard vehicles are Studio-only. The owner asked for them to test; on
+  a public server they would give every player a free tank and jet on day one. One flag reopens it.
+- 2026-12-21 (E39): Level cap 70 and XP curve x1.09. The cap of 60 made world 17–18 missions (levels 61–65)
+  impossible; at x1.12 the late worlds needed about 1M XP more than the main missions give. Now the main missions
+  alone reach each world's level (unit test). Early levels barely change (level 8: 1,104 XP instead of 1,207).
+- 2026-12-21 (E40): "Teammate" for revive and rejoin = your party; with no party, anyone on the server (this is a
+  co-op server; strangers could already revive you before).
+- 2026-12-21 (E40): Rejoin is offered for 10 minutes after giving up and only once it succeeds; a refused attempt
+  keeps the offer. "Restricted": the teammate is dead, downed, in a trial, in a film, or in a world you have not
+  unlocked. A boss fight is allowed (the user asked) and preferred.
+- 2026-12-21 (E40): "Give up" asks for a second press within 3 s. Seen in Studio: the test tool's gamepad presses
+  the focused button, so a single stray press could send a player home.
+- 2026-12-21 (E40): A party that is all downed fails its mission after 4 s as before (MissionRules), even when a
+  stranger on the server could still revive them.

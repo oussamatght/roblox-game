@@ -115,7 +115,7 @@ return function(t)
 		for _, c in { "wheeled", "tracked", "heli", "plane" } do
 			t.ok(classes[c] == true, "fleet has a " .. c)
 		end
-		t.ok(fleet.studioOnly == false, "free fleet is available on published servers")
+		t.ok(fleet.studioOnly == true, "free fleet is a Studio test tool, not on published servers (E34)")
 		for _, k in { "test.title", "test.desc", "test.drive", "test.off" } do
 			t.ok(Loc.has(k), k)
 		end

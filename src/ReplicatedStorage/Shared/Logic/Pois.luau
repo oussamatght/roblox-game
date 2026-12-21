@@ -16,7 +16,7 @@ local function build(): { [string]: Vector3 }
 	end
 	-- Phase E14: Vehicle Testing Yard (Config.Vehicles.testYard)
 	local yard = Config.get("Vehicles").testYard
-	if yard and yard.enabled then
+	if require(script.Parent.TestYard).open(yard) then -- E38: Studio-only for release
 		out.TestYard = Vector3.new(a[1] + yard.pos[1], 0, a[2] + yard.pos[2])
 		keys.TestYard = yard.locKey
 	end

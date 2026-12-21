@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local WorldProgression = require(Shared.Logic.WorldProgression)
 local MapData = require(Shared.Logic.MapData)
+local Pois = require(Shared.Logic.Pois)
 local Net = require(Shared.Net.Server)
 
 local Campaign = {}
@@ -361,6 +362,52 @@ local function atTravelPoint(player: Player): boolean
 	return false
 end
 
+-- E33: a party launch puts each member at the entrance of the chosen world (no cooldown / travel point: the launch
+-- is the server's own move). Still refused for a world this player has not unlocked.
+function Campaign.arrive(player: Player, worldId: number): (boolean, string?)
+	if type(worldId) ~= "number" or worldId < 0 or worldId > final() then
+		return false, "unknown"
+	end
+	if worldId > 0 and not Campaign.unlocked(player, worldId) then
+		return false, "locked"
+	end
+	local root = rootOf(player)
+	local zoneId = if worldId == 0 then "A" else zoneOfWorld(worldId)
+	if not root or not zoneId then
+		return false, "unknown"
+	end
+	if vehicles.occupiedBy and vehicles.occupiedBy(player) and vehicles.exit then
+		vehicles.exit(player)
+	end
+	local c = camp().travel
+	local e = Config.get("Roads").entrances[zoneId]
+	local zc = Config.get("Zones")[zoneId].center
+	local y = (Config.get("Zones")[zoneId].altitude or 0) + c.arrivalHeight
+	local at = if e then Vector3.new(e[1], y, e[2]) else Vector3.new(zc[1], y, zc[2])
+	-- party members land side by side, not inside each other
+	at += Vector3.new((player.UserId % 5) * 3 - 6, 0, 0)
+	guard.exempt(player, 5)
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.CFrame = CFrame.lookAt(at, Vector3.new(zc[1], at.Y, zc[2]))
+	Net.fireAll("EcoFx", "burst", at, 6)
+	return true, nil
+end
+
+-- E33: worlds this player has unlocked, as a set (party launch picks one every member has)
+function Campaign.unlockedSet(player: Player): { [number]: boolean }
+	local out = {}
+	for w = 1, final() do
+		if Campaign.unlocked(player, w) then
+			out[w] = true
+		end
+	end
+	return out
+end
+
+function Campaign.finalWorld(): number
+	return final()
+end
+
 function Campaign.travel(player: Player, worldId: number): (boolean, string?)
 	if type(worldId) ~= "number" or worldId < 0 or worldId > final() or worldId % 1 ~= 0 then
 		return false, "unknown"
@@ -510,6 +557,65 @@ function Campaign:Start()
 		track[p] = nil
 		lastTravel[p] = nil
 	end)
+	-- E39: walking into the gold beam starts the mission it points at (no trip to the Missions board needed)
+	local autoNotice: { [Player]: number } = {}
+	local function firstPlace(objectives: { any }): Vector3?
+		for _, o in objectives do
+			local name = o.poi or (o.kind == "interact" and o.id) or nil
+			if type(name) == "string" then
+				local ok, pos = pcall(Pois.get, name)
+				if ok and typeof(pos) == "Vector3" then
+					return pos
+				end
+				for _, part in CollectionService:GetTagged("Interactable") do
+					if part:IsA("BasePart") and part:GetAttribute("InteractId") == name then
+						return part.Position
+					end
+				end
+			end
+		end
+		return nil
+	end
+	task.spawn(function()
+		while true do
+			local cfg = camp().autoStart
+			task.wait(cfg.every)
+			for _, p in Players:GetPlayers() do
+				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				-- E40: a downed (or dead) player lying in the beam does not start it (it failed again and again)
+				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+				if
+					not root
+					or not hum
+					or hum.Health <= 0
+					or p:GetAttribute("Downed")
+					or missions.runOf(p)
+				then
+					continue
+				end
+				local step = nextStep(p)
+				local def = step and step.kind == "mission" and Config.get("Missions")[step.id]
+				local at = def and firstPlace(def.objectives)
+				if not at or not Pois.inside(at, root.Position, cfg.radius) then
+					continue
+				end
+				local ok, why = missions.start(p, step.id)
+				if ok then
+					Net.fire(p, "Notify", "mission.autoStarted", { name = def.nameKey })
+				elseif os.clock() - (autoNotice[p] or -1e9) >= cfg.notice then
+					autoNotice[p] = os.clock()
+					Net.fire(p, "Notify", "mission.autoRefused", {
+						name = def.nameKey,
+						why = "mission.reason." .. tostring(why),
+					})
+				end
+			end
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		autoNotice[p] = nil
+	end)
+
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt

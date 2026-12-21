@@ -426,3 +426,124 @@
 - **Last easter eggs**: the mirror (Research Archive), the keycard (Umbra Command) and the **crown, the final egg**,
   inside the Origin Spire.
 - Tests: 221 (new: Final29.spec, 3 tests; World/Campaign23/Regions28 specs follow `finalWorld`).
+- E30a boss identity and egg films: the 19 bosses already had their own meshes and textures, but the textures
+  loaded late, so every boss first appeared as a white statue (that is why they looked the same). Now: boss art is
+  preloaded when you join (ArtPreloadController), every boss wears its own coloured outline and glow
+  (Config/BossLook: aura colour, film style, effects), the boss health bar takes that colour, and every boss gets
+  its own entrance film (a "boss tag" card, a camera move in its own style, a close-up). The last victory card says
+  "the end" at world 18. **Easter egg films**: each of the 20 eggs plays a short film when found (relic, rings,
+  sparks, a beam of light); the crown (the last egg) plays the 6-shot **secret ending** inside the Origin Spire, and
+  finding all eggs plays a collector film. Film cameras no longer get stuck behind walls. Fix: finding a secret
+  threw a colour error. Admin `secret <id>`. 35 loc keys. Tests: BossLook30.spec (3).
+- E30 weapons:
+  - **Attachments you can see and feel**: every attachment is now drawn on the gun (first and third person):
+    red dot, holo, 4x and 8x scopes, thermal, suppressor, compensator, muzzle brake, grip, **stabilizer**, laser,
+    flashlight, extended and fast mags. New: Stabilizer (much less recoil and spread, slower aim), Muzzle Brake,
+    8x Scope, Fast Mag. The numbers change the server's real shot math on zombies (damage, range, fire rate,
+    spread, recoil, reload, magazine, aim time, move speed).
+  - **Gunsmith** (Inventory → Attachments): pick a gun, tap an attachment to preview it: 9 stat bars show the
+    change (green better, red worse, "old → new"), then Fit / Remove. Locked ones say at which level the Armory
+    sells them.
+  - **Stat bars in the shop**: every weapon shows its bars; an attachment shows what it does to the gun you hold.
+  - **Real scopes**: every sniper has a built-in scope (bolt guns 8x, others 4x). Aiming looks through it: a round
+    view with a reticle and mil marks, black around it, the HUD hidden. A red dot replaces it if you fit one.
+  - **8 new guns** (fictional): Wasp, Mamba (3-round burst), Ravager, Warhammer (120-round LMG), Cobalt, Nomad,
+    Lancer, Dragoon.
+  - **6 weapon slots and drop**: X (keyboard; gamepad and phone buttons come in E32) drops the gun in your hands; it lies on the ground for
+    3 minutes and anyone can pick it up (hold E) into a free slot.
+  - Fixes: ammo boxes in the shop said "0 rounds"; the weapon preview in the shop is smaller so the bars fit.
+  - 40 loc keys. Tests: 229 (new: Weapons30.spec, 5 tests).
+## 2026-12-21 (E31–E35)
+- E31:
+  - **Travel** only to worlds you unlocked. The map has a **Travel** button that opens the Worlds list
+    (`Campaign.travel.expandedAt = 1`: travel from anywhere, locked worlds refused by the server).
+  - **No stamina**: `Balance.staminaEnabled = false`; sprint never tires, the bar is hidden, melee costs nothing.
+  - **Cursor** is shown on every open page (menu, map, settings, shop, cutscene, hack): `CameraController.setUiOpen(open, reason)`
+    keeps a set of reasons, so closing one page no longer hides the cursor under another.
+  - **Ammo type** per weapon: the HUD shows "Gun · Ammo name"; the shop and Inventory say which ammo each gun uses.
+  - **Vehicles need ammo and fuel**: reserve magazines per turret / pilot gun; when the tank is empty the crew is told once;
+    Rearm at a service point buys ammo and fuel (`Vehicles.gunnery.fuelPrice`); away from one it uses your carried
+    supplies. Admin `vfuel <0..1>`. Tests: Supply31.spec (4).
+- E32: Phone buttons for slots 4–6, Drop (⇣) and Missions (!); Inventory Weapons tab lists the 6 carried slots first,
+  each with a **Drop** button (works with mouse, touch and gamepad). Tests: Controls32.spec (every action has a key, every
+  screen reachable with a gamepad, phone buttons, guide text in 3 languages).
+- E33: **Parties** (Config/Party, Logic/Party, PartyService, PartyController, Party screen):
+  - Duo (2), Squad (4), Elite Squad (6); create, invite players in the server or Roblox friends (game invite with the
+    party code), accept / decline, kick, change mode, leave.
+  - Ready check, then the leader starts: 5 s countdown, then the party launches into the highest world every member has
+    unlocked (a private reserved server in a live game; the same server in Studio).
+  - Matchmaking: joins open parties in the server, then (live only) across servers through MemoryStore.
+  - Leader leaves or drops → the next member becomes leader, the session goes on. A dropped player has 3 minutes to come
+    back to the same slot; across servers the game offers "Rejoin your squad".
+  - Difficulty by party size near the fight: zombie health and damage, boss health / damage / attack speed and extra
+    zombies with the boss (1 / 2 / 4 / 6 players, Config/Party.scaling).
+  - SquadService now uses the party (pings, quick chat, emotes kept). Main menu: "Squad up". Tests: Party33.spec (8,
+    including the server boot order).
+  - Fix: a dependency cycle (PartyService → WorldProgressionService → MissionService → SquadService → PartyService)
+    stopped the server from booting; PartyService now takes the campaign at run time (`LazyDeps`), and static_check
+    accepts `LazyDeps`.
+- E34: ProfileStore session lock 360 s with 8 retries (`Balance.sessionLock`); the test vehicle fleet is Studio-only
+  (`Vehicles.testFleet.studioOnly = true`), which clears the release blocker. Audit notes in docs/PRODUCTION_READINESS.md.
+- E35: In-game **Guide** (main menu and pause): movement, weapons, ammo, missions, worlds, squad; a one-time hint after
+  the first deploy. docs/BRANDING.md (5 names, description, icon and thumbnail plans), docs/PRODUCTION_READINESS.md.
+  Tests: 245.
+## 2026-12-21 (E36)
+- Name: the game shows **18 WORLDS: ZOMBIE SIEGE** (main menu, loading, intro card, credits, friend invite). "Task Force
+  Echo" stays as the name of your squad in the story. The ending and credits now say eighteen worlds (they said twenty).
+- **Menu bar** on the HUD under the money (Config/Interface.hudBar): Menu [P], Bag & ammo [Tab], My profile [O], Map [M],
+  Missions [J], Squad, Settings, How to play. Keys follow the device and your own bindings; phones show no keys.
+  On PC, **Left Alt** (new action FreeCursor) frees the mouse to click the bar; press again to aim.
+- Inventory **Ammo** tab: every ammo type with what you carry / the limit, which of your guns use it, fuel for
+  vehicles, and where to buy. New remote AmmoReserves (no arguments, rate-limited, read-only).
+- Inventory Service Record tab is translated (it had English text written in the code).
+- Main menu: the title stays on one line; buttons a little shorter so all fit.
+## 2026-12-21 (E37)
+- Fix: the mouse wheel stopped on an empty slot (empty slots hold "", which counts as true) and stayed stuck there, so
+  you could not scroll back to slots 1–3. It now skips empty slots and wraps 6 → 1.
+- Buying a gun puts it in the first empty slot (1–6), checked on the live slots so a gun picked up off the ground is
+  never overwritten. With all 6 full the gun is bought into your collection and you get "drop a gun (X) and equip
+  it from Inventory > Weapons"; the old "choose a weapon to replace" box is gone.
+- Equip (Inventory and Armory) never replaces a gun: already carried → it switches to it; else first empty slot;
+  all full → "All 6 weapon slots are full. Drop a weapon first (X)." Any gun can go in any slot (as with pick-ups).
+- Inventory > Weapons shows "Slot n" or "Not carried" for each owned gun. Guide text explains dropping on every device.
+## 2026-12-21 (E38, production pass)
+- Fix: R (refill) only worked in armed vehicles, so cars, the pickup, bike, Mule, Kestrel, Albatross, Guardian and
+  the Atlas could never be refuelled. R now works in every vehicle.
+- Vehicle panel: new line "[R] Refill ammo + fuel (service point or your supplies)" (red when fuel < 25 %); the
+  exit line is translated (it was English in the code); the HUD menu bar hides while you are in a seat (it sat
+  under the vehicle panel).
+- Free Vehicle Testing Yard is Studio-only (`testYard.studioOnly = true`, Logic/TestYard): on live servers the
+  yard, its map marker and its free vehicles are gone. Set false to open it to everyone again.
+- Guide: new Vehicles tab (buy, upgrades, flying licence, deploy, ammo, refill).
+- Perf: `Profile.wrap` sums time per system; admin `perfsys [s]` prints ms per second per system. Item projectiles
+  no longer rebuild raycast filters every frame with nothing in flight (~9 ms/s idle saved).
+- Tests: 248 (new Release38.spec: yard open/closed rule, every vehicle refillable, hints in 3 languages).
+
+## 2026-12-21 (E39, missions + saving)
+- Missions start by walking into the gold beam (WorldProgressionService auto-start, Config/Campaign.autoStart); the
+  guide line and the Guide's mission page say so. A refused start says why (level, previous mission...).
+- Studio-only mission test bot (ServerStorage/DevTools/MissionBot, admin `missionbot campaign|side|status|stop`):
+  plays every objective kind through the real services and reports PASS / FAIL / warnings.
+- Fixed with the bot: collect pickups were placed inside walls, a workbench, a dumpster or the hills (Logging Camp,
+  Signal Source); they now go to the nearest free floor spot. The level cap was 60 while worlds 17–18 ask for
+  61–65: the campaign could not be finished. Cap 70, XP curve x1.09 (was x1.12): the main missions alone now reach
+  each world's level. Far zombies that fell asleep mid-chase were never removed, filling the zombie cap so kill
+  missions could not spawn (Balance.cull). Pooled zombie bodies that lost parts are no longer reused.
+- Saving: a finished mission or a purchase is saved within 20 s (`Data.saveSoon`, Balance.saveSoonGap) instead of
+  waiting for the 90 s autosave.
+- Tests: Release39.spec (auto-start settings, every main mission has a start place, every mission level is
+  reachable and earned by the main missions, save timing, texts).
+
+## 2026-12-21 (E40, revive rework)
+- No bleed-out: a downed player never dies from waiting, and hits while downed change nothing
+  (`downedBleedSeconds` / `downedHitPenalty` removed; the squad HUD has no countdown).
+- Revive hold is 5 s (Balance.reviveSeconds); Medic class and perks still shorten it; revive XP is Balance.reviveXp.
+- Downed screen: "Wait for revive" or "Give up, return to base" (asks for a second press). Big buttons, the mouse
+  is freed, a gamepad starts on "Wait".
+- After giving up you respawn as usual (base / safe house) and get "Rejoin teammate" for 10 min (HUD button and the
+  Pause menu). The server picks a teammate in a boss fight first, then one on a mission, then the nearest; it checks
+  the teammate is alive, not downed, not in a trial or film, and in a world you have unlocked; 15 s cooldown; the
+  remote is rate-limited. Teammates = your party, or everyone on the server when you have no party.
+- Alone, or when nobody is left standing, a downed player dies normally (as before).
+- Auto-start no longer starts a mission for a downed or dead player lying in the beam (it failed again and again).
+- Studio admin `downme` / `downme off` checks the downed flow solo. Tests: Revive40.spec (4).

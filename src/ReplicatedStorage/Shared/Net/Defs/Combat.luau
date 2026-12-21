@@ -59,9 +59,20 @@ return {
 			return V.id(weaponId) and V.id(slot) and (attId == nil or V.id(attId))
 		end,
 	},
+	-- Phase E30: drop the weapon in a slot (it lands in front of you; anyone can pick it up)
+	DropWeapon = {
+		kind = "event",
+		rate = 2,
+		burst = 3,
+		check = function(slot: any)
+			return V.id(slot)
+		end,
+	},
 	-- server -> client
 	LoadoutUpdate = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	AmmoUpdate = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	-- E36: every ammo type you carry, for the Inventory Ammo tab (no arguments)
+	AmmoReserves = { kind = "func", rate = 2, burst = 4 },
 	HitConfirm = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	DamageIndicator = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	ShotFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },

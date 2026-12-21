@@ -244,7 +244,7 @@ function ZoneA.build(parent: Instance, origin: Vector3)
 	-- Phase E14: VEHICLE TESTING YARD (Config.Vehicles.testYard): marked asphalt lot, entrance arch with sign, a pad
 	-- per free vehicle (prompt + floating name) and a return pad. VehicleService spawns onto the pads.
 	local yardCfg = Config.get("Vehicles").testYard
-	if yardCfg and yardCfg.enabled then
+	if require(ReplicatedStorage.Shared.Logic.TestYard).open(yardCfg) then -- E38: Studio-only for release
 		local yard = Instance.new("Folder")
 		yard.Name = "TestYard"
 		yard.Parent = zone

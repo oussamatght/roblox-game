@@ -85,6 +85,11 @@ local attachmentWorld: { [string]: number } = {
 	HOLO = 6,
 	COMPENSATOR = 7,
 	THERMAL = 9,
+	-- Phase E30
+	STABILIZER = 2,
+	FAST_MAG = 4,
+	MUZZLE_BRAKE = 5,
+	SCOPE8 = 8,
 }
 
 -- Weapons by world: the free starters belong to world 1; the rest are spread over the 20 worlds in order of their
@@ -158,6 +163,7 @@ return {
 		access = "table",
 		warn = "table",
 		beams = "table",
+		autoStart = "table",
 	},
 	validate = validate,
 	data = {
@@ -168,12 +174,17 @@ return {
 		attachmentWorld = attachmentWorld,
 		-- fast travel between unlocked worlds opens once this many worlds are unlocked; it is used at a travel point
 		-- (the Fort or a captured outpost) and lands at the region's road entrance
-		travel = { expandedAt = 10, pointRange = 40, arrivalHeight = 6, cooldown = 20 },
+		-- E31: teleport between unlocked worlds from anywhere (the map's Travel button); locked worlds stay refused
+		travel = { expandedAt = 1, pointRange = 40, arrivalHeight = 6, cooldown = 20 },
 		-- position checks: how often, how far behind the border a turned-back player is put, notice throttle
 		access = { checkEvery = 0.5, noticeEvery = 4 },
 		-- entry warnings (never blocking): player level below the recommendation, or reserve ammo for the equipped
 		-- weapon below this many magazines
 		warn = { magazines = 2, levelGap = 0 },
+		-- E39 (owner: "I go where the gold beam says and nothing happens"): the campaign's next mission starts by
+		-- itself when you reach its place (radius in studs); a refusal (level too low...) is said at most every
+		-- `notice` seconds
+		autoStart = { radius = 40, every = 1, notice = 20 },
 		-- client sky beams: colour per kind, height, width, visible range, fade distance
 		beams = {
 			height = 600,

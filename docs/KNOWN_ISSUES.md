@@ -253,3 +253,49 @@
   Origin's, which spawned). The crater arena was checked by position, not by sight.
 - E29: the prompts don't work while the main menu is open (deploy first); a test with the menu open looked like a
   broken boss gate.
+
+## E30 — weapons, boss looks, egg films
+- A suppressor or brake can sit slightly in front of the barrel tip on some generated gun meshes (the attachment is
+  placed on the procedural barrel, which can be a little shorter than the art).
+- A gun you pick up that you don't own is yours for that session only; it isn't saved. A dropped gun you own is
+  still in your inventory and can be equipped again from Inventory → Weapons.
+- In the small Studio window the shop shows the first 2–3 bars; scroll the detail for the rest.
+- After you pick a card in the shop, the grid can jump to another scroll position (seen once, earlier behaviour).
+- The scope hides the HUD while you look through it; if a film starts while you are scoped in, the HUD comes back
+  when you stop aiming.
+- Studio test limit: the test tool's keys count as a gamepad, so X / Tab were tested through the same remotes the
+  keys fire, not by pressing them. The mouse was used for the Gunsmith, the shop and aiming.
+- (Fixed in E32: phones have a Drop button; on a gamepad use the Drop button in the Inventory.) The scope keeps the
+  phone buttons on screen.
+- The 20 boss entrance films were checked by data (each has its film, style and colour); seen in Studio: The Dynamo.
+
+## E31–E35
+- **Performance**: 30 Walkers at the Hospital (34 zombies) gave a server frame of 27–35 ms in Studio (budget 22 ms).
+  Studio runs server and client on one PC, so a live server may do better, but this is not proven. Not fixed yet.
+- **Multiplayer not tested with real players**: friend invites, reserved-server launch, cross-server matchmaking and
+  rejoin, 2–6 player difficulty and leader handoff with real clients are BLOCKED in Studio (TeleportService and
+  SocialService do not work there; the local multi-client test was not run). The logic has unit tests.
+- Max players per server (6+) must be set in Game Settings → Places; Rojo cannot set it.
+- Boss scaling was checked solo only (TeamScale = 1).
+- The phone layout (new buttons) was not checked in the Device Simulator.
+- An unexpected Duo party appeared in one test session 20 s after boot; probably input from the person at the PC,
+  not reproduced.
+- Branding: name ideas and the thumbnail plan are text only; no icon or thumbnail images were made or uploaded.
+- Fixed (E35): "Asset type does not match" warnings for every creature mesh id: the art preload passed mesh ids as
+  image strings. It now preloads only the textures.
+- E36: the Left Alt key (free the mouse for the menu bar) could not be pressed by the Studio test tool; the bar
+  buttons were clicked with the mouse. Check Alt by hand in Play mode.
+
+## E39–E40
+- Not tested with 2 real players: reviving (hold 5 s), and rejoining a teammate (teleport next to them, boss fight
+  first). Solo Studio checks only: downed screen, wait, give up + confirm, respawn, rejoin button, "nobody to rejoin"
+  answer, death when nobody is left. The logic has unit tests.
+- Saving cannot be checked in Studio while the place is not published ("Progress is NOT being saved" banner). The
+  save code has unit tests with a fake DataStore (save then load on another server keeps level, XP, credits,
+  missions, worlds, guns). Real check: publish privately, turn on API access, play, leave, rejoin.
+- Zombies ignore a downed player (seen in Studio: 6 zombies next to one for 20 s, no hits). A downed player is safe
+  but also does not draw zombies away from the reviver.
+- Mission bot: rescue objectives are SIMULATED (needs a helicopter winch in real play); the facility puzzles are
+  solved through the same server code a player uses, not by pressing keys.
+- From world 12 on, a player who only plays main missions is near the required level; kills and side missions add
+  more. Checked by unit test, not by a real playthrough.

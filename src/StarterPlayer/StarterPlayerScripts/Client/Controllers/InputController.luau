@@ -319,9 +319,15 @@ local function touchUi()
 	button("Slot1", "1", UDim2.new(1, -30, 0.5, -60), 44)
 	button("Slot2", "2", UDim2.new(1, -30, 0.5, -10), 44)
 	button("Slot3", "3", UDim2.new(1, -30, 0.5, 40), 44)
+	-- E32 (owner: "playable on phone"): all 6 weapon slots, drop, missions
+	button("Slot4", "4", UDim2.new(1, -80, 0.5, -60), 44)
+	button("Slot5", "5", UDim2.new(1, -80, 0.5, -10), 44)
+	button("Slot6", "6", UDim2.new(1, -80, 0.5, 40), 44)
+	button("DropWeapon", "⇣", UDim2.new(1, -80, 0.5, -110), 44)
 	button("Inventory", "▤", UDim2.new(0, 60, 0, 120), 44)
 	button("Map", "⌖", UDim2.new(0, 110, 0, 120), 44)
 	button("Pause", "Ⅱ", UDim2.new(0, 160, 0, 120), 44)
+	button("Missions", "!", UDim2.new(0, 210, 0, 120), 44)
 end
 
 local function humanoid(): Humanoid?

@@ -37,8 +37,16 @@ Builds on docs/ROADMAP.md (phases 0-11 of the original build). Each phase ends w
 | E27 | Loot and weapons: ammo / cash / scrap / supplies dropped by killed infected, crate ammo that fits your gun, pickup feed, 9 new generated weapon meshes for 13 weapons | Done (picture not seen: Studio viewport dark) |
 | E28 | Open regions for worlds 15–17: Ironvale Power Plant (P), Blackgate Penitentiary (Q), Saltmere the Sunken City (R), 9 missions, boss arenas | Done (picture not seen: Studio viewport dark) |
 | E29 | The final world: the campaign ends at world 18 (worlds 19–20 switched off), The Umbra Site (S) with Eclipse, the final boss The Origin and the last easter eggs | Done (arena, travel, eggs checked by data) |
-| E30 (planned) | Weapons: attachments whose stat changes you can see (stabilizer, grip, ...), stat bars in the shop, stats checked against zombies, more realistic weapons with real scopes, 6 weapon slots + drop | Planned |
-| E31 (planned) | Vehicles: tanks / helicopters / planes need ammo and fuel, bought when they run out | Planned |
-| E32 (planned) | Input: phone touch controls, console gamepad, keyboard/mouse, accessibility | Planned |
+| E30 | Weapons: attachments drawn on the gun with real stat changes (stabilizer, ...), Gunsmith with stat bars, bars in the shop, real sniper scopes, 8 new guns, 6 slots + drop / pick up. Also E30a: a colour, glow and entrance film per boss, art preload, easter-egg films and the secret ending | Done (checked in Studio) |
+| E31 | Travel only to unlocked worlds (from the map too), no stamina bar, cursor on every page, each weapon shows its ammo type, vehicles need ammo and fuel (bought at service points or in the field) | Done (checked in Studio) |
+| E32 | Input: phone buttons for slots 4–6, drop and missions; Inventory drop buttons (any input); every screen reachable on a gamepad | Done (phone layout not seen in the device simulator) |
+| E33 | Parties: Duo 2 / Squad 4 / Elite 6, lobby, invites, friend invites, ready + countdown, matchmaking, reserved-server launch, leader handoff, reconnect, difficulty by party size | Done in code; solo lobby checked in Studio; multi-player parts BLOCKED (see PRODUCTION_READINESS.md) |
+| E34 | Security / data / performance audit, session lock, test vehicles Studio-only | Done (perf FAIL with 30+ zombies in Studio, see PRODUCTION_READINESS.md) |
+| E36 | Name "18 Worlds: Zombie Siege" in game; HUD menu bar (Menu, Bag & ammo, Profile, Map, Missions, Squad, Settings, How to play) with keys, Left Alt frees the mouse; Inventory Ammo tab | Done (bar and Ammo tab clicked in Studio; Alt key not pressable by the test tool) |
+| E37 | Weapon slots: mouse wheel no longer sticks on an empty slot; buying or equipping a gun fills the first empty slot and never replaces one; full slots → bought into the collection with a "drop one (X)" message | Done (checked in Studio) |
+| E38 | Production pass: R refuels every vehicle (unarmed ones could never refuel), refill hint on the vehicle panel, free yard vehicles Studio-only, Vehicles tab in the guide, per-system timing (`perfsys`), idle projectile cost removed, perf re-measured | Done (checked in Studio) |
+| E39 | Missions start in the gold beam; Studio mission bot; fixed buried pickups, impossible levels 61–65 (cap 70, curve x1.09), zombie cap filled by far sleepers; progress saved within 20 s after a mission or purchase | Done (bot: 54/54 main missions, 10/11 side) |
+| E40 | Revive rework: no bleed-out, 5 s revive, wait / give up, rejoin a teammate after giving up | Done (solo checks in Studio; 2-player revive and rejoin not tested) |
+| E35 | Release: in-game Guide, first-deploy hint, branding proposals (docs/BRANDING.md), docs/PRODUCTION_READINESS.md | Done (nothing uploaded or published) |
 
 Large phases are split into sub-phases (E6a, E6b, ...) and reported separately.

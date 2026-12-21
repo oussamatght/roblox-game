@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local PartyLogic = require(Shared.Logic.Party)
 local MapData = require(Shared.Logic.MapData)
 local Net = require(Shared.Net.Server)
 local Signal = require(Shared.Util.Signal)
@@ -790,6 +791,12 @@ local ARENAS: { [string]: { boss: string, offset: Vector3 } } = {
 	OriginGate = { boss = "TheOrigin", offset = Vector3.new(0, 0, 60) },
 }
 Boss.PLANS = PLANS
+Boss.ARENAS = ARENAS -- E39: read by the Studio mission test bot (which lair prompt starts which boss)
+
+-- E39: the live boss record of this boss id (nil when it is not up)
+function Boss.activeOf(bossId: string): any?
+	return active[bossId]
+end
 
 -- trial = id of the Proving Ground run that owns this boss (nil in the open world)
 function Boss.spawn(bossId: string, position: Vector3, trial: number?): any?
@@ -813,6 +820,7 @@ function Boss.spawn(bossId: string, position: Vector3, trial: number?): any?
 		lastGround = nil :: Vector3?, -- E25 fall guard
 		base = MapData.altitudeAt(position.X, position.Z), -- E26: ground height where it spawned
 		slow = 1, -- E25 walk speed multiplier from broken "slow" weak points
+		cooldownMult = 1, -- E33 party-size scaling of the rest between attacks
 	}
 	-- E20: a short weak window in which the boss takes extra damage (Config/Ecosystems.exposed)
 	b.expose = function(seconds: number)
@@ -828,9 +836,39 @@ function Boss.spawn(bossId: string, position: Vector3, trial: number?): any?
 		end)
 	end
 	b.weak = WeakPoints.attach(z, bossId)
+	-- E33: a boss for a bigger team: more health, shorter rests between attacks, a few extra infected at its side
+	-- (Config/Party.scaling; never a straight "x players")
+	local team = zs.teamNear(position)
+	local sc = PartyLogic.scale(Config.get("Party").scaling, team)
+	z.maxHp *= sc.bossHp
+	z.hp = z.maxHp
+	b.cooldownMult = sc.bossCooldown
+	z.model:SetAttribute("TeamScale", team)
+	for i = 1, math.floor(sc.bossAdds) do
+		local a = (i / math.max(sc.bossAdds, 1)) * math.pi * 2
+		zs.spawn("Walker", position + Vector3.new(math.cos(a) * 14, 0, math.sin(a) * 14))
+	end
 	active[bossId] = b
 	z.extra.noAlertHorde = true
 	z.model:SetAttribute("Boss", bossId)
+	-- E30a: the boss's own colour (Config/BossLook): an outline around its body and a glow from its chest
+	local look = Config.get("BossLook")
+	local own = look.looks[bossId]
+	if own then
+		local color = Color3.fromRGB(own.aura[1], own.aura[2], own.aura[3])
+		local hl = Instance.new("Highlight")
+		hl.Name = "BossAura"
+		hl.FillColor, hl.OutlineColor = color, color
+		hl.FillTransparency, hl.OutlineTransparency =
+			look.outline.fillTransparency, look.outline.outlineTransparency
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.Parent = z.model
+		local glow = Instance.new("PointLight")
+		glow.Name = "BossGlow"
+		glow.Color, glow.Range, glow.Brightness = color, look.glow.range, look.glow.brightness
+		glow.Parent = z.root
+		z.model:SetAttribute("BossAura", color)
+	end
 	Net.fireAll("BossState", "spawn", bossId)
 	Boss.Spawned:Fire(bossId, z)
 	log:info("%s spawned", bossId)
@@ -882,7 +920,32 @@ local function weakBroken(b: any, node: any)
 	end
 end
 
+-- E30a: the body textures of every creature art model, for clients to preload (ArtPreloadController);
+-- read from the project's own ArtLibrary, no ids typed here
+local function publishArt()
+	local lib = game:GetService("ServerStorage"):FindFirstChild("ArtLibrary")
+	local folder = lib and lib:FindFirstChild("Creatures")
+	if not folder then
+		return
+	end
+	local seen: { [string]: boolean } = {}
+	local list: { string } = {}
+	for _, d in folder:GetDescendants() do
+		if d:IsA("MeshPart") then
+			-- textures only: PreloadAsync reads a bare id string as an image, so mesh ids logged
+			-- "Asset type does not match" for every mesh (E35 fix); meshes load when the creature spawns
+			local id = d.TextureID
+			if id ~= "" and not seen[id] then
+				seen[id] = true
+				table.insert(list, id)
+			end
+		end
+	end
+	ReplicatedStorage:SetAttribute("ArtPreload", table.concat(list, ","))
+end
+
 function Boss:Start()
+	publishArt()
 	zs.WeakFilter = function(z: any, amount: number, info: any): number
 		local b = active[z.type]
 		if not b or b.z ~= z or not b.weak then
@@ -1005,7 +1068,7 @@ function Boss:Start()
 						rest += secs + eco.exposeDelay
 						task.delay(math.max(z.busyUntil - now, 0) + eco.exposeDelay, b.expose, secs)
 					end
-					b.nextAbility = math.max(now + rest, z.busyUntil + 0.8)
+					b.nextAbility = math.max(now + rest * (b.cooldownMult or 1), z.busyUntil + 0.8)
 				end
 				local def = PLANS[id] or PLANS.Abomination
 				if def.tick then

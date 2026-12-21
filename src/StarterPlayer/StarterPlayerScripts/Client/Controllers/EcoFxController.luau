@@ -251,10 +251,12 @@ function H.chain(from: BasePart?, to: BasePart?, seconds: number, color: Color3)
 	end)
 end
 
-function H.burst(pos: Vector3, r: number, color: Color3)
+function H.burst(pos: Vector3, r: number, c: Color3?)
 	if not near(pos, DRAW) then
 		return
 	end
+	-- E30a fix: secrets and the sky lift send no colour (the burst errored on every secret found)
+	local color = c or Color3.fromRGB(190, 110, 255)
 	local ball = { shape = Enum.PartType.Ball, alpha = 0.35 }
 	fade(part(Vector3.one * 2, CFrame.new(pos), color, ball), 0.4, Vector3.one * math.min(r * 1.5, 60))
 	wave(pos, r, color)

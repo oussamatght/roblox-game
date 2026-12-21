@@ -51,6 +51,11 @@ local function stateOf(run: any): Puzzle
 	return p :: Puzzle
 end
 
+-- E39: read-only view for the Studio mission test bot (ServerStorage/DevTools/MissionBot)
+function Facility.puzzleOf(run: any): any
+	return stateOf(run)
+end
+
 local function currentObjective(player: Player): any?
 	local run = missions.runOf(player)
 	return run and run.state.objectives[run.state.index], run
@@ -226,7 +231,7 @@ function Facility:Start()
 			Net.fire(player, "HackStart", seq, fac.hackShowSeconds)
 		end
 	end)
-	Net.on("HackSubmit", function(player: Player, answer: string)
+	local function submitHack(player: Player, answer: string): boolean
 		local o, run = currentObjective(player)
 		if not run or not o or o.kind ~= "puzzle" or o.id ~= "hack" then
 			return false
@@ -250,7 +255,9 @@ function Facility:Start()
 			alarm(root.Position, fac.alarmWave)
 		end
 		return false
-	end)
+	end
+	Net.on("HackSubmit", submitHack)
+	Facility.submitHack = submitHack -- E39: the Studio mission test bot answers through the same path
 	missions.Completed:Connect(function()
 		if breakerBoxes then
 			paintBreakers({})

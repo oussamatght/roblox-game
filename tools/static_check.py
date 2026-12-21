@@ -24,6 +24,13 @@ for d in (ROOT/"ServerScriptService/Server/Services", ROOT/"StarterPlayer/Starte
         t = read(p)
         m = re.search(r"\.Deps\s*=\s*\{([^}]*)\}", t)
         deps = set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
+        # E33: LazyDeps = used only at run time (after boot), declared so a cycle in the boot order is avoided
+        lz = re.search(r"\.LazyDeps\s*=\s*\{([^}]*)\}", t)
+        if lz:
+            names_here = svc if "Services" in str(d) else ctl
+            for dep in re.findall(r'"(\w+)"', lz.group(1)):
+                if dep not in names_here: errs.append(f"{p.name}: missing lazy dependency {dep}")
+                deps.add(dep)
         for used in set(re.findall(r"\ball\.(\w+)", t)):
             if used not in deps: errs.append(f"{p.name}: uses all.{used} without declaring it in Deps")
 

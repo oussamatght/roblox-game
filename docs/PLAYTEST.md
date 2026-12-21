@@ -322,3 +322,66 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
    north door: The Origin appears in the crater.
 4. **Travel:** Fort → Worlds → world 18 → Travel: you arrive at the Umbra Site's south entrance.
 5. **Easter eggs:** the mirror in the Research Archive, the keycard in Umbra Command, the crown in the Origin Spire.
+
+## E30 checks (weapons, bosses, egg films)
+1. **Setup:** deploy, then `/god` and `/allweapons` (also unlocks every attachment).
+2. **Gunsmith:** Inventory → Attachments. Pick your gun, tap Stabilizer: the bars show green (accuracy, recoil
+   control) and red (aim speed, mobility) with "old → new". Tap Fit. The stabilizer appears under the barrel (first
+   and third person). Try red dot, suppressor, 8x scope.
+3. **Shop bars:** Armory → Weapons → tap any gun: its bars under the description. Attachments show the change on the
+   gun you hold.
+4. **Scope:** `/weapon LW2` and aim (right mouse / LT): round scope view, HUD hidden; stop aiming: HUD back.
+5. **Drop / pick up:** X drops the gun in your hands. Hold E on it to take it back.
+   With all 6 slots full you get "slots full".
+6. **New guns:** `/weapon WASP`, `MAMBA`, `RAVAGER`, `WARHAMMER`, `COBALT`, `NOMAD`, `LANCER`, `DRAGOON`.
+7. **Bosses:** `/boss Dynamo` (or any id): its own outline colour, glow and entrance film; the health bar takes the
+   colour.
+8. **Egg films:** `/secret duck` plays an egg film; `/secret crown` plays the secret ending (go to world 18 first:
+   `/worlds 18`, `/goto S`).
+
+## E31–E35 checks
+1. **Travel:** open the Map → **Travel** → only unlocked worlds have a Travel button. `/worlds 3` unlocks to world 3.
+2. **No stamina:** sprint for a long time: no bar, no slowdown.
+3. **Cursor:** open Settings, Map, Shop, Inventory, Guide: the mouse cursor shows on each; close all: it hides.
+4. **Ammo type:** the HUD shows "Gun · Ammo"; Inventory and Shop show "Uses: …".
+5. **Vehicle fuel / ammo:** `/testdrive` a tank, `vfuel 0` → "out of fuel"; Rearm at a service point (costs money) or
+   away from one (uses your supplies).
+6. **Phone:** Device Simulator → phone: buttons 4/5/6, ⇣ drop, ! missions.
+7. **Party (solo):** main menu → **Squad up** → pick Squad → Ready → Start → 5 s countdown → you deploy.
+8. **Party (2 players):** Test → Clients and Servers → 2 players → Start. Player 1 creates a party, invites player 2,
+   player 2 accepts, both Ready, Start. Then close player 1's window: player 2 becomes leader.
+9. **Guide:** main menu → **Guide**, or pause → Guide.
+
+## E36 checks
+1. Main menu title reads "18 WORLDS: ZOMBIE SIEGE" on one line.
+2. Deploy: the menu bar is under the money, top right. Press **Left Alt**: the mouse appears; click **Bag & ammo**.
+3. Inventory → **Ammo**: your ammo, the limit, which guns use it. Shoot a few rounds, reopen: the number dropped.
+4. Close the page: the mouse locks again (aiming works).
+
+## E37 checks (weapon slots)
+1. Scroll the mouse wheel through all slots with some empty: it skips empty ones and goes 6 → 1.
+2. Buy a gun at the Armory: it appears in the first empty slot; your other guns stay.
+3. With 6 guns, buy another: message "drop a gun (X)"; the slots don't change.
+4. Press X (or Inventory > Weapons > Drop, or the phone drop button), then Inventory > Weapons > Equip on the new gun.
+
+## E38 checks (vehicles)
+1. Garage (Fort Sentinel) → buy a car → Deploy: it appears on a vehicle bay. Get in: the panel shows fuel and
+   "[R] Refill ammo + fuel".
+2. Drive until fuel is low, come back near the Garage / a bay / the helipad / an outpost, press R: fuel full, credits
+   paid. Away from them, R uses your fuel canisters (buy them at the Armory as "Fuel canisters").
+3. Tank (Cobra / Titan): the panel shows the cannon (shells) and hull gun ammo; R refills both.
+4. Helicopter (Kestrel / Hornet): needs the flying licence (mission The Pilot); deploy puts it on the helipad.
+5. Live server only: the Vehicle Testing Yard is gone. In Studio it is still there.
+
+## E39 checks (missions)
+1. Open the map: the next mission has a gold beam. Walk into it: "Mission started" and the objective at the top.
+2. Studio only: admin `missionbot campaign 200` plays every main mission; the Output shows PASS / FAIL per mission.
+
+## E40 checks (revive) — needs 2 players: Test tab → Clients and Servers → 2 players → Start
+1. Player 1 lets zombies down them: the DOWNED screen shows "Wait for revive" and "Give up, return to base".
+2. Wait as long as you like: no countdown, zombies cannot finish you.
+3. Player 2 holds the Revive prompt on player 1 for 5 s: player 1 stands up; player 2 gets XP.
+4. Down player 1 again, press Give up twice: death, respawn at the Fort / safe house, "Rejoin teammate" button.
+   Press it (Left Alt frees the mouse, or Pause menu → Rejoin teammate): you arrive next to player 2.
+5. Down both players: both die normally (nobody left to revive).
+6. Solo in Studio: admin `downme` downs you as if a teammate were there; `downme off` ends it.

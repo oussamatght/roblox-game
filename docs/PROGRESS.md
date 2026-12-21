@@ -1,7 +1,7 @@
 # PROGRESS — 20-world campaign
 
 What exists, what was tested in Studio, and what is still missing. Updated after each phase.
-Last update: 2026-12-21 (E28).
+Last update: 2026-12-21 (E35).
 
 ## Status by feature
 | Feature | Status | Tested in Studio |
@@ -30,6 +30,16 @@ Last update: 2026-12-21 (E28).
 | A world in the sky (Sky Island, world 14) + sky lift | Done (E26) | Yes: lift up, refused while locked, fall catch |
 | Regions for worlds 15–17: power plant P, prison Q, sunken city R | Done (E28) | Partly: built, entered, travel, The Dynamo from its arena, secrets placed; pictures not seen |
 | Final world 18: The Umbra Site (S), The Origin, last easter eggs; campaign of 18 worlds | Done (E29) | Yes: built, chain of 3 missions, The Origin spawned at its gate, travel 18, eggs placed |
+| A colour, glow and entrance film per boss; art preload; easter-egg films and the secret ending | Done (E30a) | Yes: The Dynamo's film, egg_duck and the crown's secret ending seen |
+| Weapons: attachments drawn and applied, Gunsmith with bars, shop bars, sniper scopes, 8 new guns, 6 slots, drop / pick up | Done (E30) | Yes: Gunsmith preview, stabilizer on the gun, 8x scope view, drop and pick up, shop bars |
+| Travel only to unlocked worlds, from the map; no stamina; cursor on every page; ammo type per gun | Done (E31) | Yes: Map → Travel list (world 2 LOCKED), locked travel refused, cursor with the map open, HUD "Hornet · Light ammo" |
+| Vehicle ammo and fuel, rearm / refuel | Done (E31) | Yes: COBRA out of fuel message, Fort rearm charged 180, field rearm from supplies |
+| Phone / gamepad parity (slots 4–6, drop, missions, all screens) | Done (E32) | Partly: Inventory Drop clicked; phone layout not seen in the simulator |
+| Parties Duo / Squad / Elite, invites, ready, countdown, launch | Done in code (E33) | Partly: solo lobby, Ready, Start, countdown and launch seen; 2+ players BLOCKED |
+| Difficulty by party size | Done (E33) | Partly: unit tests; boss TeamScale 1 when solo |
+| Reconnect / leader handoff / matchmaking / reserved servers | Done in code (E33) | No (BLOCKED in Studio; unit tests for handoff and reconnect) |
+| Session lock, test vehicles Studio-only | Done (E34) | Unit tests + validate release check |
+| In-game Guide + first-deploy hint | Done (E35) | Boot + unit test of its text; screen to look at in Studio |
 | Ammo / cash / scrap / supplies from killed infected + pickup feed | Done (E27) | Yes: dropped, picked up by walking over, ammo-full case; picture not seen |
 | Realistic weapon meshes | Every gun has a generated mesh (its family's or, for 13 guns since E27, its own); launchers, flamethrower, arc coil and melee stay procedural | Built in Studio by script; picture not seen |
 
@@ -47,4 +57,4 @@ Last update: 2026-12-21 (E28).
 | 18 | The Umbra Site (final) | S | 63 | 3 (ends with The Origin) |
 
 ## How to test
-See docs/PLAYTEST.md "E23 checks", "E24 checks", "E25 checks", "E26 checks", "E27 checks", "E28 checks" and "E29 checks".
+See docs/PLAYTEST.md "E23 checks", "E24 checks", "E25 checks", "E26 checks", "E27 checks", "E28 checks", "E29 checks" and "E30 checks".

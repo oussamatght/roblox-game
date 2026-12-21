@@ -221,23 +221,28 @@ function Spawner:Start()
 			end
 			-- cleanup: idle zombies far from every player are removed (they respawn near players later)
 			if acc % 5 == 0 then
+				local cull = Config.get("Balance").cull
 				for _, z in zs.all() do
 					-- Gate Assault attackers (extra.siegeGoal) are owned by FortDefenseService and never culled
+					-- the fleeing golden zombie (extra.flee) belongs to MayhemService, which ends that event itself
 					if
-						(z.state == "Idle" or z.state == "Wander")
-						and not z.extra.siegeGoal
+						not z.extra.siegeGoal
 						and not z.extra.trial
+						and not z.extra.flee
+						and cull.tiers[z.cfg.tier]
 					then
+						local calm = z.state == "Idle" or z.state == "Wander"
+						local limit = if calm then cull.idle else cull.any
 						local far = true
 						for _, p in plist do
 							local root = p.Character
 								and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-							if root and (root.Position - z.root.Position).Magnitude < 300 then
+							if root and (root.Position - z.root.Position).Magnitude < limit then
 								far = false
 								break
 							end
 						end
-						if far and z.cfg.tier == "normal" then
+						if far then
 							zs.despawn(z)
 						end
 					end

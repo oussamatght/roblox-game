@@ -31,8 +31,17 @@ return function(ctx: any)
 					)
 				end
 				link("pause.resume", ctx.close)
+				-- E40: rejoin a teammate after giving up while downed (gamepad reaches it here)
+				if R.DeathController.rejoinLeft() > 0 then
+					link("pause.rejoin", function()
+						ctx.close()
+						R.DeathController.rejoin()
+					end)
+				end
 				for _, screen in
 					{
+						"Party",
+						"Guide",
 						"Worlds",
 						"Story",
 						"Operator",

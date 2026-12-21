@@ -1,11 +1,21 @@
 --!strict
 -- slot: optic | muzzle | under | mag | light. mods multiply the weapon's stat of the same name (1 = unchanged).
+-- Phase E30: `look` = how Shared/Models/AttachmentModels draws it on the gun (first and third person); the stat change
+-- is shown as bars in the Gunsmith and the shop, and the server uses the same numbers for every shot (Logic/Stats).
 return {
 	schema = {
-		_each = { nameKey = "string", slot = "string", price = "number", level = "number", mods = "table" },
+		_each = {
+			nameKey = "string",
+			slot = "string",
+			price = "number",
+			level = "number",
+			mods = "table",
+			look = "string",
+		},
 	},
 	data = {
 		RED_DOT = {
+			look = "reddot",
 			nameKey = "att.reddot",
 			slot = "optic",
 			price = 150,
@@ -13,6 +23,7 @@ return {
 			mods = { adsFov = 0.9, adsTime = 1.0 },
 		},
 		HOLO = {
+			look = "holo",
 			nameKey = "att.holo",
 			slot = "optic",
 			price = 320,
@@ -20,6 +31,7 @@ return {
 			mods = { adsFov = 0.85, adsTime = 1.05 },
 		},
 		SCOPE4 = {
+			look = "scope4",
 			nameKey = "att.scope4",
 			slot = "optic",
 			price = 700,
@@ -27,6 +39,7 @@ return {
 			mods = { adsFov = 0.4, adsTime = 1.25, moveSpeed = 0.97 },
 		},
 		THERMAL = {
+			look = "thermal",
 			nameKey = "att.thermal",
 			slot = "optic",
 			price = 2400,
@@ -34,6 +47,7 @@ return {
 			mods = { adsFov = 0.45, adsTime = 1.3, thermal = 1 },
 		},
 		SUPPRESSOR = {
+			look = "suppressor",
 			nameKey = "att.suppressor",
 			slot = "muzzle",
 			price = 450,
@@ -41,6 +55,7 @@ return {
 			mods = { noise = 0.25, damage = 0.92, range = 0.95, flash = 0.1 },
 		},
 		COMPENSATOR = {
+			look = "compensator",
 			nameKey = "att.compensator",
 			slot = "muzzle",
 			price = 380,
@@ -48,6 +63,7 @@ return {
 			mods = { recoilPitch = 0.8, recoilYaw = 0.85, noise = 1.1 },
 		},
 		GRIP = {
+			look = "grip",
 			nameKey = "att.grip",
 			slot = "under",
 			price = 260,
@@ -55,6 +71,7 @@ return {
 			mods = { recoilYaw = 0.8, adsTime = 1.08 },
 		},
 		LASER = {
+			look = "laser",
 			nameKey = "att.laser",
 			slot = "under",
 			price = 220,
@@ -62,6 +79,7 @@ return {
 			mods = { spread = 0.8, noise = 1.0 },
 		},
 		EXT_MAG = {
+			look = "extmag",
 			nameKey = "att.extmag",
 			slot = "mag",
 			price = 340,
@@ -69,11 +87,45 @@ return {
 			mods = { mag = 1.4, reload = 1.15, moveSpeed = 0.98 },
 		},
 		FLASHLIGHT = {
+			look = "flashlight",
 			nameKey = "att.flashlight",
 			slot = "light",
 			price = 120,
 			level = 2,
 			mods = { light = 1, noise = 1 },
+		},
+		-- Phase E30 (owner: "the attachments of the weapons, and I see the result if I fit a stabilizer")
+		STABILIZER = {
+			look = "stabilizer",
+			nameKey = "att.stabilizer",
+			slot = "under",
+			price = 520,
+			level = 6,
+			mods = { recoilPitch = 0.65, recoilYaw = 0.6, spread = 0.85, adsTime = 1.1, moveSpeed = 0.97 },
+		},
+		MUZZLE_BRAKE = {
+			look = "brake",
+			nameKey = "att.brake",
+			slot = "muzzle",
+			price = 480,
+			level = 9,
+			mods = { recoilPitch = 0.72, range = 1.05, noise = 1.25 },
+		},
+		SCOPE8 = {
+			look = "scope8",
+			nameKey = "att.scope8",
+			slot = "optic",
+			price = 1400,
+			level = 18,
+			mods = { adsFov = 0.22, adsTime = 1.35, adsSpread = 0.6, moveSpeed = 0.96 },
+		},
+		FAST_MAG = {
+			look = "fastmag",
+			nameKey = "att.fastmag",
+			slot = "mag",
+			price = 410,
+			level = 8,
+			mods = { reload = 0.75, reloadEmpty = 0.75, mag = 0.9 },
 		},
 	},
 }

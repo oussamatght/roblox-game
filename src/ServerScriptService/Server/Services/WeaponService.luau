@@ -193,10 +193,12 @@ local function fire(player: Player, dir: Vector3, clientTime: number, aiming: bo
 	elseif cfg.kind == "melee" then
 		local list = inCone(origin, dir, cfg.range, 0.5, params)
 		local stam: number = player:GetAttribute("Stamina") or 0
-		if stam < 8 then
-			return
+		if Config.get("Balance").staminaEnabled then
+			if stam < 8 then
+				return
+			end
+			player:SetAttribute("Stamina", stam - 8)
 		end
-		player:SetAttribute("Stamina", stam - 8)
 		local first = list[1]
 		if first then
 			-- finisher bonus on downed/stunned targets handled by entity.takeDamage via info.melee

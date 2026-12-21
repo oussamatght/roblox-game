@@ -57,6 +57,7 @@ return {
 			Throw = { key = "G", pad = "ButtonR1", mode = "press", category = "combat", touch = true },
 			Ability = { key = "Q", pad = "ButtonL1", mode = "press", category = "combat", touch = true },
 			Inspect = { key = "T", mode = "press", category = "combat" },
+			DropWeapon = { key = "X", mode = "press", category = "combat", touch = true }, -- E30; phone button E32; gamepad: Inventory > Weapons > Drop
 			Slot1 = { key = "One", mode = "press", category = "combat", touch = true },
 			Slot2 = { key = "Two", mode = "press", category = "combat", touch = true },
 			Slot3 = { key = "Three", mode = "press", category = "combat", touch = true },
@@ -86,11 +87,13 @@ return {
 				screen = "Inventory",
 			},
 			Map = { key = "M", mode = "press", category = "ui", screen = "Map" },
-			Missions = { key = "J", mode = "press", category = "ui", screen = "Missions" },
+			Missions = { key = "J", mode = "press", category = "ui", screen = "Missions", touch = true },
 			Character = { key = "C", mode = "press", category = "ui", screen = "Barracks" },
 			Codex = { key = "K", mode = "press", category = "ui", screen = "Codex" },
 			Operator = { key = "O", mode = "press", category = "ui", screen = "Operator" }, -- Phase E12 character screen
 			Pause = { key = "P", pad = "ButtonStart", mode = "press", category = "ui", screen = "Pause" },
+			-- E36: frees the mouse so the HUD menu bar can be clicked (press again to aim with the mouse again)
+			FreeCursor = { key = "LeftAlt", mode = "press", category = "ui" },
 		},
 		-- Phase E15b keyboard layout presets (Settings > Controls; AZERTY is picked automatically on first play).
 		-- Roblox key codes are QWERTY POSITIONS: on an AZERTY keyboard the keys printed Z Q S D send W A S D, so the
@@ -132,6 +135,7 @@ return {
 			"Throw",
 			"Ability",
 			"Inspect",
+			"DropWeapon",
 			"Slot1",
 			"Slot2",
 			"Slot3",
@@ -152,6 +156,7 @@ return {
 			"Operator",
 			"Codex",
 			"Pause",
+			"FreeCursor",
 		},
 		wheelCooldown = 0.12, -- seconds between mouse-wheel weapon switches
 		crouchSpeedMult = 0.5,

@@ -7,17 +7,20 @@ local Config = require(Shared.Config)
 local Perks = require(Shared.Logic.Perks)
 local Stats = require(Shared.Logic.Stats)
 local Net = require(Shared.Net.Server)
+local AttachmentModels = require(Shared.Models.AttachmentModels)
 local Signal = require(Shared.Util.Signal)
 
 local Inv = {}
 Inv.Deps = { "DataService", "AmmoService", "PlayerService", "PrefabService" }
 Inv.Changed = Signal.new() -- (player)
+Inv.Dropped = Signal.new() -- (player, slot) E30: the player asked to drop a weapon (WeaponDropService handles it)
 
 type State = {
 	slots: { [string]: string },
 	equipped: string,
 	attachments: { [string]: { [string]: string } },
 	items: { [string]: number },
+	temp: { [string]: string }, -- E30: picked-up weapons you don't own, by slot
 	reloadId: number,
 	shot: { lastShot: number, reloadingUntil: number, index: number, heat: number, sched: number },
 	model: Model?,
@@ -88,6 +91,12 @@ local function wear(player: Player, st: State)
 		return
 	end
 	local m = prefab:Clone()
+	-- E30: the fitted attachments (and a sniper's built-in scope) on the gun the squad sees
+	local id = st.slots[st.equipped]
+	local cfg = Config.get("Weapons")[id]
+	if cfg and cfg.kind ~= "melee" then
+		AttachmentModels.fit(m, Stats.fitted(cfg, st.attachments[id]), Config.get("Attachments"))
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanCollide, d.Massless, d.CanQuery = false, false, true, false
@@ -121,9 +130,16 @@ function Inv.push(player: Player)
 		{ slots = s.slots, equipped = s.equipped, attachments = s.attachments, items = s.items }
 	)
 	local id = s.slots[s.equipped]
+	-- E30: what the player holds, for screens that compare attachments (shop) without asking the server
+	player:SetAttribute("HeldWeapon", id or "")
 	if not id or id == "" then
 		return
 	end
+	local fitted = {}
+	for slot, att in s.attachments[id] or {} do
+		table.insert(fitted, slot .. "=" .. att)
+	end
+	player:SetAttribute("HeldAttachments", table.concat(fitted, ";"))
 	if Config.get("Weapons")[id].kind ~= "melee" then
 		ammo.push(player, id)
 	end
@@ -207,6 +223,89 @@ function Inv.adminHold(player: Player, id: string): boolean
 	return Inv.equip(player, slot)
 end
 
+-- Phase E30: fit (attId) or remove (nil) an attachment on one of your weapons; saved in the profile. Checks: the
+-- weapon is yours, it is a gun (no melee / launcher), the attachment is unlocked and goes in that slot.
+function Inv.fitAttachment(player: Player, weaponId: string, slot: string, attId: string?): boolean
+	local s, p = states[player], data.get(player)
+	local w = Config.get("Weapons")[weaponId]
+	local att = attId and Config.get("Attachments")[attId]
+	if not s or not p or type(w) ~= "table" or w.kind == "melee" or w.category == "special" then
+		return false
+	end
+	if not p.owned.weapons[weaponId] then
+		return false
+	end
+	if attId and (not att or att.slot ~= slot or not p.unlocks["att_" .. attId]) then
+		return false
+	end
+	if not table.find({ "optic", "muzzle", "under", "mag", "light" }, slot) then
+		return false
+	end
+	s.attachments[weaponId] = s.attachments[weaponId] or {}
+	s.attachments[weaponId][slot] = attId
+	p.attachments = p.attachments or {}
+	p.attachments[weaponId] = table.clone(s.attachments[weaponId])
+	Inv.refresh(player)
+	return true
+end
+
+-- Phase E30 (owner: "make sure I can hold 6 weapons and drop them"): takes the weapon out of a slot (and out of the
+-- saved loadout; you still own it and can equip it again from the Armory or the inventory). Returns its id.
+function Inv.removeSlot(player: Player, slot: string): string?
+	local s, p = states[player], data.get(player)
+	local id = s and s.slots[slot]
+	if not s or not id or id == "" then
+		return nil
+	end
+	s.slots[slot] = ""
+	s.temp[slot] = nil
+	if p and p.loadout[slot] == id then
+		p.loadout[slot] = ""
+	end
+	if s.equipped == slot then
+		for _, other in { "primary", "secondary", "slot4", "slot5", "slot6", "melee" } do
+			if s.slots[other] ~= "" then
+				(s :: any).equipped = ""
+				Inv.equip(player, other)
+				break
+			end
+		end
+		if s.equipped == slot or s.equipped == "" then
+			s.equipped = slot
+			wear(player, s)
+		end
+	end
+	Inv.push(player)
+	return id
+end
+
+-- puts a picked-up weapon in the first empty slot (saved if you own it, else held for this life). Returns the slot.
+function Inv.giveWeapon(player: Player, id: string): string?
+	local s, p = states[player], data.get(player)
+	local cfg = Config.get("Weapons")[id]
+	if not s or type(cfg) ~= "table" then
+		return nil
+	end
+	for _, slot in { "primary", "secondary", "melee", "slot4", "slot5", "slot6" } do
+		if s.slots[slot] == "" then
+			s.slots[slot] = id
+			if p and p.owned.weapons[id] then
+				p.loadout[slot] = id
+			else
+				s.temp[slot] = id -- not yours: kept through loadout refreshes until dropped or you leave
+			end
+			if cfg.kind ~= "melee" then
+				ammo.initWeapon(player, id, Inv.effective(player, id).mag)
+			end
+			(s :: any).equipped = ""
+			Inv.equip(player, slot)
+			Inv.push(player)
+			return slot
+		end
+	end
+	return nil
+end
+
 function Inv.refresh(player: Player)
 	local p = data.get(player)
 	local s = states[player]
@@ -218,9 +317,10 @@ function Inv.refresh(player: Player)
 		local id = p.loadout[slot]
 		if id and id ~= "" and weapons[id] and p.owned.weapons[id] then
 			s.slots[slot] = id
+			s.temp[slot] = nil
 			ammo.initWeapon(player, id, Inv.effective(player, id).mag)
 		else
-			s.slots[slot] = ""
+			s.slots[slot] = s.temp[slot] or "" -- E30: a picked-up weapon you don't own stays in its slot
 		end
 	end
 	wear(player, s)
@@ -232,7 +332,8 @@ local function setup(player: Player)
 		return
 	end
 	local p = data.get(player)
-	local loadout = p and p.loadout or { primary = "HORNET", secondary = "P9", melee = "KNIFE", slot4 = "", slot5 = "", slot6 = "" }
+	local loadout = p and p.loadout
+		or { primary = "HORNET", secondary = "P9", melee = "KNIFE", slot4 = "", slot5 = "", slot6 = "" }
 	states[player] = {
 		slots = {
 			primary = loadout.primary or "",
@@ -243,12 +344,19 @@ local function setup(player: Player)
 			slot6 = loadout.slot6 or "",
 		},
 		equipped = "primary",
-		attachments = {},
+		attachments = {}, -- E30: filled from the profile below (fitted attachments are saved per weapon)
 		items = { MEDKIT = 1 },
+		temp = {},
 		reloadId = 0,
 		shot = { lastShot = 0, reloadingUntil = 0, index = 0, heat = 0, sched = 0 },
 		model = nil,
 	}
+	if p then
+		p.attachments = p.attachments or {}
+		for weaponId, bySlot in p.attachments do
+			states[player].attachments[weaponId] = table.clone(bySlot)
+		end
+	end
 	ammo.reset(player)
 	Inv.refresh(player)
 end
@@ -286,14 +394,10 @@ function Inv:Start()
 		Inv.equip(player, slot)
 	end)
 	Net.on("AttachmentEquip", function(player, weaponId, slot, attId)
-		local s, p = states[player], data.get(player)
-		local att = attId and Config.get("Attachments")[attId]
-		if not s or not p or (attId and (not att or att.slot ~= slot or not p.unlocks["att_" .. attId])) then
-			return
-		end
-		s.attachments[weaponId] = s.attachments[weaponId] or {}
-		s.attachments[weaponId][slot] = attId
-		Inv.refresh(player)
+		Inv.fitAttachment(player, weaponId, slot, attId)
+	end)
+	Net.on("DropWeapon", function(player, slot)
+		Inv.Dropped:Fire(player, slot)
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		states[p] = nil

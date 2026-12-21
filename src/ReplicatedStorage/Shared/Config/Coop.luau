@@ -2,7 +2,7 @@
 -- Phase E9: co-op rules. Death consequences come in modes; the server uses `death.default` unless the private
 -- server owner (or Studio) picks another one in Settings. Squad HUD and world marker tuning.
 return {
-	schema = { death = "table", hud = "table" },
+	schema = { death = "table", hud = "table", downed = "table" },
 	data = {
 		death = {
 			default = "standard",
@@ -39,6 +39,15 @@ return {
 			weakenedHealth = 0.75, -- max health multiplier while Weakened
 			cacheLife = 600, -- seconds a dropped-gear cache stays in the world
 			cacheRange = 8,
+		},
+		-- E40: a downed player never bleeds out. They wait for a revive or give up (die and respawn at base); after
+		-- giving up they may rejoin a living teammate once within `rejoinWindow` seconds.
+		downed = {
+			rejoinWindow = 600,
+			rejoinCooldown = 15, -- seconds between rejoin attempts (refused ones too)
+			bossRadius = 260, -- a teammate this close to a live boss counts as "in a boss fight" (rejoined first)
+			landOffset = 6, -- studs from the teammate where you arrive
+			giveUpConfirm = 3, -- seconds to press "Give up" a second time
 		},
 		hud = {
 			markerMaxDistance = 1500, -- teammate markers fade out beyond this (downed teammates are always shown)

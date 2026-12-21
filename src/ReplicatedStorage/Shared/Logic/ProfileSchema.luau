@@ -67,6 +67,7 @@ function S.default(): any
 		storage = {}, -- Phase E3 warehouse: { [itemId] = count }
 		cosmetic = { helmet = "", vest = "" }, -- Phase E3 equipped operator gear
 		vehiclePaint = {}, -- Phase E5: { [vehicleId] = { owned = { [paintId] = true }, current = paintId } }
+		attachments = {}, -- Phase E30: { [weaponId] = { [slot] = attachmentId } } fitted attachments, saved
 		trunks = {}, -- Phase E5: { [vehicleId] = { [itemId] = count } } saved trunk contents per vehicle type
 	}
 end

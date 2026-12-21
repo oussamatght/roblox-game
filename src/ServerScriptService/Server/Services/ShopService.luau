@@ -54,7 +54,6 @@ local SHOP_INTERACT = {
 	Trader = "Trader",
 	Outfitter = "Outfitter",
 }
-local PRIMARY = { assault = true, sniper = true, shotgun = true, lmg = true, smg = true, special = true }
 
 function Shop:Init(all)
 	data, econ, inv, ammo, interact, zones, vitals =
@@ -120,6 +119,7 @@ local function serialize(offers: { any }, profile: any, tier: number): { any }
 			canBuy = ok,
 			reason = why,
 			materials = o.materials,
+			amount = o.amount, -- ammo packs: the card reads "<n> rounds" (was always 0 before E30)
 		})
 	end
 	return out
@@ -260,25 +260,19 @@ local function buy(player: Player, shopId: string, offerId: string, replaceSlot:
 		if replaceSlot and not table.find(WEAPON_SLOTS, replaceSlot) then
 			return { ok = false, reason = "slot" }
 		end
-		local occupied = 0
+		-- the live slots, not the saved loadout: a gun picked up off the ground is carried but not saved
+		local st = inv.get(player)
 		local emptySlot: string? = nil
 		for _, slot in WEAPON_SLOTS do
-			if profile.loadout[slot] and profile.loadout[slot] ~= "" then
-				occupied += 1
-			elseif not emptySlot then
+			local held = if st then st.slots[slot] else profile.loadout[slot]
+			if not (held and held ~= "") then
 				emptySlot = slot
+				break
 			end
 		end
-		if occupied >= #WEAPON_SLOTS and not replaceSlot then
-			local choices = {}
-			for i, slot in WEAPON_SLOTS do
-				table.insert(choices, { slot = slot, index = i, weaponId = profile.loadout[slot] })
-			end
-			return { ok = false, reason = "full", needsReplacement = true, choices = choices }
-		end
-		if not replaceSlot and emptySlot then
-			replaceSlot = emptySlot
-		end
+		-- E37 (owner: "add it in the empty slot, don't change my weapons until I drop them"): a new gun goes to
+		-- the first empty slot. With all 6 full it is bought into your collection and nothing you carry changes.
+		replaceSlot = emptySlot
 	end
 	local price = ShopLogic.price(offer, profile)
 	-- grant first (can fail on full stacks) then charge; refund path keeps the ledger consistent
@@ -302,7 +296,11 @@ local function buy(player: Player, shopId: string, offerId: string, replaceSlot:
 	if offer.kind == "weapon" and replaceSlot then
 		profile.loadout[replaceSlot] = offer.id
 	end
+	data.saveSoon(player) -- E39: purchases are saved within seconds
 	inv.refresh(player)
+	if offer.kind == "weapon" and not replaceSlot then
+		Net.fire(player, "Notify", "shop.slotsFull")
+	end
 	local receipt = {
 		t = os.time(),
 		user = player.UserId,
@@ -360,20 +358,31 @@ function Shop:Start()
 		return { ok = true, paid = paid }
 	end)
 
-	Net.on("Equip", function(player, slot, weaponId)
+	-- E37: Equip never replaces a gun you carry. Already carried: switch to it. Otherwise it goes to the first
+	-- empty slot; with all 6 full you are told to drop one (X). The slot argument is ignored (kept for the remote).
+	Net.on("Equip", function(player, _slot, weaponId)
 		local profile = data.get(player)
 		local w = Config.get("Weapons")[weaponId]
-		if not profile or not w or not profile.owned.weapons[weaponId] then
+		local st = inv.get(player)
+		if not profile or not w or not st or not profile.owned.weapons[weaponId] then
 			return false
 		end
-		local want = w.category == "melee" and "melee"
-			or (w.category == "pistol" and "secondary" or "primary")
-		if slot ~= want or (not PRIMARY[w.category] and want == "primary") then
-			return false
+		for _, slot in WEAPON_SLOTS do
+			if st.slots[slot] == weaponId then
+				inv.equip(player, slot)
+				return true
+			end
 		end
-		profile.loadout[slot] = weaponId
-		inv.refresh(player)
-		return true
+		for _, slot in WEAPON_SLOTS do
+			if (st.slots[slot] or "") == "" then
+				profile.loadout[slot] = weaponId
+				inv.refresh(player)
+				inv.equip(player, slot)
+				return true
+			end
+		end
+		Net.fire(player, "Notify", "drop.slotsfull")
+		return false
 	end)
 
 	Net.on("Salvage", function(player, weaponId)

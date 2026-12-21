@@ -696,6 +696,12 @@ local function renderHud()
 		helpKey = "heliPassenger"
 	end
 	setLine("help", Loc.t("veh.help." .. helpKey), Theme.Color.TextDim)
+	-- E38: how to refill (R): ammo and fuel, at a service point or from your own supplies
+	setLine(
+		"service",
+		Loc.t("veh.serviceHint", { key = input.label("Reload") }),
+		if state.fuel < 0.25 then Theme.Color.Red else Theme.Color.TextDim
+	)
 	-- E15b: always tell an armed seat how to shoot (other help lines stay hidden to keep the panel small)
 	local armed = helpKey == "gunner" or helpKey == "driverGun" or helpKey:sub(-5) == "Armed"
 	if lines.help then
@@ -914,7 +920,7 @@ function VC:Start()
 	local p = C.panel(gui, {
 		AnchorPoint = compact and Vector2.new(0, 0) or Vector2.new(1, 0),
 		Position = compact and UDim2.new(0, 16, 0, 140) or UDim2.new(1, -16, 0, 58),
-		Size = UDim2.fromOffset(compact and 280 or 300, 112),
+		Size = UDim2.fromOffset(compact and 280 or 300, 128),
 		BackgroundTransparency = 0.28,
 		Visible = false,
 	})
@@ -927,7 +933,7 @@ function VC:Start()
 	pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom =
 		UDim.new(0, 8), UDim.new(0, 8), UDim.new(0, 5), UDim.new(0, 4)
 	pad.Parent = p
-	for _, key in { "title", "speed", "hull", "comps", "ammo", "flight", "help" } do
+	for _, key in { "title", "speed", "hull", "comps", "ammo", "flight", "service", "help" } do
 		local height = (key == "comps" or key == "help") and 16 or 14
 		lines[key] = C.label(p, "", {
 			Size = UDim2.new(1, 0, 0, height),
@@ -942,10 +948,11 @@ function VC:Start()
 		"",
 		{ Size = UDim2.new(1, 0, 0, 16), TextSize = Theme.size(11), TextColor3 = Theme.Color.Amber }
 	)
-	lines.exit.Text = "F / [Y]  EXIT VEHICLE"
+	lines.exit.Text = Loc.t("veh.exitHint")
+	lines.exit:SetAttribute("TextKey", "veh.exitHint")
 	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(300, 112)
-	sizeLimit.MinSize = Vector2.new(compact and 280 or 260, 112)
+	sizeLimit.MaxSize = Vector2.new(300, 128)
+	sizeLimit.MinSize = Vector2.new(compact and 280 or 260, 128)
 	sizeLimit.Parent = p
 	panel = p
 	me:GetAttributeChangedSignal("VehicleId"):Connect(refresh)
@@ -955,14 +962,11 @@ function VC:Start()
 		renderHud()
 	end)
 	Loc.Changed:Connect(renderHud)
-	-- E22: Reload (R) in a vehicle buys its ammunition back when you are at the Garage, a bay, a pad or an outpost
+	-- E22: Reload (R) in a vehicle buys its ammunition back when you are at the Garage, a bay, a pad or an outpost.
+	-- E38 fix: also in unarmed vehicles (cars, transport helicopters, the cargo plane), which only need fuel; before,
+	-- R did nothing in them, so they could never be refuelled.
 	input.ActionBegan:Connect(function(action: string)
-		if
-			action == "Reload"
-			and model
-			and cfg
-			and (cfg.turret or cfg.pilotGun or cfg.rockets or cfg.hullGun)
-		then
+		if action == "Reload" and model and cfg then
 			task.spawn(Net.invoke, "VehicleService", "rearm")
 		end
 	end)

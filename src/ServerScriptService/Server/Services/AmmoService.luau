@@ -78,6 +78,10 @@ function Ammo:Start()
 	Players.PlayerRemoving:Connect(function(p)
 		states[p] = nil
 	end)
+	-- E36: a copy of the reserves (read-only for the client)
+	Net.on("AmmoReserves", function(p)
+		return table.clone(Ammo.get(p).reserve)
+	end)
 end
 
 return Ammo

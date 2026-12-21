@@ -25,6 +25,8 @@ local profiles: { [Player]: any } = {}
 local temporary: { [Player]: boolean } = {}
 local store: any = nil
 
+local saveSoonAt: { [Player]: number } = {} -- E39 Data.saveSoon: when the pending save runs
+
 local function key(p: Player): string
 	return "u_" .. p.UserId
 end
@@ -77,6 +79,8 @@ function Data:Init()
 		store = ProfileStore.new(ds :: any, {
 			jobId = game.JobId ~= "" and game.JobId or HttpService:GenerateGUID(false),
 			hardBytes = Config.get("Balance").dataHardBytes,
+			lockSeconds = Config.get("Balance").sessionLock.staleSeconds,
+			lockRetries = Config.get("Balance").sessionLock.retries,
 		})
 	else
 		log:warn("DataStore unavailable (%s): all profiles will be temporary", tostring(ds))
@@ -120,6 +124,7 @@ local function onLeave(player: Player)
 	end
 	Data.Unloading:Fire(player)
 	profiles[player] = nil
+	saveSoonAt[player] = nil
 	if store and not temporary[player] then
 		local ok, why, info = store:save(key(player), profile, true)
 		report(player, ok, why, info, true)
@@ -146,6 +151,24 @@ function Data.saveAll(release: boolean)
 	while threads > 0 and os.clock() - t < 25 do
 		task.wait(0.1)
 	end
+end
+
+-- E39: save one player's progress soon after something that matters (mission complete, purchase). At most one
+-- write per player per `saveSoonGap` seconds; a request inside the gap is folded into one save at its end.
+function Data.saveSoon(player: Player)
+	if not store or temporary[player] or not profiles[player] or saveSoonAt[player] then
+		return
+	end
+	local gap = Config.get("Balance").saveSoonGap
+	saveSoonAt[player] = os.clock() + gap
+	task.delay(gap, function()
+		saveSoonAt[player] = nil
+		local profile = profiles[player]
+		if profile and store and not temporary[player] and player.Parent then
+			local ok, why, info = store:save(key(player), Table.deepClone(profile), false)
+			report(player, ok, why, info, false)
+		end
+	end)
 end
 
 function Data:Start()

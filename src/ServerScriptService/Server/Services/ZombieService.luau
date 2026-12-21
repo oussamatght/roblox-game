@@ -1,11 +1,13 @@
 --!strict
 -- Owns zombie lifecycle: spawn (pooled models), damage/armor/plates, stun, death, cleanup. AI lives in ZombieAIService.
 local Workspace = game:GetService("Workspace")
+local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local PartyLogic = require(Shared.Logic.Party)
 local Signal = require(Shared.Util.Signal)
 local Logger = require(Shared.Util.Logger)
 local Factory = require(ServerStorage.ModelFactory.Zombies)
@@ -110,8 +112,14 @@ end
 
 local function obtain(typeId: string, cfg: any): Model
 	local pool = pools[typeId]
-	if pool and #pool > 0 then
-		return table.remove(pool) :: Model
+	-- E39 fix (found by the mission test bot): a pooled body can lose its root (it fell out of the world and the
+	-- engine destroyed the part), which crashed Zs.spawn on "root.Anchored". Only reuse intact bodies.
+	while pool and #pool > 0 do
+		local m = table.remove(pool) :: Model
+		if m.PrimaryPart and m.PrimaryPart.Parent == m and m:FindFirstChildOfClass("Humanoid") then
+			return m
+		end
+		m:Destroy()
 	end
 	local m = Factory.build(typeId, cfg, nil, rng)
 	setCollision(m)
@@ -183,6 +191,20 @@ function Zs.worldAt(pos: Vector3): number?
 	return best
 end
 
+-- E33: team size around a position: players within the boss range, or the biggest party among them
+function Zs.teamNear(pos: Vector3): number
+	local r = Config.get("Party").bossRange
+	local near, biggest = 0, 1
+	for _, p in Players:GetPlayers() do
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - pos).Magnitude <= r then
+			near += 1
+			biggest = math.max(biggest, (p:GetAttribute("PartySize") :: number?) or 1)
+		end
+	end
+	return math.max(1, near, biggest)
+end
+
 -- opts: exact = spawn this very type (otherwise a base archetype becomes the local creature of the same kind),
 -- world = use this world's creatures, trial = owner of a trial spawn, speedMult, hpMult, sizeMult, rewardMult
 function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): Zombie?
@@ -207,6 +229,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 	local root = model.PrimaryPart :: BasePart
 	local size: number = opts and opts.sizeMult or 1
 	local hpMult: number = opts and opts.hpMult or 1
+	-- E33: tougher infected for a bigger team nearby (bosses scale in BossService instead)
+	if cfg.tier ~= "boss" then
+		hpMult *= PartyLogic.scale(Config.get("Party").scaling, Zs.teamNear(position)).zombieHp
+	end
 	local pay: number = opts and opts.rewardMult or 1
 	local s: number = cfg.scale * size
 	if size ~= 1 then

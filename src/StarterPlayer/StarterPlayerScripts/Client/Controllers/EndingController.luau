@@ -87,7 +87,7 @@ function E:Start()
 			l.Text = "0"
 		end
 		gui.Enabled = true
-		camera.setUiOpen(true)
+		camera.setUiOpen(true, "ending")
 		C.focusFirst(row)
 		task.spawn(function()
 			while gui.Enabled and os.clock() < closesAt do
@@ -105,7 +105,7 @@ function E:Start()
 			timer.Text = ""
 			task.delay(2.5, function()
 				gui.Enabled = false
-				camera.setUiOpen(false)
+				camera.setUiOpen(false, "ending")
 			end)
 		end
 	end)

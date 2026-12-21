@@ -18,6 +18,7 @@ local Signal = require(Shared.Util.Signal)
 
 local M = {}
 M.Deps = { "CameraController", "UIController", "SettingsController" }
+M.LazyDeps = { "HUDController" } -- the first-deploy hint only (E35)
 M.Closed = Signal.new()
 
 local DISPLAY_ORDER = 15
@@ -28,8 +29,11 @@ local hidden: { ScreenGui } = {}
 local robloxGuis: { [string]: boolean } = {} -- Roblox-owned GUIs (chat, touch sticks) are never hidden
 local open = false
 
+local hud: any
+local hinted = false
 function M:Init(all)
 	camera, ui, settingsCtl = all.CameraController, all.UIController, all.SettingsController
+	hud = all.HUDController -- E35: one "How to play" hint after the first deploy (no Deps: HUD is not needed to boot)
 end
 
 function M.isOpen(): boolean
@@ -111,7 +115,7 @@ local function build()
 	local col = C.frame(band, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 	Theme.virtualRoot(col, UDim2.new(0.8, 0, 0.8, 0))
 	local list = Instance.new("UIListLayout")
-	list.Padding, list.SortOrder = UDim.new(0, 10), Enum.SortOrder.LayoutOrder
+	list.Padding, list.SortOrder = UDim.new(0, 8), Enum.SortOrder.LayoutOrder
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.Parent = col
 	C.heading(col, Loc.t("menu.title"), {
@@ -119,6 +123,7 @@ local function build()
 		TextSize = Theme.size(40),
 		Size = UDim2.new(1, 0, 0, Theme.size(52)),
 		TextScaled = true,
+		TextWrapped = false, -- E36: the longer name "18 WORLDS: ZOMBIE SIEGE" shrinks on one line instead of wrapping
 	})
 	C.label(col, Loc.t("menu.tagline"), {
 		LayoutOrder = 2,
@@ -131,10 +136,14 @@ local function build()
 		local btn = C.button(col, Loc.t(isDeploy and "menu.deploy" or "pause.open." .. b), function()
 			if isDeploy then
 				M.hide()
+				if not hinted and hud then
+					hinted = true
+					task.delay(8, hud.toast, Loc.t("guide.hint"))
+				end
 			else
 				ui.open(b)
 			end
-		end, { LayoutOrder = 3 + i, Size = UDim2.new(1, 0, 0, Theme.size(isDeploy and 52 or 42)) })
+		end, { LayoutOrder = 3 + i, Size = UDim2.new(1, 0, 0, Theme.size(isDeploy and 50 or 38)) })
 		if isDeploy then
 			btn.Name = "Deploy"
 			btn.BackgroundColor3 = Theme.Color.Amber:Lerp(Theme.Color.PanelLight, 0.35)
@@ -176,7 +185,7 @@ function M.show()
 	build()
 	hideHud()
 	startOrbit()
-	camera.setUiOpen(true)
+	camera.setUiOpen(true, "menu")
 end
 
 function M.hide()
@@ -195,7 +204,7 @@ function M.hide()
 	end
 	restoreHud()
 	camera.setOverride(false)
-	camera.setUiOpen(false)
+	camera.setUiOpen(false, "menu")
 	GuiService.SelectedObject = nil
 	M.Closed:Fire()
 end
@@ -209,7 +218,7 @@ function M:Start()
 	-- a screen closed over the menu hands the mouse back to the menu, not to first-person look
 	ui.Closed:Connect(function()
 		if open then
-			camera.setUiOpen(true)
+			camera.setUiOpen(true, "menu")
 			if gui then
 				gui.Enabled = true
 			end

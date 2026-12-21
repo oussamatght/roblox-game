@@ -38,6 +38,8 @@ Admin.Deps = {
 	"StoryService",
 	"AmmoService",
 	"MayhemService",
+	"SecretService",
+	"ReviveService",
 }
 local svc: any
 local commands: { [string]: (Player, string?, string?) -> string } = {}
@@ -269,6 +271,10 @@ end
 commands.skip = function(p)
 	return tostring(svc.MissionService.skip(p))
 end
+-- vfuel <0..1>: fuel of the vehicle you sit in (E31 tests: empty tank, refuel)
+commands.vfuel = function(p, n)
+	return if svc.VehicleService.adminFuel(p, tonumber(n) or 0) then "ok" else "not in a vehicle"
+end
 commands.testdrive = function(p, id)
 	local ok, why = svc.VehicleService.testDrive(p, string.upper(id or "SEDAN"))
 	return tostring(ok) .. " " .. tostring(why)
@@ -308,6 +314,12 @@ end
 commands.boss = function(p, id)
 	svc.BossService.spawn(id or "Abomination", front(p, 50))
 	return "boss"
+end
+-- E30a: secret <id>: finds that easter egg as if its prompt was used (reward, film; the crown plays the finale)
+commands.secret = function(p, id)
+	return if svc.SecretService.collect(p, id or "")
+		then "found " .. tostring(id)
+		else tostring(id) .. ": unknown or already found"
 end
 commands.weapon = function(p, id)
 	local key = string.upper(id or "")
@@ -356,8 +368,16 @@ commands.allweapons = function(p)
 			n += 1
 		end
 	end
+	-- E30: and every attachment, to try them in the Gunsmith
+	local a = 0
+	for id in Config.get("Attachments") do
+		if not prof.unlocks["att_" .. id] then
+			prof.unlocks["att_" .. id] = true
+			a += 1
+		end
+	end
 	svc.InventoryService.refresh(p)
-	return "owned +" .. n
+	return "owned +" .. n .. ", attachments +" .. a
 end
 commands.money = function(p, n)
 	return commands.credits(p, n or "10000")
@@ -413,6 +433,77 @@ commands.perf = function()
 		r.worldParts,
 		r.maxVehicleParts
 	)
+end
+-- E39: missionbot campaign [steps] | side | status | stop: Studio-only mission test bot (ServerStorage/DevTools)
+-- E40: check the downed flow alone in Studio (normally a downed state needs a second player)
+commands.downme = function(p, what)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	local on = what ~= "off"
+	svc.ReviveService.testDown(p, on)
+	return if on then "downed (solo test on; 'downme off' ends it)" else "solo test off"
+end
+
+commands.missionbot = function(p, what, arg)
+	if not RunService:IsStudio() then
+		return "Studio only"
+	end
+	local Bot = require(game:GetService("ServerStorage").DevTools.MissionBot) :: any
+	if what == "status" then
+		local r = Bot.status()
+		return string.format(
+			"%s · %s · pass %d fail %d warn %d",
+			r.running and "running" or "idle",
+			r.current,
+			r.pass,
+			r.fail,
+			r.warn
+		)
+	elseif what == "stop" then
+		Bot.stop()
+		return "stopping"
+	elseif what == "side" then
+		local ids = {}
+		local inCampaign: { [string]: boolean } = {}
+		for _, w in Config.get("Campaign").worlds do
+			for _, id in w.required do
+				inCampaign[id] = true
+			end
+		end
+		for id in Config.get("Missions") do
+			if not inCampaign[id] then
+				table.insert(ids, id)
+			end
+		end
+		table.sort(ids)
+		task.spawn(Bot.side, svc, p, ids)
+		return "side missions: " .. #ids
+	end
+	task.spawn(Bot.campaign, svc, p, tonumber(arg))
+	return "campaign bot started"
+end
+-- E38: perfsys [seconds]: ms per second spent in each profiled server system over the next few seconds
+commands.perfsys = function(_p, secs)
+	local Profile = require(ReplicatedStorage.Shared.Util.Profile)
+	local n = math.clamp(tonumber(secs) or 5, 1, 30)
+	Profile.take()
+	task.wait(n)
+	local t = Profile.take()
+	local rows = {}
+	for name, sec in t do
+		table.insert(rows, { name, sec * 1000 / n })
+	end
+	table.sort(rows, function(a, b)
+		return a[2] > b[2]
+	end)
+	local parts = {}
+	for i = 1, math.min(10, #rows) do
+		table.insert(parts, string.format("%s %.1f", rows[i][1], rows[i][2]))
+	end
+	local line = "perfsys ms/s: " .. table.concat(parts, " · ")
+	print(line)
+	return line
 end
 commands.dawn = function(p)
 	local prof = svc.DataService.get(p)

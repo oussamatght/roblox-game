@@ -10,11 +10,13 @@ return {
 		sleepDistance = "number",
 		lagCompWindow = "number",
 		maxHitDistance = "number",
-		downedBleedSeconds = "number",
 		respawnCreditPenalty = "number",
 		dayLengthMinutes = "number",
 		nightLengthMinutes = "number",
 		autosaveSeconds = "number",
+		saveSoonGap = "number",
+		cull = "table",
+		sessionLock = "table",
 		dataSoftBytes = "number",
 		dataHardBytes = "number",
 		adminIds = "table",
@@ -22,7 +24,7 @@ return {
 		reviveSeconds = "number",
 		medicReviveMult = "number",
 		reviveHealthFraction = "number",
-		downedHitPenalty = "number",
+		reviveXp = "number",
 		missionAreaRadius = "number",
 		missionShareRadius = "number",
 		missionWaveSize = "number",
@@ -34,6 +36,7 @@ return {
 		endingVoteSeconds = "number",
 		burnRepPenalty = "number",
 		tutorialEnabled = "boolean",
+		staminaEnabled = "boolean",
 		fireJitterSlack = "number",
 	},
 	data = {
@@ -56,20 +59,29 @@ return {
 		sleepDistance = 220,
 		lagCompWindow = 0.25,
 		maxHitDistance = 600,
-		downedBleedSeconds = 45,
 		respawnCreditPenalty = 25,
 		dayLengthMinutes = 20,
 		nightLengthMinutes = 10,
 		autosaveSeconds = 90,
+		-- E39: big progress (a mission done, a purchase) is saved within this many seconds instead of waiting for the
+		-- next autosave; one save per player per gap keeps the DataStore write budget (60 + 10 per player a minute)
+		saveSoonGap = 20,
+		-- E39 (mission bot): zombies left behind when players travel. Calm ones are removed past `idle` studs from every
+		-- player; any state past `any` studs (far zombies sleep in whatever state they had, e.g. Chase, and never calmed
+		-- down, so the world filled to the zombie cap and kill missions could not spawn). Bosses/minibosses are kept.
+		cull = { idle = 300, any = 450, tiers = { normal = true, special = true } },
+		-- E34 session lock: every autosave refreshes the lock, so one older than `staleSeconds` (4 autosaves) belongs
+		-- to a server that crashed and is taken over; `retries` waits out a teleporting party's old server releasing it
+		sessionLock = { staleSeconds = 360, retries = 8 },
 		-- Phase E13: profile size guard (Roblox caps one DataStore value at 4,194,304 characters)
 		dataSoftBytes = 3000000, -- log a warning above this
 		dataHardBytes = 3900000, -- refuse to write above this (the previous save is kept)
 		adminIds = {}, -- add your Roblox UserId here to use the admin console outside Studio
 		maxRemoteViolations = 25,
-		reviveSeconds = 4, -- hold time to revive a downed teammate
+		reviveSeconds = 5, -- E40: hold time to revive a downed teammate (Medic class / perks shorten it)
 		medicReviveMult = 0.6, -- Medic class revive time multiplier
 		reviveHealthFraction = 0.35,
-		downedHitPenalty = 4, -- seconds of bleed-out removed per hit while downed
+		reviveXp = 75, -- XP for the teammate who revives (E40: was a number in ReviveService)
 		missionAreaRadius = 32, -- reach / restore / defend radius around a mission POI
 		missionShareRadius = 220, -- squadmates within this distance share kill credit
 		missionWaveSize = 6,
@@ -79,6 +91,9 @@ return {
 		pingLifetime = 8,
 		inviteTimeout = 30,
 		endingVoteSeconds = 30,
+		-- E31 (owner: "remove the tired bar, the character doesn't get tired, he can run"): sprinting never drains;
+		-- flip to true to bring the stamina bar back
+		staminaEnabled = false,
 		tutorialEnabled = false, -- onboarding tutorial disabled at the owner's request (2026-12-17); code kept, flip to re-enable
 		burnRepPenalty = 100,
 	},

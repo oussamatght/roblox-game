@@ -31,6 +31,28 @@ function Coop.canSetRules(isStudio: boolean, userId: number, privateOwnerId: num
 end
 
 -- Teammate status for the squad HUD: "dead" > "downed" > "vehicle" > "ok".
+-- E40: who a player who gave up rejoins. Candidates that are not `ok` (dead, downed, in a trial, in a locked
+-- world...) are skipped; a teammate in a boss fight comes first, then one in a mission, then the nearest.
+export type RejoinCandidate = { key: any, ok: boolean, boss: boolean, mission: boolean, dist: number }
+function Coop.pickRejoin(cands: { RejoinCandidate }): any?
+	local best: RejoinCandidate? = nil
+	local function rank(c: RejoinCandidate): number
+		return if c.boss then 2 elseif c.mission then 1 else 0
+	end
+	for _, c in cands do
+		if c.ok then
+			if
+				not best
+				or rank(c) > rank(best :: RejoinCandidate)
+				or (rank(c) == rank(best :: RejoinCandidate) and c.dist < (best :: RejoinCandidate).dist)
+			then
+				best = c
+			end
+		end
+	end
+	return best and best.key
+end
+
 function Coop.status(health: number, downed: boolean, seated: boolean): string
 	if health <= 0 then
 		return "dead"

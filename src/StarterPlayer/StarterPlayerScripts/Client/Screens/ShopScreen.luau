@@ -17,6 +17,10 @@ local Config = require(Shared.Config)
 local ItemModels = require(Shared.Models.ItemModels)
 local MarketLogic = require(Shared.Logic.Market)
 local Voice = require(Shared.UI.Voice)
+local StatBars = require(Shared.UI.StatBars)
+local WeaponStats = require(Shared.Logic.WeaponStats)
+local Stats = require(Shared.Logic.Stats)
+local Players = game:GetService("Players")
 
 local SHOP_FOR_INTERACT = {
 	Armory = "Armory",
@@ -94,6 +98,10 @@ local function describe(o: any): { string }
 				range = w.range or 0,
 			})
 		)
+		local ak = WeaponStats.ammoKey(w, Config.get("Ammo"))
+		if ak then
+			table.insert(out, Loc.t("weapon.uses", { ammo = Loc.t(ak) }))
+		end
 	elseif o.kind == "item" or o.kind == "sell" then
 		local it = Config.get("Items")[o.id]
 		if it then
@@ -415,7 +423,9 @@ return function(ctx: any)
 		local model = previewModel(o)
 		-- preview takes ~46% of the pane but always leaves room for the action bar (short screens: preview + action only)
 		local paneH = detail.AbsoluteSize.Y
-		local vpPx = math.floor(math.clamp(paneH * 0.46, 56, math.max(56, paneH - 2 * pad - 62)))
+		-- weapons and attachments get a smaller preview so the stat bars (E30) fit without scrolling
+		local share = if o.kind == "weapon" or o.kind == "attachment" then 0.26 else 0.46
+		local vpPx = math.floor(math.clamp(paneH * share, 56, math.max(56, paneH - 2 * pad - 62)))
 		local vpH = UDim2.new(1, -pad * 2, 0, vpPx)
 		local holder = C.viewport(detail, model, {
 			spin = 0.6,
@@ -457,6 +467,44 @@ return function(ctx: any)
 				TextColor3 = Theme.Color.TextDim,
 				LayoutOrder = 1 + i,
 			})
+		end
+		-- Phase E30 (owner: "add a bar when I buy a weapon to see all its advantages"): the weapon's strengths as bars;
+		-- an attachment shows what it changes on the gun you hold (green better, red worse)
+		if o.kind == "weapon" and Config.get("Weapons")[o.id] then
+			StatBars.draw(
+				info,
+				Stats.effective(Config.get("Weapons")[o.id], nil, Config.get("Attachments")),
+				nil,
+				{ LayoutOrder = 30 }
+			)
+		elseif o.kind == "attachment" and Config.get("Attachments")[o.id] then
+			local me = Players.LocalPlayer
+			local held = me:GetAttribute("HeldWeapon")
+			local w = typeof(held) == "string" and Config.get("Weapons")[held]
+			if w and w.kind ~= "melee" then
+				local fitted: { [string]: string } = {}
+				local enc = me:GetAttribute("HeldAttachments")
+				for _, pair in string.split(typeof(enc) == "string" and enc or "", ";") do
+					local kv = string.split(pair, "=")
+					if #kv == 2 then
+						fitted[kv[1]] = kv[2]
+					end
+				end
+				local with = table.clone(fitted)
+				with[Config.get("Attachments")[o.id].slot] = o.id
+				C.label(info, Loc.t("gunsmith.onheld", { name = Loc.t(w.nameKey) }), {
+					Size = UDim2.new(1, 0, 0, Theme.size(20)),
+					TextSize = Theme.size(14),
+					TextColor3 = Theme.Color.TextDim,
+					LayoutOrder = 29,
+				})
+				StatBars.draw(
+					info,
+					Stats.effective(w, fitted, Config.get("Attachments")),
+					Stats.effective(w, with, Config.get("Attachments")),
+					{ LayoutOrder = 30 }
+				)
+			end
 		end
 		if o.level and o.level > 1 then
 			C.chip(

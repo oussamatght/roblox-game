@@ -144,6 +144,9 @@ function Items.launch(player: Player, weaponId: string, cfg: any, origin: Vector
 end
 
 local function stepProjectiles(dt: number)
+	if #projectiles == 0 then
+		return -- E38 perf: rayParams() rebuilt its filter every frame with nothing in flight (~9 ms/s idle)
+	end
 	local params = combat.rayParams()
 	for i = #projectiles, 1, -1 do
 		local pr = projectiles[i]

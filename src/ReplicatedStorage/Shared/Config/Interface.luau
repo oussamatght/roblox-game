@@ -7,8 +7,28 @@ return {
 		uiScale = "table",
 		operator = "table",
 		map = "table",
+		hudBar = "table",
 	},
 	data = {
+		-- E36 (owner: "I don't have a bar to go to my pages"): always-visible menu bar under the wallet, top right.
+		-- action = the Controls action whose key is shown next to the label (nil: no key)
+		hudBar = {
+			enabled = true,
+			top = 58, -- pixels from the top (the wallet is 16..50)
+			width = 180,
+			rowHeight = 30,
+			gap = 4,
+			items = {
+				{ screen = "Pause", action = "Pause", key = "hud.bar.menu" },
+				{ screen = "Inventory", action = "Inventory", key = "hud.bar.inventory" },
+				{ screen = "Operator", action = "Operator", key = "hud.bar.profile" },
+				{ screen = "Map", action = "Map", key = "hud.bar.map" },
+				{ screen = "Missions", action = "Missions", key = "hud.bar.missions" },
+				{ screen = "Party", key = "hud.bar.squad" },
+				{ screen = "Settings", key = "hud.bar.settings" },
+				{ screen = "Guide", key = "hud.bar.guide" },
+			},
+		},
 		mainMenu = {
 			showOnJoin = true,
 			zone = "A", -- the orbit centres on this zone (Fort Sentinel)
@@ -17,7 +37,7 @@ return {
 			orbitSpeed = 0.05, -- radians per second
 			lookHeight = 8,
 			-- buttons, top to bottom; "deploy" closes the menu, the rest open a screen over it
-			buttons = { "deploy", "Operator", "Missions", "Settings", "Codex" },
+			buttons = { "deploy", "Party", "Guide", "Operator", "Missions", "Settings", "Codex" }, -- E33: Party = multiplayer lobby
 			languages = { "en", "ar", "fr" },
 		},
 		uiScale = {

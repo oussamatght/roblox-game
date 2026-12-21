@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net.Server)
 local Config = require(Shared.Config)
+local PartyLogic = require(Shared.Logic.Party)
 local Perks = require(Shared.Logic.Perks)
 local Signal = require(Shared.Util.Signal)
 
@@ -80,6 +81,16 @@ function Vitals.damage(player: Player, amount: number, sourcePos: Vector3?, caus
 	end
 	if Vitals.DamageRedirect and Vitals.DamageRedirect(player, amount, cause) then
 		return 0
+	end
+	-- E33: a bigger party takes a little harder hits (Config/Party.scaling by the victim's online party size)
+	local size: number = player:GetAttribute("PartySize") or 1
+	if size > 1 then
+		local s = PartyLogic.scale(Config.get("Party").scaling, size)
+		if cause == "zombie" then
+			amount *= s.zombieDamage
+		elseif cause == "boss" or cause == "hazard" then
+			amount *= s.bossDamage
+		end
 	end
 	local armor: number = player:GetAttribute("Armor") or 0
 	local absorbed = math.min(armor, amount * 0.6)
@@ -157,7 +168,9 @@ function Vitals:Start()
 					local st: number = p:GetAttribute("Stamina") or MAX_STAMINA
 					local moving = hum.MoveDirection.Magnitude > 0.1
 					if sprinting[p] and moving and st > 0 and not p:GetAttribute("Crouched") then
-						st = math.max(0, st - 1.8)
+						if Config.get("Balance").staminaEnabled then
+							st = math.max(0, st - 1.8)
+						end
 						lastDrain[p] = now
 						if st <= 0 then
 							Vitals.recalc(p)

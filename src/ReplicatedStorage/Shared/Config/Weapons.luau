@@ -1684,6 +1684,139 @@ data.PALADIN = {
 	finish = "grey",
 }
 
+-- Phase E30 (owner: "add more weapons, real ones like Call of Duty"): eight more fictional guns that fill the thin
+-- classes (2 SMGs, 1 LMG before). Built from a close existing gun, then their own numbers. All values fictional.
+local function variant(base: string, over: { [string]: any }): any
+	local t = table.clone(data[base])
+	for k, v in over do
+		t[k] = v
+	end
+	return t
+end
+data.WASP = variant("HORNET", {
+	nameKey = "weapon.WASP",
+	damage = 13,
+	rpm = 1050,
+	mag = 40,
+	spread = 2.9,
+	recoilPitch = 0.7,
+	range = 140,
+	moveSpeed = 1.08,
+	price = 2600,
+	level = 6,
+	rarity = "Uncommon",
+	finish = "grey",
+})
+data.MAMBA = variant("HORNET", {
+	nameKey = "weapon.MAMBA",
+	mode = "burst",
+	burst = 3,
+	damage = 19,
+	rpm = 820,
+	mag = 30,
+	spread = 2.1,
+	adsSpread = 0.9,
+	range = 190,
+	falloffEnd = 110,
+	price = 3900,
+	level = 12,
+	rarity = "Rare",
+	finish = "olive",
+})
+data.RAVAGER = variant("HORNET", {
+	nameKey = "weapon.RAVAGER",
+	damage = 22,
+	rpm = 700,
+	mag = 25,
+	ammoType = "medium",
+	recoilPitch = 1.0,
+	range = 210,
+	falloffEnd = 120,
+	weight = 2.8,
+	moveSpeed = 1.03,
+	price = 5600,
+	level = 23,
+	rarity = "Epic",
+	finish = "tan",
+})
+data.WARHAMMER = variant("HAMMERFALL", {
+	nameKey = "weapon.WARHAMMER",
+	damage = 34,
+	rpm = 600,
+	mag = 120,
+	recoilPitch = 1.4,
+	reload = 6.0,
+	reloadEmpty = 6.6,
+	weight = 8.2,
+	moveSpeed = 0.82,
+	pen = 0.65,
+	price = 9800,
+	level = 33,
+	rarity = "Legendary",
+	finish = "olive",
+})
+data.COBALT = variant("T9", {
+	nameKey = "weapon.COBALT",
+	damage = 23,
+	rpm = 780,
+	mag = 30,
+	spread = 1.9,
+	recoilPitch = 0.75,
+	range = 300,
+	price = 4400,
+	level = 14,
+	rarity = "Rare",
+	finish = "arctic",
+})
+data.NOMAD = variant("LW2", {
+	nameKey = "weapon.NOMAD",
+	damage = 150,
+	rpm = 58,
+	mag = 6,
+	adsTime = 0.34,
+	range = 950,
+	moveSpeed = 0.92,
+	price = 6800,
+	level = 26,
+	rarity = "Epic",
+	finish = "tan",
+})
+data.LANCER = variant("H14", {
+	nameKey = "weapon.LANCER",
+	damage = 58,
+	rpm = 300,
+	mag = 15,
+	recoilPitch = 1.2,
+	adsTime = 0.28,
+	price = 4800,
+	level = 15,
+	rarity = "Rare",
+	finish = "grey",
+})
+data.DRAGOON = variant("STORMLINE", {
+	nameKey = "weapon.DRAGOON",
+	damage = 10,
+	rpm = 260,
+	mag = 20,
+	reload = 3.6,
+	reloadEmpty = 4.1,
+	recoilPitch = 2.1,
+	weight = 4.6,
+	price = 7400,
+	level = 29,
+	rarity = "Epic",
+	finish = "olive",
+})
+
+-- Phase E30 (owner: "not just a sniper without a scope"): every sniper-class gun carries a real scope when no optic
+-- attachment is fitted: bolt rifles an 8x (SCOPE8), marksman rifles a 4x (SCOPE4). Logic/Stats applies the scope's
+-- zoom; Shared/Models/AttachmentModels draws it on the gun; the HUD shows the scope view when zoomed in.
+for _, w in data do
+	if w.category == "sniper" and w.builtinOptic == nil then
+		w.builtinOptic = if w.mode == "bolt" then "SCOPE8" else "SCOPE4"
+	end
+end
+
 return {
 	schema = {
 		_each = {
@@ -1718,6 +1851,7 @@ return {
 			model = "string",
 			burst = "number",
 			meshId = "string?",
+			builtinOptic = "string?", -- Phase E30: the scope a sniper-class gun carries (an Attachments id)
 			finish = "string?", -- Phase E15: "tan" | "olive" | "grey" | "arctic" (default: the art's own texture)
 		},
 	},
@@ -1734,6 +1868,9 @@ return {
 			end
 			if w.finish and not table.find({ "tan", "olive", "grey", "arctic" }, w.finish) then
 				table.insert(errs, id .. ": unknown finish " .. tostring(w.finish))
+			end
+			if w.builtinOptic and not require(script.Parent.Attachments).data[w.builtinOptic] then
+				table.insert(errs, id .. ": unknown builtinOptic " .. w.builtinOptic)
 			end
 			if w.mode == "burst" and (w.burst or 1) < 2 then
 				table.insert(errs, id .. ": burst weapon needs burst >= 2")

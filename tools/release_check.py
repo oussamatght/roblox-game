@@ -55,10 +55,12 @@ def main() -> int:
         notes.append("Config/Vehicles testFleet is enabled but Studio-only (live servers refuse it).")
 
     yard = block(read("Vehicles.luau"), "testYard")
-    if flag(yard, "enabled") == "true":
+    if flag(yard, "enabled") == "true" and flag(yard, "studioOnly") == "true":
+        notes.append("Config/Vehicles testYard is enabled but Studio-only (live servers have no free vehicles).")
+    elif flag(yard, "enabled") == "true":
         notes.append(
-            "Config/Vehicles testYard is enabled: every player can take the free car, tank, helicopter and plane at "
-            "Fort Sentinel (intended, owner request)."
+            "Config/Vehicles testYard is open on live servers: every player can take the free car, tank, helicopter "
+            "and plane at Fort Sentinel (owner decision; studioOnly = true closes it)."
         )
 
     balance = read("Balance.luau")
