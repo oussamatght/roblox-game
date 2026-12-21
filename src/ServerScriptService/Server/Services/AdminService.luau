@@ -1,0 +1,612 @@
+--!strict
+-- Debug/admin console. Only in Studio or for UserIds listed in Balance.adminIds. Commands arrive via the Admin remote.
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local TextChatService = game:GetService("TextChatService")
+local TestCommands = require(Shared.Logic.TestCommands)
+local Net = require(Shared.Net.Server)
+local Config = require(Shared.Config)
+local Logger = require(Shared.Util.Logger)
+
+local log = Logger.new("Admin")
+local Admin = {}
+Admin.Deps = {
+	"ZombieService",
+	"EconomyService",
+	"ProgressionService",
+	"DayNightService",
+	"WeatherService",
+	"InventoryService",
+	"BossService",
+	"PerfService",
+	"DataService",
+	"FortDefenseService",
+	"TrainingService",
+	"VehicleService",
+	"WorldProgressionService",
+	"ShelterService",
+	"AntiExploitService",
+	"LandmarkService",
+	"EnvironmentService",
+	"MissionService",
+	"DialogueService",
+	"DeathService",
+	"CombatService",
+	"StoryService",
+	"AmmoService",
+	"MayhemService",
+}
+local svc: any
+local commands: { [string]: (Player, string?, string?) -> string } = {}
+
+function Admin:Init(all)
+	svc = all
+end
+
+local function allowed(p: Player): boolean
+	if RunService:IsStudio() then
+		return true
+	end
+	for _, id in Config.get("Balance").adminIds or {} do
+		if id == p.UserId then
+			return true
+		end
+	end
+	return false
+end
+
+local function front(p: Player, d: number): Vector3
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart
+	return root.Position + root.CFrame.LookVector * d
+end
+
+commands.spawn = function(p, id, n)
+	local count = tonumber(n) or 1
+	for i = 1, count do
+		svc.ZombieService.spawn(id :: string, front(p, 25) + Vector3.new(i * 2, 0, 0), { exact = true })
+	end
+	return "spawned " .. count .. " " .. tostring(id)
+end
+commands.credits = function(p, n)
+	svc.EconomyService.add(p, "credits", tonumber(n) or 1000, "admin")
+	return "ok"
+end
+commands.scrap = function(p, n)
+	svc.EconomyService.add(p, "scrap", tonumber(n) or 50, "admin")
+	return "ok"
+end
+commands.siege = function()
+	return tostring(svc.FortDefenseService.startSiege(true))
+end
+commands.course = function(p)
+	return tostring(svc.TrainingService.start(p))
+end
+commands.shelter = function(p, id)
+	local ok, why = svc.ShelterService.secure(p, string.upper(id or "SH_B"), true)
+	return tostring(ok) .. " " .. tostring(why)
+end
+-- goto <zone letter | safe house id>: Studio/admin teleport for testing (anti-exploit exempted for the jump)
+-- Phase E11: hurt the nearest Black Ledger unit (amount, "x" = as an explosive) to test kills and rewards
+commands["ledger"] = function(p, amount, kind)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return "?"
+	end
+	local best, bestD = nil, math.huge
+	for _, e in svc.CombatService.all() do
+		local d = (e.root.Position - root.Position).Magnitude
+		if e.kind == "ledger" and d < bestD then
+			best, bestD = e, d
+		end
+	end
+	if not best then
+		return "no unit"
+	end
+	local before = best.model:GetAttribute("Health")
+	local _, killed = svc.CombatService.damage(
+		best,
+		tonumber(amount) or 100,
+		{ player = p, weapon = "admin", explosive = kind == "x" }
+	)
+	if killed then
+		-- same payout as WeaponService.onKill
+		svc.ProgressionService.addXp(p, best.rewards.xp, "kill")
+		svc.EconomyService.add(p, "credits", best.rewards.credits, "kill")
+	end
+	return ("%s %.2f -> %.2f killed %s"):format(
+		best.model.Name,
+		before,
+		best.model:GetAttribute("Health"),
+		tostring(killed)
+	)
+end
+
+-- Phase E15: hurt <amount>: damage the nearest boss (400 studs) or else the nearest zombie (200 studs)
+commands.hurt = function(p, amount)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return "?"
+	end
+	local best, bestD = nil, 200
+	for _, e in svc.CombatService.all() do
+		local d = (e.root.Position - root.Position).Magnitude
+		-- bosses first (a boss within 400 studs beats any nearer zombie), then the nearest zombie
+		local isBoss = e.model:GetAttribute("Boss") ~= nil
+		local score = if isBoss then d - 1000 else d
+		if e.kind == "zombie" and d < (if isBoss then 400 else 200) and score < bestD then
+			best, bestD = e, score
+		end
+	end
+	if not best then
+		return "nothing near"
+	end
+	local _, killed =
+		svc.CombatService.damage(best, tonumber(amount) or 1000, { player = p, weapon = "admin" })
+	return ("%s %d%%%s"):format(
+		best.model.Name,
+		math.floor((best.model:GetAttribute("Health") or 0) * 100),
+		killed and " killed" or ""
+	)
+end
+
+-- Phase E11: collect a collectible by id, or "beacons" for every ECHO Beacon (prompts can't be driven by test tools)
+commands["collect"] = function(p, id)
+	if id == "beacons" then
+		local n = 0
+		for _, c in Config.get("Story").collectibles do
+			if c.kind == "beacon" and svc.StoryService.collect(p, c.id) then
+				n += 1
+			end
+		end
+		return "beacons " .. n
+	end
+	return tostring(svc.StoryService.collect(p, id or ""))
+end
+
+commands["goto"] = function(p, where)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local key = string.upper(where or "A") -- zone letters / safe-house ids; POI names fall through below
+	local zones, target = Config.get("Zones"), nil
+	if zones[key] then
+		target = Vector3.new(zones[key].center[1], 6, zones[key].center[2])
+	else
+		for _, sh in Config.get("Shelter").safehouses do
+			if sh.id == key then
+				local c = zones[sh.zone].center
+				target = Vector3.new(c[1] + sh.pos[1], 6, c[2] + sh.pos[2] + sh.d / 2 + 10)
+			end
+		end
+	end
+	if not target then
+		-- any POI name (landmarks, buildings), case as written in config
+		local poi = require(Shared.Logic.Pois).get(where or "")
+		if poi then
+			-- underground POIs (AEGIS sublevels) keep their floor height
+			target = if poi.Y < -5 then poi + Vector3.new(0, 3, 0) else Vector3.new(poi.X, 6, poi.Z + 12)
+		end
+	end
+	if not target and where then
+		-- interact markers by id: Armory, Garage, Medical, Workshop, Trader, Range, ...
+		local world = Workspace:FindFirstChild("World")
+		for _, d in if world then world:GetDescendants() else {} do
+			if
+				d:IsA("BasePart")
+				and string.lower(tostring(d:GetAttribute("InteractId"))) == string.lower(where)
+			then
+				target = d.Position + Vector3.new(0, 3, 6)
+				break
+			end
+		end
+	end
+	if not root or not target then
+		return "?"
+	end
+	svc.AntiExploitService.exempt(p, 5)
+	root.CFrame = CFrame.new(target)
+	return "ok"
+end
+-- door: toggles the nearest door within 12 studs (same path as the prompt; for scripted tests)
+commands.door = function(p)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local best, bestD = nil, 12
+	for _, d in game:GetService("CollectionService"):GetTagged("Door") do
+		if root and d:IsA("BasePart") and (d.Position - root.Position).Magnitude < bestD then
+			best, bestD = d, (d.Position - root.Position).Magnitude
+		end
+	end
+	if not best then
+		return "none"
+	end
+	local ok, why = svc.ShelterService.toggleDoor(p, best)
+	return tostring(ok) .. " " .. tostring(why)
+end
+commands.power = function(p)
+	return tostring(svc.LandmarkService.restorePower(p, nil))
+end
+-- warmth <n>: set Frostbite warmth (testing the cold); radar: run the Raven radar sweep from anywhere
+commands.warmth = function(p, n)
+	svc.EnvironmentService.addWarmth(p, -1000)
+	svc.EnvironmentService.addWarmth(p, tonumber(n) or 0)
+	return "ok"
+end
+commands.radar = function(p)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local ok, why = svc.LandmarkService.radarScan(p, root and root.Position or Vector3.zero)
+	return tostring(ok) .. " " .. tostring(why)
+end
+-- mission <id>: start ignoring level/lock/replay rules; skip: complete the current objective (Phase E8 testing)
+commands.mission = function(p, id)
+	local ok, why = svc.MissionService.start(p, id or "", true)
+	return if ok then "started " .. tostring(id) else "failed " .. tostring(why)
+end
+-- talk <npc>: open the conversation with a Fort NPC (the same path as its Talk prompt), teleporting next to it
+commands.talk = function(p, npc)
+	local m = workspace:FindFirstChild("Story") and workspace.Story:FindFirstChild("Npc_" .. tostring(npc))
+	local root = m and (m :: Model).PrimaryPart
+	if not root or not p.Character then
+		return "no npc"
+	end
+	svc.AntiExploitService.exempt(p, 5)
+	p.Character:PivotTo(root.CFrame * CFrame.new(0, 0, -5))
+	task.wait(0.3)
+	return tostring(svc.DialogueService.open(p, npc, root))
+end
+-- deathmode <casual|standard|hardcore>: set the server death rules; die: kill yourself (skips the downed state)
+commands.deathmode = function(p, m)
+	local ok, why = svc.DeathService.setMode(nil, m or "")
+	return tostring(ok) .. " " .. tostring(why)
+end
+commands.die = function(p)
+	local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.Health = 0
+	end
+	return "ok"
+end
+commands.skip = function(p)
+	return tostring(svc.MissionService.skip(p))
+end
+commands.testdrive = function(p, id)
+	local ok, why = svc.VehicleService.testDrive(p, string.upper(id or "SEDAN"))
+	return tostring(ok) .. " " .. tostring(why)
+end
+-- Phase E14: same path as the Vehicle Testing Yard prompts: `yard SEDAN`, `yard COBRA`, `yard return`
+commands.yard = function(p, id)
+	local v = svc.VehicleService
+	local ok, why
+	if string.lower(id or "") == "return" then
+		ok, why = v.yardReturn(p)
+	else
+		ok, why = v.yardDrive(p, string.upper(id or "SEDAN"))
+	end
+	return tostring(ok) .. " " .. tostring(why)
+end
+commands.base = function(p, id, n)
+	local prof = svc.DataService.get(p)
+	if not prof or not id then
+		return "?"
+	end
+	prof.base[id] = math.clamp(tonumber(n) or 1, 0, 4)
+	p:SetAttribute("Base_" .. id, prof.base[id])
+	return "ok"
+end
+commands.xp = function(p, n)
+	svc.ProgressionService.addXp(p, tonumber(n) or 500, "admin")
+	return "ok"
+end
+commands.time = function(p, h)
+	svc.DayNightService.skipTo(tonumber(h) or 12)
+	return "ok"
+end
+commands.weather = function(p, s)
+	svc.WeatherService.set(s or "Clear")
+	return "ok"
+end
+commands.boss = function(p, id)
+	svc.BossService.spawn(id or "Abomination", front(p, 50))
+	return "boss"
+end
+commands.weapon = function(p, id)
+	local key = string.upper(id or "")
+	local ok = svc.InventoryService.adminHold(p, key)
+	return if ok then key .. " in hand" else key .. " unknown weapon id"
+end
+-- Phase E15 test commands (also on the Test panel and as chat commands, see docs/PLAYTEST.md)
+-- vehicle <id>: any vehicle, spawned in front of you with you in the driver seat (planes: on the runway)
+-- car / tank / heli / plane / ...: short names for the same
+local VEHICLE_ALIAS: { [string]: string } = {
+	car = "SEDAN",
+	pickup = "PICKUP",
+	bike = "SCOUT",
+	jeep = "WOLFHOUND",
+	truck = "MULE",
+	apc = "BASTION",
+	tank = "COBRA",
+	heavytank = "TITAN",
+	heli = "KESTREL",
+	transport = "ALBATROSS",
+	gunship = "HORNET_H",
+	medevac = "GUARDIAN",
+	plane = "SPARROW",
+	cargo = "ATLAS",
+}
+commands.vehicle = function(p, id)
+	local key = VEHICLE_ALIAS[string.lower(id or "")] or string.upper(id or "SEDAN")
+	local ok, why = svc.VehicleService.testDrive(p, key, true)
+	return if ok then key .. " ready" else key .. " failed " .. tostring(why)
+end
+for alias in VEHICLE_ALIAS do
+	commands[alias] = function(p)
+		return commands.vehicle(p, alias)
+	end
+end
+-- allweapons: own every weapon (saved like a purchase while the profile saves; Studio profiles are temporary)
+commands.allweapons = function(p)
+	local prof = svc.DataService.get(p)
+	if not prof then
+		return "?"
+	end
+	local n = 0
+	for id, w in Config.get("Weapons") do
+		if type(w) == "table" and w.category and not prof.owned.weapons[id] then
+			prof.owned.weapons[id] = true
+			n += 1
+		end
+	end
+	svc.InventoryService.refresh(p)
+	return "owned +" .. n
+end
+commands.money = function(p, n)
+	return commands.credits(p, n or "10000")
+end
+-- god: toggle a huge health pool for testing (not saved)
+local godSaved: { [Player]: number } = {}
+commands.god = function(p)
+	local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return "?"
+	end
+	if godSaved[p] then
+		hum.MaxHealth = godSaved[p]
+		hum.Health = hum.MaxHealth
+		godSaved[p] = nil
+		p:SetAttribute("TestGod", false)
+		return "god off"
+	end
+	godSaved[p] = hum.MaxHealth
+	hum.MaxHealth, hum.Health = 1e6, 1e6
+	p:SetAttribute("TestGod", true)
+	return "god on"
+end
+-- ammo: full reserve of every ammo type and a full mag in every weapon seen so far (test only)
+commands.ammo = function(p)
+	local st = svc.AmmoService.get(p)
+	for ammoType in Config.get("Ammo") do
+		svc.AmmoService.add(p, ammoType, 1e6)
+	end
+	local weapons = Config.get("Weapons")
+	for id in st.mags do
+		local w = weapons[id]
+		if w then
+			st.mags[id] = w.mag
+		end
+	end
+	local held = svc.InventoryService.equippedId(p)
+	if held and weapons[held] and weapons[held].kind ~= "melee" then
+		st.mags[held] = weapons[held].mag
+		svc.AmmoService.push(p, held)
+	end
+	return "ammo full"
+end
+commands.item = function(p, id, n)
+	return tostring(svc.InventoryService.addItem(p, id or "MEDKIT", math.clamp(tonumber(n) or 1, 1, 50)))
+end
+commands.perf = function()
+	local r = svc.PerfService.report()
+	return string.format(
+		"frame %.1fms · zombies %d · world parts %d · max vehicle parts %d",
+		r.frameMs,
+		r.zombies,
+		r.worldParts,
+		r.maxVehicleParts
+	)
+end
+commands.dawn = function(p)
+	local prof = svc.DataService.get(p)
+	if prof then
+		prof.story.ending = prof.story.ending ~= "" and prof.story.ending or "seal"
+		prof.story.endings[prof.story.ending] = true
+	end
+	return "dawn unlocked"
+end
+commands.clear = function()
+	for _, z in svc.ZombieService.all() do
+		svc.ZombieService.despawn(z)
+	end
+	return "cleared"
+end
+-- Phase E16 fun: golden runner near you, a power-up in front of you (ammo|bounty|airstrike|medic), any cutscene
+commands.golden = function(p)
+	return if svc.MayhemService.spawnGolden(p)
+		then "golden runner spawned"
+		else "no spot: stand outside the Fort, in a region or the countryside"
+end
+commands.drop = function(p, kind)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return "no character"
+	end
+	local k = if kind and Config.get("Mayhem").drops.kinds[kind] then kind else nil
+	local part = svc.MayhemService.drop(k, root.Position + root.CFrame.LookVector * 10)
+	return if part then "dropped " .. tostring(part:GetAttribute("Drop")) else "too many drops"
+end
+-- Phase E20. eco <world> [tier]: one of every creature of that world in a row in front of you (they attack!)
+commands.eco = function(p, n, tier)
+	local w = Config.get("Ecosystems").worlds[tonumber(n) or 0]
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not w or not root then
+		return "eco <1-20> [normal | special | miniboss]"
+	end
+	local k = 0
+	for _, c in w.creatures do
+		if not tier or c.tier == tier then
+			k += 1
+			local at = root.CFrame * CFrame.new((k - 4.5) * 8, 0, -38)
+			svc.ZombieService.spawn(c.id, at.Position, { exact = true })
+		end
+	end
+	return k .. " creatures of world " .. w.id
+end
+-- trial <world> | trial leave | trial skip
+commands.trial = function(p, what)
+	if what == "leave" then
+		return tostring(svc.TrialService.leave(p))
+	elseif what == "skip" then
+		return svc.TrialService.skip()
+	end
+	local ok, why = svc.TrialService.enter(p, tonumber(what) or 0, true)
+	return tostring(ok) .. " " .. tostring(why or "")
+end
+-- worlds: unlock every world for this save (testing)
+-- worlds [n]: open worlds 1..n (default all 20); worlds already open stay open (E26: test a locked world n+1)
+commands.worlds = function(p, upTo)
+	local prof = svc.DataService.get(p)
+	if not prof then
+		return "no profile"
+	end
+	local save = prof.story.worlds or {}
+	save.unlocked, save.completed = save.unlocked or {}, save.completed or {}
+	local last = Config.get("Campaign").finalWorld -- E29: the game ends at world 18
+	local n = math.clamp(math.floor(tonumber(upTo) or last), 1, last)
+	for i = 1, n do
+		save.unlocked[i] = true
+	end
+	prof.story.worlds = save
+	svc.WorldProgressionService.refresh(p)
+	return if n == last then "all worlds unlocked" else "worlds 1-" .. n .. " unlocked"
+end
+-- killnear <n> [x]: kill the n nearest infected as you (streak / multi-kill test); x = as an explosion (body fling)
+commands.killnear = function(p, n, kind)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return "no character"
+	end
+	local list = {}
+	for _, z in svc.ZombieService.all() do
+		if z.state ~= "Dead" then
+			table.insert(list, z)
+		end
+	end
+	table.sort(list, function(a, b)
+		return (a.root.Position - root.Position).Magnitude < (b.root.Position - root.Position).Magnitude
+	end)
+	local count = math.clamp(tonumber(n) or 1, 1, 25)
+	local killed = 0
+	for i = 1, math.min(count, #list) do
+		local z = list[i]
+		local _, dead = svc.CombatService.damage(z.entity, 1e6, {
+			player = p,
+			weapon = "admin",
+			explosive = kind == "x",
+			headshot = kind == "h",
+			pos = if kind == "x" then z.root.Position + Vector3.new(0, -2, 3) else root.Position,
+		})
+		if dead then
+			killed += 1
+		end
+		task.wait(0.15)
+	end
+	return "killed " .. killed
+end
+-- cs <id> plays a scene; cs boss_reveal <BossId> stages a reveal 30 studs in front of you
+commands.cs = function(p, id, subject)
+	if not id or not Config.get("Story").cutscenes[id] then
+		return "unknown cutscene"
+	end
+	if id == "boss_reveal" then
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local zc = Config.get("Zombies")[subject or ""]
+		if not root or not zc then
+			return "cs boss_reveal <BossId>"
+		end
+		Net.fire(p, "Cutscene", id, root.Position + root.CFrame.LookVector * 30, subject, zc.scale)
+	else
+		Net.fire(p, "Cutscene", id)
+	end
+	return "playing " .. id
+end
+commands.heal = function(p)
+	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	if h then
+		h.Health = h.MaxHealth
+	end
+	return "ok"
+end
+
+local function run(player: Player, cmd: any, a: any, b: any)
+	if not allowed(player) then
+		log:warn("%s tried admin command %s", player.Name, tostring(cmd))
+		return
+	end
+	local fn = commands[cmd]
+	if fn then
+		local result = fn(player, a, b)
+		log:info("%s: %s %s %s -> %s", player.Name, cmd, tostring(a), tostring(b), result)
+		-- Phase E15: echo the result to the tester (Test panel / chat commands)
+		Net.fire(player, "Notify", "test.result", { cmd = cmd, result = tostring(result) })
+	else
+		Net.fire(player, "Notify", "test.unknown", { cmd = tostring(cmd) })
+	end
+end
+
+function Admin:Start()
+	-- Phase E15: testers (Studio, or Balance.adminIds) get the Test panel and the chat commands on their client
+	local function mark(p: Player)
+		p:SetAttribute("Tester", allowed(p))
+	end
+	Players.PlayerAdded:Connect(mark)
+	for _, p in Players:GetPlayers() do
+		mark(p)
+	end
+	Players.PlayerRemoving:Connect(function(p)
+		godSaved[p] = nil
+	end)
+	Net.on("Admin", run)
+	-- Phase E15: legacy-chat places have no TextChatCommands, so read tester chat lines here (Logic/TestCommands).
+	-- On TextChatService places the client handles them (TestPanelController) and this stays off (no double runs).
+	if TextChatService.ChatVersion ~= Enum.ChatVersion.TextChatService then
+		local function hook(p: Player)
+			p.Chatted:Connect(function(text: string)
+				Admin.chat(p, text)
+			end)
+		end
+		Players.PlayerAdded:Connect(hook)
+		for _, p in Players:GetPlayers() do
+			hook(p)
+		end
+	end
+end
+
+-- one tester chat line: "/tank", "/weapon KODIAK", "/test" ... (returns what it did, for the spec / logs)
+function Admin.chat(player: Player, text: string): string?
+	if not allowed(player) then
+		return nil
+	end
+	local word = TestCommands.panelWord(text)
+	if word then
+		-- the client opens the Test panel when this attribute changes
+		player:SetAttribute("TestPanelWord", word)
+		player:SetAttribute("TestPanelOpen", ((player:GetAttribute("TestPanelOpen") :: number?) or 0) + 1)
+		return "panel"
+	end
+	local cmd, x, y = TestCommands.parse(text)
+	if cmd then
+		run(player, cmd, x, y)
+	end
+	return cmd
+end
+
+return Admin
