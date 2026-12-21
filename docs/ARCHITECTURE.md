@@ -74,7 +74,7 @@ TaskForceEcho/
     ├── StarterPlayer/StarterPlayerScripts/Client/
     │   ├── Bootstrap.client.luau
     │   └── Controllers/ (InputController, CameraController, ViewmodelController, WeaponController,
-    │       HUDController, UIController, VehicleController, HelicopterController, AudioController,
+    │       HUDController, UIController, VehicleController, HelicopterController, AudioController, MixController (E17: Audio API mixer, Shared/Audio/Mix), FortLifeController (E18: Fort residents),
     │       VFXController, MapController, SquadController, SettingsController, TutorialController,
     │       LocalizationController, AccessibilityController, CutsceneController)
     └── StarterGui/ (UI built from code components: Button, Panel, ListView, Tooltip, Toast, Modal, Tabs)
