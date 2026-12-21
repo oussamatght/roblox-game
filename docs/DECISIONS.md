@@ -5,3 +5,194 @@
 - 2026-12-17: docs/ORIGINAL_DESIGN.md is missing from the repo (user to provide); docs are seeded from the bible only.
 - 2026-12-17: Existing CLAUDE.md rules kept; "strict typing where practical" tightened to --!strict in every module per the bible.
 - 2026-12-17: No Roblox Studio MCP is connected; world/models will be generated as Luau code synced by Rojo.
+- 2026-12-17: Toolchain (rojo/selene/stylua/luau) is not installed on the dev machine. Verification is `tools/static_check.py` (requires, strict headers, remote/loc/config cross-references) + `tools/economy_sim.py`. Luau specs in ServerStorage/Tests run in Studio via the test runner, not in CI yet.
+- 2026-12-17: Unit specs live in ServerStorage/Tests (server-only, never shipped to clients) instead of a top-level tests/ folder.
+- 2026-12-17: Zombies use R15-style Humanoid rigs from ModelFactory (pathfinding + Humanoid:MoveTo) instead of custom movers; budget <60 parts each.
+- 2026-12-17: Config validation runs through `Config.validateAll()` at server boot (+ a spec) instead of a separate `tools/validate_configs.luau`.
+- 2026-12-17: Vehicle physics are client-owned for the driver (network ownership of the chassis, arcade raycast suspension). The server validates speed/position deltas, reclaims ownership after repeated violations, and owns turret fire, ammo, fuel, damage and crew bonuses.
+- 2026-12-17: Helicopters use LinearVelocity + AlignOrientation with three assist levels (setting `flightAssist`); the rotor RPM is server-owned and scales lift, so a dead engine autorotates.
+- 2026-12-17: The convoy truck in escort missions is an anchored, server-tweened MULE along a waypoint path (deterministic, cheap, can't be flipped by physics).
+- 2026-12-17: Zones C and D are built from data (Config.ZoneLayouts) by WorldChunks/LayoutBuilder with a deterministic seeded scatter, so their layout can be tuned without code changes.
+- 2026-12-17: Skill effects are published as `Skill_<Stat>` player attributes and read through Logic/Perks on both sides (temporary buffs use the plain attribute name), so client prediction matches the server.
+- 2026-12-17: Daily/weekly operations are picked deterministically from the UTC day/week number, so every server shows the same set without a datastore lookup.
+- 2026-12-17: Reputation gates are checked in Logic/Shops.canBuy (shared), so the UI shows the same "needs faction rank" reason the server enforces.
+- 2026-12-17: Juggernaut boss is a separate config entry (IronJuggernaut, tier boss, 5 plates) so the roaming Juggernaut miniboss stays balanced independently.
+- 2026-12-17: Tutorial disabled by user request via a Balance flag rather than deleting TutorialController/StoryService code (rule: don't delete features). Profiles get `tutorialDone = true` without the reward.
+- 2026-12-17: Realistic gun art comes from Roblox Studio's built-in mesh generator; the resulting real asset ids are stored as `.rbxmx` models in `src/ServerStorage/ArtLibrary/Weapons` so Rojo builds keep them. Procedural guns remain the fallback (attribute `Placeholder`) and still own the Muzzle/Optic attachments.
+- 2026-12-17: Art is scaled to fit INSIDE the procedural bounding box (min of length/height ratio), top-aligned, after length-only matching made tall meshes fill the first-person view.
+- 2026-12-17: Frostbite added as zone H at (-900, -150) west of Raven Airfield; Deadwater content lives in zone G (dam reservoir) rather than a new zone.
+- 2026-12-17: Region bosses use new ids (TheStalker, TheScreamer, FrozenBeast, Leviathan) so the existing special zombies "Stalker"/"Screamer" stay unchanged. Abomination keeps its id; only its display name became "The Mutated Warlord" to avoid breaking saves/achievements.
+- 2026-12-17: Blizzard counterplay is spatial (stand within 16 studs of a `HeatSource`-tagged burning barrel) to reward squad positioning; Chilled slow is applied through VitalsService.recalc so it stacks with other speed factors.
+- 2026-12-17: docs/ORIGINAL_DESIGN.md (named as authoritative in the expansion request) does not exist and propmnt.md is gone; GAME_DESIGN/WORLD_DESIGN/STORY (seeded from it) are treated as the original design. Food/water are added as consumables with buffs/regen (GAME_DESIGN said no hunger in v1; the newer user request wins, but there is no starvation meter).
+- 2026-12-17: Controls stay on UserInputService/ContextActionService behind InputController rather than migrating to the newer Input Action System now; the binding table is data so a later migration only touches InputController.
+- 2026-12-17: Keyboard rebinding resolves conflicts by swapping keys (never leaves an action unbound). The Xbox layout is fixed and verified conflict-free by a spec. Escape can't be bound (Roblox menu), so Pause is P / Menu.
+- 2026-12-17: Slot 4 = throwable, Slot 5 = healing item (the inventory has three weapon slots: primary, secondary, melee).
+- 2026-12-17 (E2): Survival effects are attributes on the Player (Bleeding, Regen, StaminaRegenMult, Battery) owned by SurvivalService, so HUD, AI and other services read them without new remotes. Battery resets to 100% each life; items are session inventory as before.
+- 2026-12-17 (E2): Item durability deferred; it only fits weapons, and a wear system would change every weapon's balance. Revisit in E12 balancing.
+- 2026-12-17 (E2): Trading is one item per press, to players within Balance.survival.giveRange (10 studs), not a trade window, so it works with gamepad and touch and can't be used to duplicate items.
+- 2026-12-17 (E3): Procedural item/gear models live in ReplicatedStorage/Shared/Models (not ServerStorage/ModelFactory) because both the server (worn gear, stall displays) and the client (ViewportFrame previews) build them. Still no asset ids.
+- 2026-12-17 (E3): Sell-back pays Market.sellRatio (0.4) of the item price; config validation keeps it below 1 and a spec checks no item sells for its buy price, so buy/sell can't loop money. Weapons are not sold for credits (Workshop salvage to scrap already exists).
+- 2026-12-17 (E3): Cosmetics are purely visual. The warehouse is the only persistent item storage; the backpack stays per-session (unchanged).
+- 2026-12-17 (E4): Base upgrades stay per-player (profile.base), but the fort is one shared place: shared systems (turrets, siege barricade strength, siege warning time, comms intel) use the BEST tier among players present (Logic/Fort.sharedTier). Visual dressing on facilities is client-side and shows the viewer's own tiers.
+- 2026-12-17 (E4): Gate Assault is opt-out by design only through timing (night, cooldown, needs someone in the fort); there is no permanent base damage — a breach ends the assault and lets survivors roam inside, which the safe-zone rules already handle.
+- 2026-12-17 (E4): Sentry turrets are support, not a solution: their range stops short of the spawn band and their total DPS can't clear a wave alone (first values did; changed after playtest).
+- 2026-12-17 (E4): Training rewards are XP/credits with a 10-minute cooldown per player so the course and drill can't be farmed; best times/scores are saved in profile.stats (courseBest, rangeBest).
+- 2026-12-17 (E5): Roads run only through the gaps between region rectangles and stop at each region's edge, so no existing building or POI was moved; inside regions you drive on the existing streets/ground. Highways end at x ±900, so lots sit on the highway side of their spurs (a spec checks every bay faces asphalt).
+- 2026-12-17 (E5): Only light vehicles (Config `parking = true`: Sedan, Pickup, Scout) can be called to roadside lots; armour, helicopters and planes still deploy only from the fort. Calling a vehicle recycles your previous one if it's empty (unchanged one-active-vehicle rule).
+- 2026-12-17 (E5): Trunks are saved per vehicle *type* (profile.trunks[vehicleId]) rather than per vehicle instance, because vehicles are re-spawned on every deploy; owner-only access avoids squad theft disputes.
+- 2026-12-17 (E5): Paint jobs are per vehicle type, bought once; switching between owned paints is free. Brake state is computed on the server from the driver's throttle against the chassis velocity and replicated as a model attribute, so every client sees the same brake lights.
+- 2026-12-17 (E5+): The free test fleet is Studio-only by default (`Vehicles.testFleet.studioOnly`). Turn it off (`enabled = false`) before publishing, or set `studioOnly = false` only for a private test server; it gives free armour and aircraft.
+- 2026-12-17 (E6a): Safe houses use a separate `InShelter` attribute instead of `InSafeZone`, because InSafeZone also completes "return to base" mission steps and unlocks base upgrades. InShelter is opted in only where it belongs: zombie targeting and fast-travel origin. Securing is per server session (not saved), like Ironworks power; reward once per player per house per session.
+- 2026-12-17 (E6a): Doors are server-owned anchored panels tweened on a hinge. Zombies don't path through closed doors; whoever is pressed against one bashes it. A bashed door stays open 45 s so players can't instantly re-seal a building.
+- 2026-12-17 (E6b): The design's metro "tunnels" are a cut-and-cover tunnel at street level rather than an underground level: the city sits on a single ground pad and digging under it would mean rebuilding Greywood. The harbor sits on a river in the gap between the city and the west link road (outside the zone rectangle), so no Greywood block was moved.
+- 2026-12-17 (E7): Cold and toxic water live in a new EnvironmentService (not SurvivalService) to keep one responsibility per service; both feed a single "HazardSpeed" attribute that VitalsService multiplies into walk speed, so they stack with every other speed effect. Frostbite boss "Chilled" (BossService) is unchanged and separate.
+- 2026-12-17 (E7): Deadwater stays inside zone G (as decided earlier): its new content is the Spillway Tunnel and Deadwater Marsh landmarks below the dam rather than a new region.
+- 2026-12-17 (E7): Radar sweeps are intel only (toasts with counts), sent to players in Raven; no map markers yet (E9 squad HUD/world markers will be the place for that).
+- 2026-12-17 (E8): A dead or downed whole squad fails the mission (solo: dying fails it); configurable via MissionRules.wipeFails. Retry is one click from the board, so failure is cheap.
+- 2026-12-17 (E8): Escorts walk instead of the old "deliver" teleport-free objective for Kessler, the school survivor and Tanaka. Zombie AI still targets players only; escorts are hurt by zombies within 7 studs and lure idle ones, rather than adding NPC targeting to the AI (kept the AI unchanged and cheap).
+- 2026-12-17 (E8): Replay cooldown is stored in the profile (story.replay) so it survives rejoining; replays pay 50% credits/XP and never give tokens, reputation or unlocks again (no farming of progression currency).
+- 2026-12-17 (E8): The debrief is a non-blocking banner, not a full screen, so a result never covers the view in a fight.
+- 2026-12-17 (E9): Death rules are one server-wide mode (workspace attribute DeathMode), not per player, so a squad plays under the same stakes. Public servers use the config default (Standard); only the private server owner (or Studio) may change it.
+- 2026-12-17 (E9): The squad HUD reads replicated Humanoid health and the Downed/BleedUntil attributes; no new remotes. The old name-only squad tags were replaced by the richer markers.
+- 2026-12-17 (E9): Hardcore drops carried consumables only (never weapons, attachments or currencies other than the credit share), and only the owner can recover them, to avoid griefing.
+- 2026-12-17 (E10): All immersion is client-side and cosmetic (no gameplay effect, no remotes): wildlife cannot be shot and does not alert zombies; wind is visual only. Keeps the server budget untouched.
+- 2026-12-17 (E10): Interior bulb states come from a position hash so every client sees the same building, and they follow the existing Substation power restore (new workspace attribute GridPower) for zones B and C. Building bulbs moved from the FlickerLight tag to InteriorLight; FlickerLight remains for fires/landmark lamps.
+- 2026-12-17 (E10): No sound ids were invented. Footstep, door, wildlife and wind sounds are wired end-to-end but play nothing until ids ("rbxassetid://<your upload>") are pasted into Config/Audio.
+- 2026-12-17 (E11): Black Ledger fairness rules: always a visible red-laser windup (>= 0.5 s) before a burst, a burst can never kill a full-health player, rests between bursts, no shots at downed players, and the gate walls are real cover (turrets sit on the roof edge, so hugging the wall is a dead zone). Turret damage was tuned in Studio from 8 to 6 and rest from 1.6 to 2 s after two turrets took a standing player to 8 HP in 6 s.
+- 2026-12-17 (E11): Endgame rewards are cosmetics flagged `award = true` in Config/Market (price 0, never offered until owned) rather than a new item type, so they reuse the Outfitter wear flow and saved profile.owned.cosmetics.
+- 2026-12-17 (E11): Collectible targets in the design (40 audio logs, 60 documents, 25 dog tags) are only partly met. Dog tags reach 25 and beacons 12; documents (38) and logs (30) were capped to what could be written as real story text rather than filler. Logged in KNOWN_ISSUES.
+- 2026-12-17 (E11): Grenade/launcher explosions now set info.explosive (Items.explode). This also makes grenades fully effective against mission nests, which was the design intent of the existing `heavy` check.
+- 2026-12-18 (E12): The main menu is client-only presentation over a live server: the player stands in the Fort safe zone while it is open, and Deploy just closes it. No "lobby" server state was added.
+- 2026-12-18 (E12): UI scaling uses UIScale only on pixel-sized top-level widgets (scaled about their anchor) plus "virtual roots" (screen fraction / scale) for screens; scale-sized full-screen frames are never scaled, so nothing overflows. Touch buttons opt out to keep finger-sized targets.
+- 2026-12-18 (E12): The HUD is not mirrored in Arabic (health left, ammo right, as in most RTL shooters); text alignment, rows, progress fills, the squad panel and screens are. Fixed alignments must say `rtl-ok` (enforced by tools/static_check.py).
+- 2026-12-18 (E12): Perf numbers came from LibMP captures in a solo Studio playtest (client and server in one process, editor overhead included), so they rank costs rather than predict device frame times. The C key stays on Barracks (existing binding); the Operator screen uses O.
+- 2026-12-18 (E12): StyLua was run on the whole src tree once during this phase (formatting only, no behaviour change; the project's own stylua config).
+- 2026-12-18 (E13): No phase after E12 was planned. E13 was chosen from the unchecked Definition-of-Done items "server authoritative and exploit-tested; data never lost" because they gate any release.
+- 2026-12-18 (E13): The test fleet setting (`studioOnly = false`) was left as found, because it may be intentional for a private test server; the release check reports it as a BLOCKER instead of changing it silently.
+- 2026-12-18 (E13): A save the server refuses (too large / unencodable) keeps the last good save rather than a truncated one. A transient DataStore error only logs (the next autosave retries); a lost lock stops writing for that session and shows the badge.
+- 2026-12-18 (E13): Remote argument checks must bound every number (`V.userId`, `V.time`, explicit ranges). Hardening.spec enforces it by poisoning each argument of every check.
+- 2026-12-18 (E14): The owner asked for a free car and tank for every player, so the Vehicle Testing Yard (Config.Vehicles.testYard) is live on purpose, limited to one Sedan or Cobra per player with a cooldown. The older testFleet (any test vehicle, anywhere, incl. jets) stays a Studio/admin aid and is still a release blocker while studioOnly = false.
+- 2026-12-18 (E14): Map orientation: north = +Z (the world design names), drawn as a true top-down view, so east = -X. The compass was changed to match (it called -Z north) and the old full map was mirrored east-west.
+- 2026-12-18 (E14): The minimap clips roads to its circle in code and hides markers beyond the rim, because CanvasGroup did not clip its children in Studio (uncomposited fallback). On PC the mouse is locked during play, so the full map opens with M; tapping the minimap works on touch.
+- 2026-12-18 (E14): The owner's reference screenshot is from a commercial game; only the generic low-ready hold (gun low-right, muzzle toward the crosshair, two gloved hands, sleeves from the bottom corners) was used, with our own procedural arms and fictional guns.
+- 2026-12-18 (E14): Controllers open the full map from Start > Map: every controller button is already bound (Select opens the inventory).
+- 2026-12-18 (E14b): The first-person hip pose is solved per gun from two screen points (barrel line start low-right, muzzle near the crosshair) and a grip depth, instead of fixed offsets: guns of very different shapes (stubby SMG, long sniper, pistol) all land in the same place on screen. Screen rays use the player's base FOV, not the live camera FOV.
+- 2026-12-18 (E14b): First-person guns drop their generated light-grey textures for a dark gunmetal Metal finish (Roblox does not tint a textured MeshPart). Third-person guns keep the texture. Config/Viewmodel look.gunFinish switches it back.
+- 2026-12-18 (E14b): The owner asked for a free helicopter and plane too. They spawn where they can fly from (Fort helipad / Raven Airfield runway), not in the yard, from kiosks in the Testing Yard; same one-vehicle-per-player and cooldown rules as the car and tank.
+- 2026-12-18 (E14b): Raven Airfield wrecks moved off the runway (set dressing only; they made the runway unusable).
+- 2026-12-18 (E15): "40 weapons" means 10 each of pistol, sniper, shotgun and assault rifle (military). The old guns count toward the totals; 27 new fictional ones fill each class to 10. The new guns reuse the 9 existing weapon art meshes by family, with a colour finish, instead of inventing asset ids. Display names avoid real calibres and models; ids stay stable (names can change).
+- 2026-12-18 (E15): Test tools use the existing Admin remote and permission check (Studio or Balance.adminIds), so the panel and chat commands give players no new powers. The place still uses legacy chat, so chat commands are parsed on the server (Player.Chatted) there and by TextChatCommands on the client when TextChatService is on; never both.
+- 2026-12-18 (E15): "Worlds" for players = zones numbered in story order (Fort = hub, Greywood 1, Raven 2, Ironworks 3, Blackpine 4, Frostbite 5, AEGIS 6, Lakeside Dam 7, Ashfall Quarry 8). Stored as Config.Zones[*].world; used by the guide, the Test panel and specs.
+- 2026-12-18 (E15): The new world is a side region (zone I) with its own boss chain gated after The Choir, not a new main chapter, so the existing story and ending stay unchanged.
+- 2026-12-18 (E15b): Walk keys are rebindable through our own Controls table (CameraController reads them each frame) instead of the Input Action System: the place still uses the default PlayerModule movement and LegacyChatService, so a full IAS migration is a separate phase.
+- 2026-12-18 (E15b): Sounds are original and synthesized by tools/sfx/gen_sfx.py. Creator Store search returned only user uploads, many labelled as ripped from commercial games, so none were used. Uploading the WAVs is a publish step left to the owner (docs/MANUAL_STEPS.md).
+- 2026-12-18 (E15b): Zombies are immune inside safe zones (CombatService immuneInSafe) by design; kill tests must be run outside the Fort.
+- 2026-12-18 (E15b): Key codes are QWERTY positions in Roblox. Layout presets only move keys chosen for their letter (Map = M → Semicolon on AZERTY); positional keys (WASD, Q, Z) stay. Labels come from UserInputService:GetStringForKeyCode.
+- 2026-12-18 (E15b): The intro "video" is an in-engine film (camera moves + text cards), not a video file: no video asset can be made or uploaded here, and the in-engine film updates with the world and the player's keys.
+- 2026-12-18 (E15b): The zombie showcase is a closed room far outside the play area (0, 400, -2600), streamed persistently, with inert specimens (root anchored, limbs posed by their joints, no AI, no collisions).
+- 2026-12-18 (E15b): A tank driver alone works the turret (server rule `canGun`: Gunner, or Driver while the gunner seat
+  is empty). Aircraft use separate forward-firing pilot weapons instead, so the HORNET door gun stays a Gunner job.
+- 2026-12-18 (E15b): Pilot / hull gun shots send the crosshair's world point, not a direction: client and server turret
+  poses differ by a few studs, and a client-made direction missed on the server.
+- 2026-12-18 (E15b): Vehicle-weapon and run-over kills are paid in VehicleService (Combat.Killed, weapon "veh_*" or
+  "crush"), not WeaponService, which only pays on-foot kills.
+- 2026-12-18 (E15b): "More realistic world" = lighting (reflections, soft shadows, clouds, sun rays) plus procedural
+  dressing built from existing kit pieces; no meshes or uploaded assets. Dressing is placed only where a downward ray
+  hits open ground or street-level pavement with no solid part within the item's clearance.
+- 2026-12-18 (E15b): Voices are Windows text-to-speech (the only voice source on this machine; no actors, no downloaded
+  voice packs) given character by processing. They are packed into a few long sheets per language and played as
+  slices (Sound.PlaybackRegion) to stay well inside Roblox's monthly audio-upload limit.
+- 2026-12-18 (E15b): The owner allowed Claude to upload the game's own audio files (original SFX + voice sheets) to
+  their account as an exception to the no-publish rule, for these audio files only.
+- 2026-12-18 (E16): "Add funny things from other games" = genre mechanics only (kill streak callouts, power-up drops, a
+  loot runner that flees, exploding barrels, silly hats), all with this game's own names, colours and procedural look.
+  No other game's names, art, sounds or announcer lines.
+- 2026-12-18 (E16): "Make the map complete" = fill the gaps between the region rectangles with countryside sites and
+  forests, and give the world an edge that fits the story (the QZ-7 quarantine wall around the outbreak zone) with
+  mountains behind it, instead of extending the playable area.
+- 2026-12-18 (E16): Fuel barrels hurt players (realism, friendly fire) but not inside safe zones; airstrike bombs from
+  the power-up never hurt players (a reward should not punish the squad).
+- 2026-12-18 (E16): Story scenes make the player invulnerable while they play (the camera is taken away), and arrival
+  scenes wait for a calm moment on foot instead of interrupting driving or a fight.
+- 2026-12-18 (E16): New voice lines go into new sheets (`gen_voices.py --append`) so already uploaded sheets and their
+  ids never change; a full re-pack would shift every offset and break the uploaded audio.
+- 2026-12-18 (E17): Audio moved to the Audio API (Roblox's recommended system; `Sound` gets no new features). The game
+  keeps its own original sounds. The roadmap item "licensed Creator Store sounds" is dropped: the E15b check found
+  that the store's results were user uploads, many labelled as ripped from commercial games, so their licence
+  can't be verified.
+- 2026-12-18 (E17): We use our own AudioListener and AudioInteractionGroup "Echo" (Config/Audio.mixer.group) instead
+  of SoundService.DefaultListenerLocation, so a listener the engine creates (for example if voice chat is enabled
+  later) can't double our sounds.
+- 2026-12-18 (E17): Shell shock and the low-health muffle use a treble/mid cut on the world bus only. Music, voices
+  and UI stay clear, so radio lines and menus can always be heard.
+- 2026-12-18 (E18): Fort residents are client-side presentation, like the base-upgrade dressing: no server cost, no
+  network traffic, and they can't be hurt or block anyone (no collision, no raycast hits). Co-op players each see
+  their own residents, so their positions can differ between players; routines and the day / night / siege state
+  are the same for everyone.
+- 2026-12-18 (E18): Routes come from a walk grid scanned from the built Fort at start, not hand-placed waypoints, so
+  changes to the Fort layout or decor don't break them.
+- 2026-12-20 (E20): Worlds without a map (8–10, 12–20) are played in a themed Proving Ground arena instead of
+  waiting for 12 new regions. The open worlds keep their regions: world 1 B, 2 C, 3 D, 4 E, 5 H, 6 G, 7 F, 11 I.
+- 2026-12-20 (E20): The eight region bosses stay the final bosses of their worlds; 12 new bosses close the others.
+  The Fort keeps the base archetypes; the Mimic stays a story type.
+- 2026-12-20 (E20): The vehicle table is "per hit on a 1000 HP hull". Real damage scales with the hull, class and
+  35% of the hull's armour, so a Cobra takes 12.1 instead of 15 from an Iron Brute.
+- 2026-12-20 (E20): Creature bodies were made with Roblox Studio's generate_mesh, because ForgeGUI 3D needs a paid
+  plan and there is no Blender. Bodies are shared between similar creatures of different worlds; signature
+  creatures and bosses have their own.
+- 2026-12-20 (E21): Worlds 8–10 get open regions as a fourth row north of the map (J, K, L) rather than squeezing
+  them between existing regions. The row is reached by one west link: an east link would cut through the cemetery.
+- 2026-12-20 (E21): The Underground Metro is built "cut and cover" at street level (roofed tunnels), not as a real
+  underground level: the AI, streaming and map all assume one ground plane.
+- 2026-12-20 (E21): Worlds 8–10 keep their Proving Ground trial too; it is the quick way to replay a boss.
+- 2026-12-20 (E22): Vehicle ammunition is bought with credits (per round by ammo type) rather than only loaded from
+  the player's own ammo, so armour and aircraft have a running cost but never need a separate inventory.
+- 2026-12-20 (E22): Mouse flight is the default for planes; the classic stick keys stay as Beginner / Normal / Expert.
+- 2026-12-20 (E22): Gamepad UI selection is used only when the last input was a gamepad.
+- 2026-12-21 (E23): The final access rule wins over "cars and tanks stay in their world": every method (walk, car,
+  tank, helicopter, plane, teleport) may enter any **unlocked** world, and nothing may enter a locked one. The server
+  checks positions, so no client trick (vehicle, fling, teleport exploit) can bypass it.
+- 2026-12-21 (E23): Teleport ("controlled travel points") works at the Fort and at captured outposts from the start,
+  and from anywhere after 10 worlds are unlocked (the "expanded travel" milestone of the brief).
+- 2026-12-21 (E23): Missions were re-ordered into world order (levels and requirements in Config/Missions), so the
+  mission chain and the world chain can never disagree. Old saves are settled on join and never lose progress.
+- 2026-12-21 (E23): Weapons are spread over the 20 worlds by level then price (free starters in world 1), so every
+  world brings 2–3 new weapons; attachments over worlds 1–9. Gear of a locked world is refused before the level check.
+- 2026-12-21 (E23): Preparation is encouraged with warnings (level, spare magazines), never a hard block.
+- 2026-12-21 (E24): "Make the videos like a real film" is done in the engine (camera, actors, effects, grade, music,
+  subtitles) rather than video files: Roblox video needs uploaded, moderated assets, and in-engine films use the real
+  world, run on every device and stay translatable (en/ar/fr).
+- 2026-12-21 (E24): The chapter film replaces the E16 arrival scene for worlds with a region (it includes its shots), so
+  a player sees one film per world, not two.
+- 2026-12-21 (E24): When no mission runs, the guide points at the campaign's next step, so a player always knows what
+  to do next; an active side mission takes over the guide while it runs.
+- 2026-12-21 (E25): "Every boss unique" is done with each boss's own weak points, break effects and hint on top of
+  its existing ability plan (E20), rather than 21 new rigs: the bodies and abilities were already distinct; what was
+  missing was a different way to beat each one.
+- 2026-12-21 (E25): Weak points follow the bullet's line (not where it first touched the body), so a core inside the
+  body or above the head is a fair target. Only bullet weapons break them, which keeps the "aim for it" skill.
+- 2026-12-21 (E25): The final boss is The Origin (world 20, already the world's boss in Config/Ecosystems). Its shield
+  makes the cores the main goal of the fight.
+- 2026-12-21 (E25): Easter eggs are small, harmless joke objects (one per world) with a modest reward each and a big one
+  for all 20, so finding them is worth it without being required for the campaign.
+- 2026-12-21 (E26): Sky Island (world 14) sits outside the wall at 520 studs, east of the map, so no ground region
+  will ever be built under it and its arrival is clear. It is reached by a sky lift (a ground station inside the wall)
+  or by teleport; flying vehicles can also reach it. The lift checks world access like every other way in.
+- 2026-12-21 (E26): Heights are measured from the region under you: flying ceilings, zombie flyers and the boss fall
+  guard all use the island's altitude when over it, so the rest of the game did not need a "sky" special case.
+- 2026-12-21 (E26): Falling off the island puts the player back on the landing pad instead of killing them (it is
+  easy to step off in a fight); falling infected are removed so they don't pile up on the ground below.
+- 2026-12-21 (E26): The middle spot north of the map (x 0, z 3500) is kept free for world 15.
+- 2026-12-21 (E27): Kill drops are a separate, common system next to the rare E16 power-ups: they feed the normal
+  economy (a few rounds, a little cash) while power-ups stay exciting. Ammo is decided when you take it (for the gun
+  you hold), so a drop is never the wrong calibre; a drop you can't use stays for a squadmate.
+- 2026-12-21 (E27): New weapon meshes went to the weapons whose silhouette differs most from their family's shared
+  mesh (revolvers, machine pistol, double barrel, bullpup, battle rifle, carbine, suppressed and anti-materiel
+  snipers); the rest keep their family mesh with a colour finish.
+- 2026-12-21 (E28): World 15 takes the reserved middle of the fifth row; worlds 16–17 open a sixth row further
+  north (the wall moved again), and the middle of that row is kept for world 18, so the map keeps growing north in
+  rows of three, as the campaign does.
+- 2026-12-21 (E28): Saltmere's flood is a see-through sheet with no collision: wading reads as "sunken" without
+  inventing a swimming system; the boss brings world 17's tide hazard.
+- 2026-12-21 (E28): Building names must be unique across the whole map (mission targets and secrets find places by
+  name); E28's first names ControlRoom, PumpHouse, MessHall and AdminBlock already existed and were renamed.
