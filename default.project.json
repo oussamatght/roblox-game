@@ -9,7 +9,8 @@
       "$path": "src/ServerScriptService"
     },
     "ServerStorage": {
-      "$path": "src/ServerStorage"
+      "$path": "src/ServerStorage",
+      "$ignoreUnknownInstances": true
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
@@ -18,6 +19,19 @@
     },
     "StarterGui": {
       "$path": "src/StarterGui"
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 600
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "GlobalShadows": true
+      }
     }
   }
 }
