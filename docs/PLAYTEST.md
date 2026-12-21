@@ -1,0 +1,314 @@
+# PLAYTEST GUIDE: test the whole game, start to end
+
+How to test TASK FORCE ECHO in Roblox Studio: what to click, and the commands that skip the slow parts.
+Test tools only work in Studio, or for user ids listed in `Config/Balance.adminIds`. The server checks every command.
+
+## 0. Start
+1. Run `rojo serve default.project.json` in the project folder, then press **Connect** in the Rojo plugin in Studio.
+2. Press **Play** (F5). Wait for the main menu, then click **Deploy**.
+3. In the Output window, look for `[Boot] unit tests: 162 passed, 0 failed`. Any failure is a bug: send the line.
+
+## 1. The test tools
+| How | What |
+|---|---|
+| **TEST (F8)** button under the minimap, or the **F8** key | Opens the Test panel |
+| Chat: type `/test` and press Enter | Opens the Test panel |
+| Chat: `/help` | Opens the panel; the Help tab lists every chat command |
+
+Test panel tabs:
+- **Vehicles**: one button per vehicle (car, pickup, bike, jeep, truck, APC, 2 tanks, 4 helicopters, 2 planes). It appears next to you and puts you in. Get out with **F** (controller **Y**).
+- **Weapons**: **Own all weapons** unlocks every gun in the shop. Each weapon button puts that gun in your hands now. Grouped by class: pistols, assault rifles, SMGs, shotguns, snipers, LMGs, specials, melee.
+- **Player**: +10,000 money, +200 scrap, +5,000 XP, heal, god mode on/off, +5 medkits.
+- **World**: teleport to any world (Fort hub, then Worlds 1 to 8), set day or night, clear weather, spawn 5 zombies, remove all zombies, hurt the nearest enemy (3000 damage; bosses first).
+- **Missions**: every mission by chapter (main story in amber). Click one to start it. **Skip objective** completes the current step. **Open mission board** opens the normal board.
+
+Chat commands (type in chat, press Enter):
+```
+/test  /help                 open the panel
+/car /jeep /tank /heli /gunship /plane     free vehicle next to you
+/vehicle COBRA               any vehicle id: SEDAN PICKUP SCOUT WOLFHOUND MULE BASTION COBRA TITAN
+                             KESTREL ALBATROSS HORNET_H GUARDIAN SPARROW ATLAS
+/weapon KODIAK               any weapon id in your hands (list: docs/WEAPON_REFERENCE.md)
+/allweapons                  own every weapon
+/money 50000  /xp 5000  /heal  /god
+/goto I                      teleport: zone letter A..I, or a place name (CrusherHouse, BoatHouse, ...)
+/mission quarry_foothold     start a mission     /skip   finish the current objective
+/day  /night  /zombies 10  /clear
+/boss QuarryColossus         spawn a boss in front of you
+/hurt 3000                   damage the nearest boss (or zombie)
+/golden                      a Golden Runner appears near you (it runs away; catch it in 45 s)
+/drop bounty                 a power-up in front of you: ammo, bounty, airstrike, medic (empty = random)
+/killnear 6 h                kill the 6 nearest infected now (h = as headshots, x = as an explosion): streak test
+/siege                       start a Fort defense (residents take cover, guards hold the gate)
+/cs arrive_B                 play a scene: arrive_B..arrive_I, boss_reveal (add a boss id: /cs boss_reveal IronJuggernaut)
+```
+Every command answers with a toast at the top right, for example `vehicle: COBRA ready`.
+
+## 2. End-to-end checklist (about 30 minutes)
+Tick each line. If something fails, note the step and the toast or Output text.
+
+**A. Fort and menus**
+1. Deploy. The HUD shows health, the minimap (top left), the money box (top right) and the TEST button.
+2. Press **M**: the full map opens with all 9 worlds. Close it.
+3. Press **J**: the mission board opens. Close it.
+
+**B. Weapons (40 new and old guns)**
+1. TEST → Weapons → **Own all weapons**. Toast: `allweapons: ...`.
+2. Click a few: **Falcon Service Pistol**, **Kodiak Anti-Materiel Rifle** (bipod), **Frostline Arctic** (white finish), **Tempest Auto-12**, **Paladin Mk2**.
+   - Each gun sits in the right hand at the lower right.
+   - The barrel points at the crosshair.
+   - Right mouse aims down the sights.
+3. Shoot at the range or at zombies (`/zombies 5`). Ammo goes down; zombies die and pay money (+$ pop-ups).
+4. Walk to the **Armory**, open the shop and click **Weapons**. The sub-chips **› Pistols**, **› Snipers**, **› Shotguns**, **› Assault rifles**… filter by class.
+
+**C. Vehicles**
+1. TEST → Vehicles → **Marlow Sedan**. Drive with WASD, Shift is the handbrake, **F** gets out.
+2. `/tank`. Drive the Cobra, press **C** to change to the gunner seat, aim with the mouse, LMB fires.
+3. `/heli`. Space climbs, Ctrl descends, W/S/A/D fly.
+4. `/plane`. Space adds throttle, S pulls up at about 70 speed.
+5. Or use the **Vehicle Testing Yard** in the Fort (Y on the minimap): free car, tank, helicopter and plane kiosks.
+
+**D. Mission guide (where to go)**
+1. TEST → Missions → **Ashfall Foothold** (Chapter 5).
+2. Look for the three guide parts:
+   - a **light beam** rising from the objective, visible from far away;
+   - the **guide line** under the compass, e.g. `◆ World 8 · Ashfall Quarry · 1540 m · north-west`;
+   - an **arrow on the screen edge** with the distance, while the target is off screen.
+3. Follow it. Fastest is `/heli`, or a car on the north highway, then east past Ironworks and north up the quarry road. You can also teleport with TEST → World → **World 8 · Ashfall Quarry**.
+
+**E. New world: Ashfall Quarry (World 8)**
+1. Arriving shows **Dust to Dust** (achievement, +150 CR).
+2. Look around:
+   - the terraced quarry pit;
+   - the Crusher House;
+   - the conveyor and hoppers;
+   - the Blast Store (red);
+   - the Conveyor Hall;
+   - the Worker Camp;
+   - Outpost Ashfall at the entrance.
+3. Missions in order: **Ashfall Foothold**, then **Breaking Ground** (take the charges at the Blast Store, then hold the Conveyor Hall), then **Crusher Pit** (boss). Use **Skip objective** to move fast.
+
+**F. Boss: Quarry Colossus**
+1. At the Crusher House, use the **Crusher House** prompt (E), or type `/boss QuarryColossus`.
+2. The boss bar appears at the top. Phase 1: charge and slam (red circles: jump or move).
+3. Below 60% health it calls **rockfall**: a red circle under you and a falling boulder. Keep moving.
+4. Below 30% it also calls Brutes.
+5. Explosives (Thunderclap) do extra damage. `/hurt 3000` speeds the fight up. When it dies, the **Rock Bottom** achievement appears.
+
+**G. The rest of the worlds**
+Teleport to each world with TEST → World, check that the place builds, and look for zombies and loot:
+- World 1 Greywood City (Mutated Warlord in the mall)
+- World 2 Raven Airfield (Screamer, hangar 1)
+- World 3 Ironworks (Iron Juggernaut, steel mill)
+- World 4 Blackpine Forest (Stalker, cave)
+- World 5 Frostbite (Frozen Beast, ice cave)
+- World 6 AEGIS Facility (Prototype, final boss, deep sublevel)
+- World 7 Lakeside Dam (Leviathan, boathouse)
+- World 8 Ashfall Quarry (Quarry Colossus)
+
+**H. Ending**
+The ending starts when the last story mission, **The Choir** (`aegis_prototype`, the Prototype fight in the AEGIS Facility), is completed.
+1. Real way: play the amber Chapter 5 missions in order from TEST → Missions, and kill the Prototype in The Choir.
+2. Quick way: type `/mission aegis_prototype`, then `/skip` twice (the chamber, then the boss step).
+3. The squad votes **Cure / Seal / Burn**. The ending cutscene plays, and you get that ending's title and emblem.
+
+## 3. Before publishing
+- Studio has no DataStore until the place is published, so progress is not saved in Studio (the red "not saved" badge is expected).
+- `python tools/release_check.py` must say 0 blockers. Today it lists 1 on purpose: the free test fleet (`Config/Vehicles.testFleet`) is on for everyone. Set `studioOnly = true` before a public release.
+
+## E15b checks
+1. **Full map:** press **M**. The whole world fits; click a coloured world → right panel shows threat, boss,
+   buildings, distance and direction. Wheel to zoom in: building names, parking (P), caches, safe houses appear.
+2. **Keyboard layout:** on an AZERTY keyboard the game switches by itself: walk with Z Q S D, press the key printed
+   **M** for the map. Settings → Controls shows QWERTY / AZERTY and every key with your own labels.
+3. **Money from kills:** leave the Fort first (zombies cannot be hurt inside safe zones). `/goto B`, `/ammo`,
+   `/zombies 1`, shoot it: a "+$6 · Zombie kill" pop-up appears and the wallet goes up.
+4. **Buying a weapon:** `/goto Armory`, `/money`, `/xp 300` (no weapon is level 1), open the Armory, buy COYOTE.
+5. **Sounds:** silent until you upload `assets/audio` and paste the ids (docs/MANUAL_STEPS.md). After that: shots,
+   reloads, footsteps, zombie growls, button clicks, engine/rotor loops, ambience.
+6. **Intro film:** plays on first deploy; P → **Watch the intro** to replay. Check: story card, world tour with
+   "World N · name" captions, the specimen hall (13 infected with names and counters), how-to-play cards showing your
+   keys, Fort. Hold any key 1 s to skip; the HUD comes back afterwards.
+7. **Map detail:** M, wheel over the Fort: building names once, people (☺), stations, test-yard pads; over Frostbite and
+   Lakeside: lakes; Blackpine: forest. Wheel zoom stays under the cursor.
+8. **Ground:** the Fort ground is green and no surface flickers between two colours.
+9. **Tank alone:** `/goto B`, `/tank`. The camera sits behind and above the tank. Aim at a zombie with the mouse,
+   left click fires the cannon (far targets), right click the hull machine gun (close ones). Kills pay "+$6".
+10. **Helicopter:** `/heli` (Kestrel): left click fires the nose gun. `/vehicle HORNET_H`: left click gun, right
+    click rockets. The panel shows the rounds left and the buttons.
+11. **Realistic world:** walk through Greywood, Ironworks and Blackpine: grass clumps, rocks, mud patches, puddles,
+    litter, car wrecks, oil stains and cracks on roads; clouds and sun rays in the sky.
+12. **Voices** (after the upload): watch the intro (narration), talk to Voss / Anvil / Wrench / Okafor / Tanaka,
+    open the Armory (trader greeting), start Lost Signal (radio, then SIGNAL's distorted voice). Settings → language
+    French switches to the French voices.
+
+## E16 checks (fun, realism, scenes, complete map)
+1. **World arrival scene:** fresh profile (or `/cs arrive_B`): leave the Fort and walk into Greywood on foot. When no
+   infected is close, a short film plays: the world name, then two narrated lines. Infected cannot hurt you during it.
+   It plays once per world.
+2. **Boss reveal:** `/goto D`, `/boss IronJuggernaut`. The camera shows the boss with its name and "BOSS ENCOUNTER";
+   the boss stands still until the scene ends.
+3. **Fuel barrels:** find a red barrel outside a safe zone (gas station: `/goto Route9Gas`), shoot it: explosion,
+   screen shake, scorch mark; barrels close by go off one after another. Stand close and it hurts you too.
+4. **Streaks and multi-kills:** `/zombies 10`, kill quickly (or `/killnear 6`): "DOUBLE TAP" … "MASSACRE" and
+   "HOT STREAK +$20" banners with money.
+5. **Power-ups:** `/drop ammo`, `/drop bounty` (timer chip, kill money x2), `/drop medic` (heal), `/drop airstrike`
+   (red smoke, then 7 bombs on the infected around it). Walk over the floating orb to take it.
+6. **Golden Runner:** `/golden`: a gold, sparkling runner outlined through walls runs away from you. Kill it within
+   45 s for $350 + 200 XP + a power-up, or see "THE GOLDEN RUNNER GOT AWAY".
+7. **Hats and bodies:** some infected wear a cone, bucket, party or chef hat; a headshot knocks it off. Explosions
+   throw bodies; bodies stay 8 s.
+8. **Realism:** shoot an infected (blood spray, blood on the ground), a wall (bullet hole), watch the right of the
+   gun (spent cases fly out).
+9. **Complete map:** `/goto MillerFarm`, `/goto PinecrestCamp`, `/goto CheckpointBravo`, `/goto HollowPines`: every
+   site has loot and infected. Drive to the edge: the quarantine wall with towers, signs and the sealed South Gate,
+   mountains behind it. M shows the whole country with the wall and the new places.
+
+## E17 checks (audio)
+1. **Sliders:** Settings → Audio: Master, Music, Effects, Voices. Each one changes only its own sounds (Effects:
+   gunshots, footsteps, wind, UI; Voices: radio and NPC lines).
+2. **Distance:** have a second player (or `/zombies 5` far away) shoot about 300 studs off. You should hear dull,
+   distant shots; close ones are bright.
+3. **Ducking:** start Lost Signal or talk to an NPC. The music dips while the voice speaks and comes back after.
+4. **Shell shock:** shoot a red barrel 15–30 studs away (`/goto Route9Gas`). The world goes muffled and clears over
+   ~3 s; music and voices stay clear.
+5. **Low health:** `/hurt` won't hurt you, so let infected hit you below 30%: the world sounds duller.
+6. **Rooms:** walk into a shelter or building with an interior. Shots and footsteps get a short room echo.
+7. Studio: Window → Audio → Audio Activity Monitor shows the EchoMix buses and the EchoVoice emitters.
+
+## E18 checks (living Fort)
+1. **Day:** walk around the Fort. Guards at the gate, patrols on the walls, mechanics welding the car by the garage
+   (sparks), the medic kneeling by two patients on cots east of the medical block, the cook at the pot by the mess
+   hall, runners carrying crates between the garage and the armory, refugees wandering, sitting and talking.
+2. **Reactions:** stand next to anyone. They look at you and sometimes say something; refugees wave; guards salute.
+   Stand in a walker's way: they stop and say "Excuse me."
+3. **Night:** `/night`. Most civilians walk to the barracks and disappear inside; four refugees sit around the
+   campfire south of the plaza; patrols switch on torches.
+4. **Siege:** `/siege` starts a Fort defense. Civilians run inside, every guard runs to
+   the gate, and a guard near you shouts. Afterwards everyone comes back out.
+5. In Studio, each resident model has a `Life` attribute (state:spot:act) for inspection.
+
+## E20 checks (20 worlds, creatures, trials)
+1. Restart Studio first if the 3D view is grey.
+2. **Each world spawns its own infected:** `/goto C` (Ironworks), wait at night (`/night`). Only Iron* infected appear.
+   Try `/goto D`, `E`, `H`, `G`, `F`, `I`: each has its own set.
+3. **See a world's infected:** `/eco 5` puts one of each of world 5's eight creatures in a row in front of you.
+   Check that the bodies look right (head on top, arms at the sides, facing you) and how they walk.
+4. **Vehicle damage:** `/tank`, drive out of the Fort (`/goto C` while seated), `/eco 2`. The Iron Brute takes about
+   12 of 1000 hull per hit (15 before the Cobra's armour); you take nothing. Try `/heli`, fly above 14 studs:
+   ordinary infected stop hitting you, the fliers of world 14 (`/eco 14`) still do.
+5. **Trial:** `/worlds` (unlock all), then Pause → Worlds → Enter trial on any world, or `/trial 8`. Waves 1–3,
+   then the two mini-bosses, then the boss. `/trial skip` clears a wave. Watch for the warning circles, then the
+   green "CORE EXPOSED" window after each attack rotation.
+6. **Every boss:** Test panel (F8) → Infected tab → the red boss button of each world.
+7. **Statuses:** let world 5 (cold), 7 (acid) or 15 (shock) infected hit you: the status label appears above the
+   hotbar.
+8. **Codex:** kill a world creature, then K → Infected: its entry is unlocked.
+
+## E21 checks (regions for worlds 8–10)
+1. Restart Studio first if the 3D view is grey. Open the map (M): a fourth row of regions north of the Dam, AEGIS
+   and the Quarry, joined by the far-north highway.
+2. **Iron Bastion (J):** `/goto J`. A walled base: south gate with tank traps, four corner towers, the Command Bunker
+   in front of an earth mound, radar dish, helipad and a firing range. Only Bunker infected appear.
+3. **Ashen Reach (K):** `/goto K`. Two cooling towers behind the Reactor Hall, a crater, green pools (walk in: you
+   slow down and take damage), radiation signs, dead trees. Only Rad infected appear.
+4. **Underline (L):** `/goto L`. Two covered metro tunnels with rails, dim lamps (every third one dead), a derailed
+   car and a flooded stretch; a viaduct along the north edge; stairwells. Only Metro infected appear.
+5. **Bosses:** `/goto IronBunker`, `/goto ReactorCore` or `/goto DepotTunnel` puts you at the boss door; hold E.
+   General Ironclad, Meltdown or the Tunnel Maw appears 40 studs north of the building.
+6. **First arrival:** on a new profile, drive into a region: the arrival scene plays once, and the "visit"
+   achievement unlocks.
+7. **Missions:** after `aegis_prototype`, the Bastion chain unlocks (bunker_foothold → codes → general), then the
+   Ashen Reach and Underline chains. Check the guide arrow points into the new regions.
+
+## E22 checks (vehicle combat, planes, keyboard)
+1. **Tank gun:** `/tank`, drive out of the Fort (`/goto C` while seated). Put the crosshair on an infected and click:
+   the shell lands on the crosshair, blood sprays, the hit marker shows and the infected dies. Right click = hull MG.
+2. **Ammo runs out:** keep firing: the HUD counts `mag / reserve`; at 0 it shows EMPTY and says where to rearm.
+3. **Rearm:** drive back to the Fort (`/goto Garage`), press **R** in the seat: credits are taken and every gun is
+   full again (Garage → Service → "Buy ammunition" does the same). Outposts and helipads work too.
+4. **Plane:** `/plane`. Hold **W** (throttle up): it rolls, lifts off near rotate speed and climbs. Move the mouse:
+   the plane turns and banks towards where you look. **S** lowers the throttle. It never snaps back in the air.
+   Settings → Flight assist → Beginner / Normal / Expert restores the classic keys (S pull up, A/D bank).
+5. **Helicopter gun:** `/gunship`, fly up, left click on infected: blood, hit markers, the ammo counter goes down.
+6. **Keyboard:** open and close a few screens (Garage, Map, Pause), then press M, Tab, R, 1/2/3: every key still
+   works. On AZERTY the walk keys are Z Q S D and Map is the M key (Settings → Controls shows the labels).
+
+## E23 checks (world access, travel, per-world gear)
+1. **Locked world on foot:** new save, `/goto C` (world 2): within half a second you are back in the Fort with
+   "World 2 is locked — finish world 1".
+2. **Locked world in a vehicle:** `/tank`, drive (or `/goto C` while seated) into world 2: the tank is moved back with
+   you still in the seat. Same with `/heli` and `/plane`.
+3. **Teleport rules:** Pause → Worlds. World 1 → Travel works from the Fort. `/goto B`, then Travel → refused ("travel
+   point"). Travel to world 2 → refused (locked).
+4. **Finish world 1:** for each of lost_signal, first_horde, find_kessler, hospital_generator, mall_abomination run
+   `/mission <id>` then `/skip` until it completes. After the last: "World 1 complete", "World 2 unlocked"; Worlds
+   screen shows world 2 open; Travel to world 2 lands at its entrance and stays there; `/goto D` (world 3) is refused.
+5. **Shop:** at the Armory, a world-3 weapon (e.g. Machete) says "Unlocked by a later world".
+6. **Missions / boss doors:** a world-2 mission from the board before world 2 opens → refused ("world").
+7. **All worlds:** `/worlds` unlocks everything: Travel works from anywhere, any region can be entered.
+8. **Sky beams:** look up from the Fort: blue beams over side missions, red over boss lairs, green over captured
+   outposts. Settings → Interface → Sky beams off hides them.
+9. **Warnings:** entering a world above your level shows the recommended-level warning once.
+
+## E24 checks (films, boss scenes, guide)
+1. **Guide:** new save, deploy, no mission running: the line under the compass reads "NEXT: Operation Lost Signal
+   (start it from Missions) · World 1 · …", with the yellow beam and the edge arrow; the map shows the target.
+2. **Chapter film:** walk or `/goto B` into Greywood: "CHAPTER 1 — Greywood City", the Greywood shots, then infected
+   walking at the camera through fire and smoke with an explosion. Hold any key 1 s to skip.
+3. **Finish world 1** (`/mission <id>` + `/skip` for its 5 missions): after the last one the victory film plays
+   ("WORLD 1 SECURED", then "WORLD 2 UNLOCKED — Ironworks"); the guide now says "NEXT: Iron Foothold".
+4. **Boss scenes:** outside the Fort, `/boss Leviathan`: the entrance scene with a red flash. Kill it
+   (`/killnear 25`, twice if its horde is closer): "TARGET NEUTRALIZED" scene.
+5. **Story menu:** back in the Fort, Pause → Story: seen films have ▶, others 🔒. Replay a boss film: a stand-in
+   figure the boss's size is in the shot. Outside the Fort the replay is refused.
+6. **World 12+:** `/worlds`, then Worlds → world 12 → Trial: its chapter film plays when the trial starts.
+
+## E25 checks (bosses, final boss, secrets)
+1. **Weak point:** outside the Fort, `/god`, `/weapon KODIAK`, `/ammo`, `/boss FrozenBeast`. After its entrance
+   scene a hint tells you where to shoot. Aim at the glowing blue ball on its chest: "Frozen Beast: weak point destroyed —
+   armour cracked (0 left)". Try other bosses: each has its own points and effect.
+2. **Final boss:** `/boss TheOrigin`: its own entrance film, then the hint. Shoot the body: little damage. Break the
+   three cores (heart in front, spine behind, crown above the head): each break is announced, then normal damage.
+   Each phase brings a taunt. Kill it (`/hurt 2000` several times): its own death film with the credits card.
+3. **Secret:** `/goto B`, walk into the mall (Greywood): a small yellow rubber duck on a low shelf. Look at it, hold
+   the interact key: "Secret found: … (1/20)", +250 credits. Walk away: a purple beam stands over it. The other 19 are
+   listed in Config/Secrets.luau (one per world).
+
+## E26 checks (regions for worlds 12–14)
+1. **Lift locked:** new save, `/worlds 13`, walk to the sky lift station: it stands just inside the east wall, level
+   with the middle row of regions (a pad with a light beam and a "Sky Lift" sign). Hold the interact key on the
+   console: "World 14 is locked".
+2. **Lift up:** `/worlds`, use the console again: you arrive on the island's landing pad, the world 14 film plays.
+3. **Fall catch:** walk off any edge of the island: before you reach the ground you are put back on the landing pad
+   ("You fell off the island. The lift beam caught you.").
+4. **Lift down:** on the landing pad, use the console: you are back at the ground station. *(Not yet tested by me.)*
+5. **Travel:** Fort → Worlds → world 14 → Travel: you land on the island.
+6. **Village and lab:** `/goto M` and `/goto N`: the level warning, the arrival film, the region achievement.
+7. **Missions:** `/mission sky_foothold`, reach Outpost O on the island: the objective completes. Then try
+   `/mission sky_tyrant` and go to the Tyrant's perch on the storm spire for the Storm Tyrant fight.
+8. **Boss body fix:** `/god`, `/boss StormTyrant` in an open area, stand still while it dives on you several times:
+   it keeps its body and can be killed (`/hurt 2000`).
+
+## E27 checks (loot drops, weapons)
+1. **Kill drops:** deploy, `/god`, `/goto B`, `/spawn Walker 25`, `/killnear 25`. About a third of the bodies leave a
+   pickup with a coloured ring: yellow = ammo can, green = cash, grey = scrap, red = supply box. Walk over one: it
+   disappears and the feed above your ammo shows "+22 Light ammo" (or "+1 Bandage"); cash shows "+$12 · Picked up".
+2. **Ammo full:** keep picking up ammo until the reserve is full (300 for the Hornet). The next ammo can stays on the
+   ground and you see "You can't carry more of that."
+3. **Crates:** search a crate holding a gun: ammo you find now matches your gun and appears in the feed.
+4. **Weapons:** `/weapon BULLDOG`, `/weapon STINGER`, `/weapon SAWBACK`, `/weapon IRONCLAD`, `/weapon KODIAK`,
+   `/weapon SPECTRE`: each has its own model (revolver, machine pistol, double barrel, bullpup, long heavy rifle,
+   silenced sniper). Check that the muzzle points forward and the sights line up when aiming.
+
+## E28 checks (regions for worlds 15–17)
+1. **Enter:** deploy, `/god`, `/worlds`, then `/goto P`, `/goto Q`, `/goto R`: the level warning (54 / 57 / 60), the
+   arrival film and the region achievement each time.
+2. **Look around:** the plant's cooling towers (steam on top), chimneys, the transformer yard (blue arcs, sparks);
+   the prison wall, gate, guard towers, the caged yard; Saltmere's flooded streets, sunken houses, lighthouse (its lamp
+   turns at night), the broken bridge.
+3. **Boss arena:** `/mission plant_foothold` + `/skip` until done, `/mission plant_grid` + `/skip`, then
+   `/mission plant_dynamo`, `/goto TurbineHall`, hold the interact key at the turbine hall's north door: The Dynamo
+   appears inside. Same for `prison_*` (SolitaryBlock) and `sunken_*` (DrownedCathedral).
+4. **Travel:** Fort → Worlds → world 17 → Travel: you arrive at Saltmere's south entrance.
+5. **Secrets:** a battery in Plant Control, a spoon in the Prison Mess, a seashell in the Harbour Master's office.
