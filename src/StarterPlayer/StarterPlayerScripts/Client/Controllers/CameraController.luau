@@ -1,0 +1,342 @@
+--!strict
+-- Custom first-person camera (CameraType Scriptable): mouse/gamepad/touch look, ADS FOV + sensitivity scaling,
+-- recoil that pushes real aim up and partially recovers, camera shake, aim-assist nudge.
+local Profile = require(game:GetService("ReplicatedStorage").Shared.Util.Profile)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local Workspace = game:GetService("Workspace")
+
+local Cam = {}
+Cam.Deps = { "InputController" }
+local inputCtl: any = nil
+
+function Cam:Init(all)
+	inputCtl = all.InputController
+end
+
+-- Phase E15b: rebindable walk keys (QWERTY W A S D, AZERTY Z Q S D, or any custom keys); arrows always work too
+local DIRS = { f = "MoveForward", b = "MoveBack", l = "MoveLeft", r = "MoveRight" }
+local ARROWS = { f = Enum.KeyCode.Up, b = Enum.KeyCode.Down, l = Enum.KeyCode.Left, r = Enum.KeyCode.Right }
+local DEFAULT_KEYS = { f = Enum.KeyCode.W, b = Enum.KeyCode.S, l = Enum.KeyCode.A, r = Enum.KeyCode.D }
+local function moveKey(dir: string): Enum.KeyCode
+	local name = inputCtl and inputCtl.keyFor(DIRS[dir])
+	if type(name) == "string" then
+		local ok, kc = pcall(function()
+			return (Enum.KeyCode :: any)[name]
+		end)
+		if ok and kc then
+			return kc
+		end
+	end
+	return DEFAULT_KEYS[dir]
+end
+local function held(dir: string): boolean
+	return UserInputService:IsKeyDown(moveKey(dir)) or UserInputService:IsKeyDown(ARROWS[dir])
+end
+Cam.moveKey = moveKey
+
+local BASE_FOV = 75 -- overridden by the FOV setting (Cam.setBaseFov)
+local yaw, pitch = 0, 0
+local recoilPending = 0
+local lastKick = 0
+local visualKick = 0
+local aimAmount, aimFov = 0, 55
+local shake, shakeScale = 0, 1
+local sensitivity = 1
+local padSensitivity = 1
+local invertY = false
+local crouchTarget, crouchDrop = 0, 0 -- studs the eye drops while crouched (smoothed)
+local uiOpen = false
+local touchId: InputObject? = nil
+local override = false
+local provider: ((yaw: number, pitch: number, dt: number) -> CFrame)? = nil
+local gamepadMove = Vector3.zero
+local gamepadLook = Vector3.zero
+
+function Cam.kick(pitchDeg: number, yawDeg: number)
+	pitch += math.rad(pitchDeg)
+	yaw += math.rad(yawDeg)
+	recoilPending += math.rad(pitchDeg) * 0.55
+	visualKick += math.rad(pitchDeg) * 0.5
+	lastKick = os.clock()
+end
+
+function Cam.nudge(yawDelta: number, pitchDelta: number)
+	yaw += yawDelta
+	pitch += pitchDelta
+end
+
+function Cam.setAim(amount: number, fov: number)
+	aimAmount, aimFov = amount, fov
+end
+
+function Cam.addShake(amount: number)
+	shake = math.min(1.5, shake + amount * shakeScale)
+end
+
+function Cam.setShakeScale(s: number)
+	shakeScale = s
+end
+
+function Cam.setSensitivity(s: number)
+	sensitivity = math.clamp(s, 0.2, 3)
+end
+
+function Cam.setGamepadSensitivity(s: number)
+	padSensitivity = math.clamp(s, 0.2, 3)
+end
+
+function Cam.setInvertY(on: boolean)
+	invertY = on
+end
+
+function Cam.setBaseFov(fov: number)
+	BASE_FOV = fov
+end
+
+function Cam.baseFov(): number
+	return BASE_FOV
+end
+
+-- eye height offset for crouching (predicted locally; the server owns the real Crouched state)
+function Cam.setCrouch(drop: number)
+	crouchTarget = drop
+end
+
+function Cam.setUiOpen(open: boolean)
+	uiOpen = open
+	Players.LocalPlayer:SetAttribute("UIOpen", open)
+	UserInputService.MouseBehavior = open and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
+	UserInputService.MouseIconEnabled = open
+end
+
+-- Vehicles supply their own camera placement; mouse/stick look still drives yaw/pitch (world space).
+function Cam.setProvider(fn: ((yaw: number, pitch: number, dt: number) -> CFrame)?)
+	provider = fn
+end
+
+function Cam.pitch(): number
+	return pitch
+end
+
+-- Cutscenes take the camera; first-person control resumes when released.
+function Cam.setOverride(on: boolean)
+	override = on
+end
+
+-- Phase E14: raw movement intent in ControlModule convention (X = right, Z = -forward), for vehicles.
+-- The gamepad left stick is sunk by EchoGamepadMove (so the default ControlModule never sees it), which is why
+-- vehicles must read it here. Keyboard: WASD / arrows. Returns zero while a UI screen is open.
+function Cam.moveIntent(): Vector3
+	if uiOpen then
+		return Vector3.zero
+	end
+	if gamepadMove.Magnitude > 0.15 then
+		local s = gamepadMove.Magnitude > 1 and gamepadMove.Unit or gamepadMove
+		return Vector3.new(s.X, 0, -s.Y)
+	end
+	local f = (held("f") and 1 or 0) - (held("b") and 1 or 0)
+	local r = (held("r") and 1 or 0) - (held("l") and 1 or 0)
+	return Vector3.new(r, 0, -f)
+end
+
+-- Phase E14: true while a menu or cutscene owns the camera (the viewmodel hides)
+function Cam.isOverridden(): boolean
+	return override
+end
+
+function Cam.yaw(): number
+	return yaw
+end
+
+function Cam:Start()
+	local player = Players.LocalPlayer
+	local characterTransparency: { [BasePart]: number } = {}
+	local firstPersonHidden = false
+	local hiddenCharacter: Model? = nil
+	local hideDirty = true
+	local hideWatch: RBXScriptConnection? = nil
+	local function restoreCharacterTransparency()
+		for part, transparency in characterTransparency do
+			if part.Parent then
+				part.LocalTransparencyModifier = transparency
+			end
+		end
+		table.clear(characterTransparency)
+		firstPersonHidden = false
+		hiddenCharacter = nil
+		if hideWatch then
+			hideWatch:Disconnect()
+			hideWatch = nil
+		end
+	end
+	local function setCharacterFirstPersonVisible(character: Model?, hide: boolean)
+		if not hide then
+			restoreCharacterTransparency()
+			return
+		end
+		if not character then
+			restoreCharacterTransparency()
+			return
+		end
+		if firstPersonHidden and hiddenCharacter ~= character then
+			restoreCharacterTransparency()
+		end
+		if not firstPersonHidden then
+			characterTransparency = {}
+			firstPersonHidden = true
+			hiddenCharacter = character
+			hideDirty = true
+			-- Phase E12 perf: rescan only when the character gains parts (accessories, tools), not every frame
+			hideWatch = character.DescendantAdded:Connect(function()
+				hideDirty = true
+			end)
+		end
+		if not hideDirty then
+			return
+		end
+		hideDirty = false
+		for _, descendant in character:GetDescendants() do
+			if descendant:IsA("BasePart") and characterTransparency[descendant] == nil then
+				characterTransparency[descendant] = descendant.LocalTransparencyModifier
+				descendant.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	local function claim()
+		local cam = Workspace.CurrentCamera
+		if cam then
+			cam.CameraType = Enum.CameraType.Scriptable
+		end
+	end
+	claim()
+	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(claim)
+	player.CharacterAdded:Connect(function(char)
+		task.defer(claim)
+		local root = char:WaitForChild("HumanoidRootPart", 5) :: BasePart?
+		if root then
+			local _, y = root.CFrame:ToEulerAnglesYXZ()
+			yaw = y
+			pitch = 0
+		end
+	end)
+	-- touch look: any touch that starts outside GUI and on the right 60% of the screen
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if input.UserInputType == Enum.UserInputType.Touch and not processed and not touchId then
+			touchId = input
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and input == touchId and not uiOpen then
+			yaw -= input.Delta.X * 0.0045 * sensitivity
+			pitch -= input.Delta.Y * 0.0045 * sensitivity * (invertY and -1 or 1)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input == touchId then
+			touchId = nil
+		end
+	end)
+
+	local function bindGamepadStick(actionName: string, keyCode: Enum.KeyCode, stick: "move" | "look")
+		ContextActionService:BindActionAtPriority(actionName, function(_, state, input)
+			local position = state == Enum.UserInputState.End and Vector3.zero or input.Position
+			if stick == "move" then
+				gamepadMove = position
+			else
+				gamepadLook = position
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, keyCode)
+	end
+	bindGamepadStick("EchoGamepadMove", Enum.KeyCode.Thumbstick1, "move")
+	bindGamepadStick("EchoGamepadLook", Enum.KeyCode.Thumbstick2, "look")
+
+	RunService:BindToRenderStep(
+		"EchoCamera",
+		Enum.RenderPriority.Camera.Value + 1,
+		Profile.wrap("C/Camera", function(dt)
+			local cam = Workspace.CurrentCamera
+			local char = player.Character
+			local head = char and char:FindFirstChild("Head") :: BasePart?
+			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if not cam or not head or not root or not hum or override then
+				return
+			end
+			cam.CameraType = Enum.CameraType.Scriptable
+			setCharacterFirstPersonVisible(char, provider == nil)
+			local fovScale = (cam.FieldOfView / BASE_FOV)
+			if not uiOpen and hum.Health > 0 then
+				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+				local d = UserInputService:GetMouseDelta()
+				local k = 0.0022 * sensitivity * fovScale
+				local inv = invertY and -1 or 1
+				yaw -= d.X * k
+				pitch -= d.Y * k * inv
+				if gamepadLook.Magnitude > 0.15 then
+					yaw -= gamepadLook.X * 2.6 * dt * padSensitivity * fovScale
+					pitch += gamepadLook.Y * 1.8 * dt * padSensitivity * fovScale * inv
+				end
+			end
+			if provider == nil then
+				local move = Vector3.zero
+				local forwardKey = (held("f") and 1 or 0) - (held("b") and 1 or 0)
+				local rightKey = (held("r") and 1 or 0) - (held("l") and 1 or 0)
+				if gamepadMove.Magnitude > 0.15 then
+					local stick = gamepadMove.Magnitude > 1 and gamepadMove.Unit or gamepadMove
+					local forward = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+					if forward.Magnitude > 0.001 then
+						forward = forward.Unit
+						local right = cam.CFrame.RightVector
+						right = Vector3.new(right.X, 0, right.Z).Unit
+						move = right * stick.X + forward * stick.Y
+						if move.Magnitude > 1 then
+							move = move.Unit
+						end
+					end
+				elseif forwardKey ~= 0 or rightKey ~= 0 then
+					local forward = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+					local right = Vector3.new(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z)
+					if forward.Magnitude > 0.001 and right.Magnitude > 0.001 then
+						move = (forward.Unit * forwardKey + right.Unit * rightKey)
+						if move.Magnitude > 1 then
+							move = move.Unit
+						end
+					end
+				end
+				if uiOpen or hum.Health <= 0 then
+					move = Vector3.zero
+				end
+				hum:Move(move, false)
+			end
+			-- recoil recovery
+			if os.clock() - lastKick > 0.12 and recoilPending > 0 then
+				local rec = math.min(recoilPending, math.max(recoilPending * 6 * dt, 0.03 * dt))
+				pitch -= rec
+				recoilPending -= rec
+			end
+			visualKick -= visualKick * math.min(1, 12 * dt)
+			pitch = math.clamp(pitch, math.rad(-85), math.rad(85))
+			shake = math.max(0, shake - dt * 2.5)
+			local sx = math.noise(os.clock() * 25, 0) * shake * 0.02
+			local sy = math.noise(0, os.clock() * 25) * shake * 0.02
+			if provider then
+				cam.CFrame = provider(yaw, pitch + visualKick * 0.4 + sx, dt)
+				cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount
+				return
+			end
+			hum.AutoRotate = true
+			crouchDrop += (crouchTarget - crouchDrop) * math.min(1, dt * 10)
+			local pos = head.Position + Vector3.new(0, 0.15 - crouchDrop, 0)
+			cam.CFrame = CFrame.new(pos)
+				* CFrame.Angles(0, yaw, 0)
+				* CFrame.Angles(pitch + visualKick * 0.4 + sx, sy, 0)
+			cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount
+		end)
+	)
+end
+
+return Cam
