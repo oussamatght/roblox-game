@@ -618,3 +618,4 @@
 - Guide line: half the screen width (max 760), long text ends in "…". Weapon slot names shrink to fit.
 - Main menu on short screens: stays under Roblox's top bar, buttons after Deploy two per row, the hint/tagline hide
   when it still does not fit (the title was cut off).
+- Phones: walking works. The first-person camera called Humanoid:Move every frame with the keyboard/gamepad intent (zero on a phone), which erased the Roblox thumbstick; on touch it now leaves the humanoid to the thumbstick when no key/stick is pressed.

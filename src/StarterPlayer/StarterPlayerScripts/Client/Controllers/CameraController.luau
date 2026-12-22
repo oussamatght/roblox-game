@@ -329,7 +329,16 @@ function Cam:Start()
 				if uiOpen or hum.Health <= 0 then
 					move = Vector3.zero
 				end
-				hum:Move(move, false)
+				-- E45 (owner: "on the phone I can't walk"): this Move every frame with no keys pressed erased the
+				-- Roblox thumbstick's own Move. On touch, with no key / stick intent and nothing open, leave the
+				-- humanoid to the thumbstick (ControlModule, camera-relative to this first-person camera).
+				local thumbstick = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+					and move == Vector3.zero
+					and not uiOpen
+					and hum.Health > 0
+				if not thumbstick then
+					hum:Move(move, false)
+				end
 			end
 			-- recoil recovery
 			if os.clock() - lastKick > 0.12 and recoilPending > 0 then

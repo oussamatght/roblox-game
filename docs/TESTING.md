@@ -63,3 +63,4 @@
   buttons, slots 1–6 doubled, guide line off-screen, ⌖ ⇣ boxes, menu title cut). After: no overlaps between the
   touch cluster, row, wallet, ammo, weapon bar and guide line; main menu fits; Map page opens and fits.
 - PC (no device): menu column back, no touch buttons, weapon bar as before. Unit tests 283/283, no client errors.
+- E45 walk fix (Device Simulator, Samsung Galaxy A06): holding the thumbstick forward 2.5 s moved the character 47 studs (z 150 -> 103).
