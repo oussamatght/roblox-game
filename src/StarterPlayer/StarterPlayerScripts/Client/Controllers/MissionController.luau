@@ -175,8 +175,13 @@ local function makeGuide(): (Part, ScreenGui, TextLabel, TextLabel)
 	g.Name, g.ResetOnSpawn, g.DisplayOrder, g.IgnoreGuiInset = "MissionGuide", false, 3, true
 	local line = Instance.new("TextLabel")
 	line.Name = "GuideLine"
+	-- E45: a share of the screen width (it ran off phone screens at 760 px), long text ends in "…"
 	line.AnchorPoint, line.Position, line.Size =
-		Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 112), UDim2.fromOffset(760, 26)
+		Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 112), UDim2.new(0.5, 0, 0, 26)
+	line.TextTruncate = Enum.TextTruncate.AtEnd
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize = Vector2.new(760, 26)
+	cap.Parent = line
 	line.BackgroundColor3, line.BackgroundTransparency = Theme.Color.Black, 0.35
 	line.TextColor3, line.Font, line.TextSize = Theme.Color.Amber, Theme.font(true), 16
 	line.Visible = false

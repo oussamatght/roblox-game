@@ -10,6 +10,7 @@ local Signal = require(Shared.Util.Signal)
 local Net = require(Shared.Net.Client)
 local Config = require(Shared.Config)
 local Controls = require(Shared.Logic.Controls)
+local Loc = require(Shared.Localization)
 
 local Input = {}
 Input.Deps = {}
@@ -17,6 +18,7 @@ Input.ActionBegan = Signal.new()
 Input.ActionEnded = Signal.new()
 Input.BindingsChanged = Signal.new()
 Input.DeviceChanged = Signal.new() -- ("keyboard" | "gamepad" | "touch")
+Input.TouchLayoutChanged = Signal.new() -- (on: boolean) E45: the phone layout is on / off
 
 local cfg = Config.get("Controls")
 local actions = cfg.actions
@@ -268,29 +270,47 @@ local function setDevice(d: string)
 	end
 end
 
-local function touchUi()
+-- E45: the phone layout follows UserInputService.PreferredInput (Roblox's recommended signal; TouchEnabled misfires on
+-- hybrid devices). Buttons and their places come from Config/Interface.touch; labels are localized words (the
+-- symbols used before rendered as empty boxes in phone fonts).
+local touchGui: ScreenGui? = nil
+local function touchUi(): ScreenGui
+	if touchGui then
+		return touchGui
+	end
+	local tc = Config.get("Interface").touch
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "TouchControls"
-	gui.ResetOnSpawn, gui.IgnoreGuiInset = false, true
+	gui.ResetOnSpawn, gui.IgnoreGuiInset = false, false
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.DisplayOrder = 5
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local function button(action: string, label: string, pos: UDim2, size: number)
+	local labels: { [TextButton]: string } = {}
+	local function button(action: string, label: string, anchor: Vector2, pos: UDim2, size: number)
 		local b = Instance.new("TextButton")
 		b.Name = action
 		b.Size = UDim2.fromOffset(size, size)
-		b.AnchorPoint = Vector2.new(1, 1)
+		b.AnchorPoint = anchor
 		b.Position = pos
 		b.BackgroundColor3 = Color3.fromRGB(45, 52, 30)
 		b.BackgroundTransparency = 0.35
 		b.TextColor3 = Color3.fromRGB(235, 160, 30)
-		b.Font = Enum.Font.Michroma
-		b.TextSize = 14
-		b.Text = label
+		b.Font = Enum.Font.GothamBold
+		b.TextScaled = true
+		b.Text = Loc.t(label)
 		b.AutoButtonColor = false
+		local pad = Instance.new("UIPadding")
+		local inset = UDim.new(0, math.floor(size * 0.16))
+		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = inset, inset, inset, inset
+		pad.Parent = b
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MaxTextSize = tc.textSize
+		cap.Parent = b
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(1, 0)
 		c.Parent = b
 		b.Parent = gui
+		labels[b] = label
 		b.InputBegan:Connect(function(i)
 			if i.UserInputType == Enum.UserInputType.Touch then
 				press(action)
@@ -306,28 +326,42 @@ local function touchUi()
 			end
 		end)
 	end
-	-- right thumb cluster: combat; left of it: movement + utility; edge column: weapon slots
-	button("Fire", "FIRE", UDim2.new(1, -30, 1, -110), 96)
-	button("Aim", "AIM", UDim2.new(1, -140, 1, -50), 64)
-	button("Reload", "R", UDim2.new(1, -30, 1, -220), 56)
-	button("Throw", "G", UDim2.new(1, -90, 1, -230), 48)
-	button("Ability", "Q", UDim2.new(1, -150, 1, -260), 48)
-	button("Medkit", "+", UDim2.new(1, -150, 1, -200), 48)
-	button("Sprint", "RUN", UDim2.new(0, 190, 1, -150), 60)
-	button("Crouch", "▼", UDim2.new(0, 260, 1, -110), 52)
-	button("Flashlight", "☀", UDim2.new(1, -210, 1, -140), 44)
-	button("Slot1", "1", UDim2.new(1, -30, 0.5, -60), 44)
-	button("Slot2", "2", UDim2.new(1, -30, 0.5, -10), 44)
-	button("Slot3", "3", UDim2.new(1, -30, 0.5, 40), 44)
-	-- E32 (owner: "playable on phone"): all 6 weapon slots, drop, missions
-	button("Slot4", "4", UDim2.new(1, -80, 0.5, -60), 44)
-	button("Slot5", "5", UDim2.new(1, -80, 0.5, -10), 44)
-	button("Slot6", "6", UDim2.new(1, -80, 0.5, 40), 44)
-	button("DropWeapon", "⇣", UDim2.new(1, -80, 0.5, -110), 44)
-	button("Inventory", "▤", UDim2.new(0, 60, 0, 120), 44)
-	button("Map", "⌖", UDim2.new(0, 110, 0, 120), 44)
-	button("Pause", "Ⅱ", UDim2.new(0, 160, 0, 120), 44)
-	button("Missions", "!", UDim2.new(0, 210, 0, 120), 44)
+	-- right thumb cluster (around Roblox's jump button)
+	for _, e in tc.buttons do
+		button(e.action, e.label, Vector2.new(1, 1), UDim2.new(1, -e.x, 1, -e.y), e.size)
+	end
+	-- left thumb: run / crouch
+	for _, e in tc.left do
+		button(e.action, e.label, Vector2.new(1, 1), UDim2.new(0, e.x, 1, -e.y), e.size)
+	end
+	-- pages row under the wallet
+	local row = tc.row
+	for k, e in row.items do
+		local x = row.right + (k - 1) * (row.size + row.gap)
+		button(e.action, e.label, Vector2.new(1, 0), UDim2.new(1, -x, 0, row.top), row.size)
+	end
+	Loc.Changed:Connect(function()
+		for b, key in labels do
+			b.Text = Loc.t(key)
+		end
+	end)
+	touchGui = gui
+	return gui
+end
+
+function Input.isTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
+
+local function applyTouchLayout()
+	local on = Input.isTouch()
+	if on then
+		setDevice("touch")
+		touchUi().Enabled = true
+	elseif touchGui then
+		touchGui.Enabled = false
+	end
+	Input.TouchLayoutChanged:Fire(on)
 end
 
 local function humanoid(): Humanoid?
@@ -392,12 +426,11 @@ function Input:Start()
 			set(a, false)
 		end
 	end)
-	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		setDevice("touch")
-		touchUi()
-	elseif UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		setDevice("gamepad")
 	end
+	applyTouchLayout()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyTouchLayout)
 	Net.on("ProfileUpdate", function(update)
 		if type(update) == "table" and update.settings then
 			Input.loadBindings(update.settings)

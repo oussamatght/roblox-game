@@ -96,7 +96,9 @@ local function build()
 	end
 	local cfg = Config.get("Interface").mainMenu
 	local g = Instance.new("ScreenGui")
-	g.Name, g.ResetOnSpawn, g.IgnoreGuiInset, g.DisplayOrder = "MainMenu", false, true, DISPLAY_ORDER
+	local cam = Workspace.CurrentCamera
+	local short = cam ~= nil and cam.ViewportSize.Y < cfg.shortHeight
+	g.Name, g.ResetOnSpawn, g.IgnoreGuiInset, g.DisplayOrder = "MainMenu", false, not short, DISPLAY_ORDER
 	g:SetAttribute("NoAutoScale", true) -- the column below is scaled as a virtual root instead
 	gui = g
 	-- shaded band on the reading-start side, the orbit stays visible on the other side
@@ -125,15 +127,34 @@ local function build()
 		TextScaled = true,
 		TextWrapped = false, -- E36: the longer name "18 WORLDS: ZOMBIE SIEGE" shrinks on one line instead of wrapping
 	})
-	C.label(col, Loc.t("menu.tagline"), {
+	local tagline = C.label(col, Loc.t("menu.tagline"), {
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, Theme.size(28)),
 		TextColor3 = Theme.Color.TextDim,
 	})
-	C.frame(col, { LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 12) })
+	local spacer = C.frame(col, { LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 12) })
+	local pair: Frame? = nil
 	for i, b in cfg.buttons do
 		local isDeploy = b == "deploy"
-		local btn = C.button(col, Loc.t(isDeploy and "menu.deploy" or "pause.open." .. b), function()
+		-- E45: short screens: two buttons per row after Deploy
+		local parent: Instance = col
+		local size = UDim2.new(1, 0, 0, Theme.size(isDeploy and 50 or 38))
+		if short and not isDeploy then
+			if not pair then
+				local row = C.frame(col, { LayoutOrder = 3 + i, Size = UDim2.new(1, 0, 0, Theme.size(34)) })
+				local l = Instance.new("UIListLayout")
+				l.FillDirection, l.Padding = Enum.FillDirection.Horizontal, UDim.new(0.02, 0)
+				l.SortOrder = Enum.SortOrder.LayoutOrder
+				l.Parent = row
+				pair = row
+				parent = row
+			else
+				parent = pair :: Frame
+				pair = nil
+			end
+			size = UDim2.new(0.49, 0, 1, 0)
+		end
+		local btn = C.button(parent, Loc.t(isDeploy and "menu.deploy" or "pause.open." .. b), function()
 			if isDeploy then
 				M.hide()
 				if not hinted and hud then
@@ -143,7 +164,7 @@ local function build()
 			else
 				ui.open(b)
 			end
-		end, { LayoutOrder = 3 + i, Size = UDim2.new(1, 0, 0, Theme.size(isDeploy and 50 or 38)) })
+		end, { LayoutOrder = 3 + i, Size = size })
 		if isDeploy then
 			btn.Name = "Deploy"
 			btn.BackgroundColor3 = Theme.Color.Amber:Lerp(Theme.Color.PanelLight, 0.35)
@@ -161,13 +182,27 @@ local function build()
 			b.TextColor3 = Theme.Color.Amber
 		end
 	end
-	C.label(col, Loc.t("menu.hint"), {
+	local hint = C.label(col, Loc.t("menu.hint"), {
 		LayoutOrder = 21,
 		Size = UDim2.new(1, 0, 0, Theme.size(40)),
 		TextColor3 = Theme.Color.TextDim,
 		TextSize = Theme.size(14),
 	})
+	-- E45: on short (phone) screens the column was taller than the screen and the title was cut off: drop the
+	-- spacer, the hint and the tagline (in that order) until it fits
+	local function fit()
+		local over = list.AbsoluteContentSize.Y > col.AbsoluteSize.Y
+		for _, f in { spacer, hint, tagline } do
+			if over and f.Visible then
+				f.Visible = false
+				over = list.AbsoluteContentSize.Y > col.AbsoluteSize.Y
+			end
+		end
+	end
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+	col:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	g.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	task.defer(fit)
 	task.defer(function()
 		local deploy = col:FindFirstChild("Deploy")
 		if deploy and not ui.isOpen() then

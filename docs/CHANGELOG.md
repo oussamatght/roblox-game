@@ -608,3 +608,13 @@
   to sleep if nobody stays near. Surface lairs are on the map (✖).
 - Underground air: the outdoor haze and weather fog no longer fill the E43 caverns (Config/Underworld.air).
 - Studio admin: `mbgo <lair>`, `mb <lair> [reset | kill]`. Tests: Guidance44.spec (5).
+## 2026-12-22 (E45, phone layout)
+- Phones (owner photo: buttons on top of each other): a touch layout driven by UserInputService.PreferredInput
+  (Config/Interface.touch). The right thumb cluster (FIRE, AIM, RELOAD, GRENADE, SKILL, HEAL, LIGHT, DROP) sits
+  around Roblox's jump button; the top-right menu column becomes one row (MENU, MAP, BAG, TASKS) under the wallet;
+  the touch slot buttons 1–6 are gone (the HUD weapon bar is tappable) and the bar is narrower and moved left; ammo
+  moves under the row; money pop-ups go left of the wallet. Buttons show localized words (the symbols ⌖ and ⇣
+  were empty boxes in phone fonts).
+- Guide line: half the screen width (max 760), long text ends in "…". Weapon slot names shrink to fit.
+- Main menu on short screens: stays under Roblox's top bar, buttons after Deploy two per row, the hint/tagline hide
+  when it still does not fit (the title was cut off).

@@ -57,3 +57,9 @@
 - Beam (Studio, client state): free roam gold "◆ 182m"; Abomination mission step 1 gold; boss step red "☠ BOSS · 431m"
   and the guide line starts with ☠; Objective beam setting off → beam hidden, guide line kept.
 - Underground atmosphere: density 0.05, haze 0 in the Deep Mines grotto.
+
+## E45 (2026-12-22)
+- Device Simulator (Samsung Galaxy A06 landscape): before = owner's bug reproduced (menu column over the touch
+  buttons, slots 1–6 doubled, guide line off-screen, ⌖ ⇣ boxes, menu title cut). After: no overlaps between the
+  touch cluster, row, wallet, ammo, weapon bar and guide line; main menu fits; Map page opens and fits.
+- PC (no device): menu column back, no touch buttons, weapon bar as before. Unit tests 283/283, no client errors.

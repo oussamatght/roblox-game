@@ -8,8 +8,49 @@ return {
 		operator = "table",
 		map = "table",
 		hudBar = "table",
+		touch = "table",
 	},
 	data = {
+		-- E45 (owner: "on the phone it does not work", photo: buttons on top of each other): the layout used while
+		-- UserInputService.PreferredInput is Touch. Touch buttons are in points from the screen's bottom-right corner
+		-- (x, y = offset of the button's bottom-right corner, size = diameter); they keep clear of Roblox's own jump
+		-- button (bottom-right ~95 x 90 on phones). The top-right menu column is replaced by one row of buttons under
+		-- the wallet; the HUD weapon bar (tappable) replaces the touch slot buttons; ammo sits under the row.
+		touch = {
+			buttons = {
+				{ action = "Fire", label = "touch.fire", x = 20, y = 100, size = 80 },
+				{ action = "Aim", label = "touch.aim", x = 105, y = 22, size = 58 },
+				{ action = "Reload", label = "touch.reload", x = 110, y = 112, size = 48 },
+				{ action = "Throw", label = "touch.throw", x = 110, y = 168, size = 44 },
+				{ action = "Ability", label = "touch.ability", x = 164, y = 150, size = 44 },
+				{ action = "Medkit", label = "touch.medkit", x = 170, y = 96, size = 44 },
+				{ action = "Flashlight", label = "touch.light", x = 220, y = 150, size = 42 },
+				{ action = "DropWeapon", label = "touch.drop", x = 172, y = 26, size = 44 },
+			},
+			-- left thumb: from the bottom-LEFT corner (x = right edge of the button from the left)
+			left = {
+				{ action = "Sprint", label = "touch.run", x = 190, y = 150, size = 60 },
+				{ action = "Crouch", label = "touch.crouch", x = 260, y = 110, size = 52 },
+			},
+			-- one row under the wallet, right to left
+			row = {
+				top = 46,
+				size = 40,
+				gap = 6,
+				right = 16,
+				items = {
+					{ action = "Pause", label = "touch.menu" },
+					{ action = "Map", label = "touch.map" },
+					{ action = "Inventory", label = "touch.bag" },
+					{ action = "Missions", label = "touch.missions" },
+				},
+			},
+			ammoTop = 92, -- ammo block (top-right) under the row
+			deltasRight = 160, -- money pop-ups go left of the wallet instead of under it
+			slotWidth = 66, -- HUD weapon bar slots (102 on PC)
+			barShift = -60, -- weapon bar moved left of centre, clear of the right thumb cluster
+			textSize = 13,
+		},
 		-- E36 (owner: "I don't have a bar to go to my pages"): always-visible menu bar under the wallet, top right.
 		-- action = the Controls action whose key is shown next to the label (nil: no key)
 		hudBar = {
@@ -39,6 +80,9 @@ return {
 			-- buttons, top to bottom; "deploy" closes the menu, the rest open a screen over it
 			buttons = { "deploy", "Party", "Guide", "Operator", "Missions", "Settings", "Codex" }, -- E33: Party = multiplayer lobby
 			languages = { "en", "ar", "fr" },
+			-- E45: a viewport shorter than this (phones in landscape) keeps the menu under Roblox's top bar and puts
+			-- the buttons after Deploy two per row
+			shortHeight = 450,
 		},
 		uiScale = {
 			-- HUD and screens are laid out for a 640-pixel-tall viewport; scale = height / refHeight, clamped.

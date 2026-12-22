@@ -253,8 +253,9 @@ function HUD:Init(all)
 			refs.weaponBar.Visible = role == nil or role == "Passenger"
 		end
 		-- E38: the vehicle panel uses the top-right corner while you are in any seat
+		-- E45: phones use the touch row under the wallet instead of the column
 		if refs.menuBarFrame then
-			refs.menuBarFrame.Visible = role == nil
+			refs.menuBarFrame.Visible = role == nil and not input.isTouch()
 		end
 	end
 	Players.LocalPlayer:GetAttributeChangedSignal("VehicleRole"):Connect(seatedHide)
@@ -294,12 +295,38 @@ function HUD:Init(all)
 		}, weaponBar) :: TextButton
 		make("UICorner", { CornerRadius = Theme.Radius }, slot)
 		make("UIStroke", { Color = Theme.Color.TextDim, Thickness = 1, Transparency = 0.55 }, slot)
+		-- E45: long names shrink to fit the slot (they overflowed into the next slot on phones)
+		slot.TextScaled, slot.TextWrapped = true, true
+		make("UITextSizeConstraint", { MaxTextSize = Theme.size(14) }, slot)
+		make("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 3) }, slot)
 		slot.Activated:Connect(function()
 			Net.fire("EquipSlot", slotId)
 		end)
 		refs.weaponSlots[slotId] = slot
 	end
 	seatedHide()
+
+	-- E45 phone layout (Config/Interface.touch): ammo under the touch row, money pop-ups left of the wallet,
+	-- narrower weapon slots; back to the PC places when the preferred input changes
+	local function touchLayout(on: boolean)
+		local tc = Config.get("Interface").touch
+		if on then
+			am.AnchorPoint, am.Position = Vector2.new(1, 0), UDim2.new(1, -16, 0, tc.ammoTop)
+			deltas.Position = UDim2.new(1, -tc.deltasRight, 0, 16)
+		else
+			am.AnchorPoint, am.Position = Vector2.new(1, 1), UDim2.new(1, -16, 1, -16)
+			deltas.Position = UDim2.new(1, -16, 0, 54)
+		end
+		local w = if on then tc.slotWidth else 102
+		for _, slot in refs.weaponSlots do
+			slot.Size = UDim2.fromOffset(w, 58)
+		end
+		weaponBar.Size = UDim2.fromOffset(6 * w + 5 * 6, 64)
+		weaponBar.Position = UDim2.new(0.5, if on then tc.barShift else 0, 1, -16)
+		seatedHide()
+	end
+	input.TouchLayoutChanged:Connect(touchLayout)
+	touchLayout(input.isTouch())
 
 	-- crosshair + hit marker
 	local ch = make("Frame", {

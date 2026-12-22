@@ -279,3 +279,7 @@
   to them; lairs are placed on places no mission uses so they never block an objective.
 - 2026-12-21 (E44): "Beam toggleable": a separate Objective beam setting, because Sky beams (E23) already turns off
   the other coloured beams and players may want one without the other.
+- 2026-12-22 (E45): The phone layout switches on UserInputService.PreferredInput == Touch (Roblox's recommended
+  signal) instead of "TouchEnabled and not KeyboardEnabled", and follows changes live. On phones the top-right menu
+  column is replaced by a row of 4 (Menu, Map, Bag, Missions); Profile, Squad, Settings and How to play are reached
+  from Menu.

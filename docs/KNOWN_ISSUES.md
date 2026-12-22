@@ -327,3 +327,10 @@
 - Underground haze: found by reading the lighting code (the game's Atmosphere is added at runtime, not in the
   Edit-mode previews of E43). Now thinned below Y = -60; the in-game look underground still needs one look by eye.
 - Underground lairs (jungle cavern, grotto) are not on the map on purpose (found by exploring).
+
+## E45
+- Phone layout checked in Studio's Device Simulator (Samsung Galaxy A06, 800 x 360, landscape) and on PC; not yet on
+  the owner's real phone, not in portrait, not on tablets.
+- The "New here?" hint toast shows for 8 s over the touch row on phones.
+- Full-screen pages (Map, Inventory…) on phones: the Map was checked (fits, Roblox's top-left buttons cover a corner
+  of the map); the other pages were not each checked on the phone.
