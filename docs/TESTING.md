@@ -73,3 +73,9 @@
   AdminService.allowed, temporarily return false, or test on the live server with a non-admin account: the TEST
   button shows 2 tabs (Vehicles, Weapons); a vehicle spawns and seats you; a weapon goes in your hands; pressing the
   same vehicle twice within 8 s shows the "Wait" message; /money etc. do nothing.
+- Studio (cloud place 74079666426418, Rojo synced): first Play showed "Script timeout" (MayhemService line 587) and
+  only 48 of 71 services started. After the Lifecycle fix: 71/71 started, "boot complete", unit tests 285/285.
+- Public panel (player set to Tester=false, PublicTester=true): F8 opens exactly 2 tabs, Vehicles (15 incl. Old
+  Margaret) and Weapons. The vehicle request seated the player in TITAN_1; the weapon request answered
+  "KODIAK in hand". The server cooldown path was not exercised (Studio players always pass the admin check).
+  Clicking the on-screen TEST button with a locked first-person mouse fires the gun instead; F8 works on PC.

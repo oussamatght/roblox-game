@@ -50,12 +50,25 @@ function Lifecycle.order(mods: { [string]: Module }): ({ string }?, string?)
 	return order, nil
 end
 
+-- E46 fix: boot ran Init + every Start in one resumption; on a slow server (cold Studio, 300 ms frames) that passed
+-- Roblox's script timeout and killed the boot thread, so the services after it never started (23 of 71 one time).
+-- The loops now yield one frame whenever they have run this long without a pause (a fast boot never pauses).
+local YIELD_AFTER = 0.5 -- seconds of work before a one-frame pause
+local lastPause = os.clock()
+local function breathe()
+	if os.clock() - lastPause > YIELD_AFTER then
+		task.wait()
+		lastPause = os.clock()
+	end
+end
+
 function Lifecycle.run(mods: { [string]: Module }, log: { info: any, error: any }?): ({ string }?, string?)
 	local order, err = Lifecycle.order(mods)
 	if not order then
 		return nil, err
 	end
 	for _, name in order do
+		breathe()
 		local m = mods[name]
 		if m.Init then
 			local ok, e = pcall(m.Init, m, mods)
@@ -65,6 +78,7 @@ function Lifecycle.run(mods: { [string]: Module }, log: { info: any, error: any 
 		end
 	end
 	for _, name in order do
+		breathe()
 		local m = mods[name]
 		if m.Start then
 			task.spawn(function()

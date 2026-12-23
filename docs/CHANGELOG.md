@@ -628,3 +628,5 @@
 - Admins / Studio keep the full panel (money, XP, god, worlds, missions, own-all, chat commands).
 - Phones: the camera no longer turns while you walk with the thumbstick (touches on the left 40% of the screen are
   not used for looking: Config/Interface.touch.lookStartX; the mouse delta is ignored on touch).
+- Server boot fix: on a slow server the boot ran past Roblox's script timeout and 23 of 71 services never started
+  (zombie AI, shop, weapons, loot...). Lifecycle now pauses one frame after every 0.5 s of boot work.
