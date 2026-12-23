@@ -31,7 +31,15 @@ local ZOMBIE_SFX = {
 }
 local data = {
 	weapons = {}, -- weaponId -> { fire, fireSuppressed, reload, empty, equip }
-	ui = { click = "rbxassetid://111850473658317", hover = "rbxassetid://104016875703264", notify = "rbxassetid://135622803948907", levelup = "rbxassetid://137243736315195", hit = "rbxassetid://131621467214386", headshot = "rbxassetid://75227946306133", kill = "rbxassetid://103946930842814" }, -- ui/<name>.wav
+	ui = {
+		click = "rbxassetid://111850473658317",
+		hover = "rbxassetid://104016875703264",
+		notify = "rbxassetid://135622803948907",
+		levelup = "rbxassetid://137243736315195",
+		hit = "rbxassetid://131621467214386",
+		headshot = "rbxassetid://75227946306133",
+		kill = "rbxassetid://103946930842814",
+	}, -- ui/<name>.wav
 	zombies = {}, -- zombieId -> { idle, alert, attack, hurt, death }
 	vehicles = { -- vehicles/<name>.wav (engine and rotor loop)
 		engine = "rbxassetid://90729304654204",
@@ -53,10 +61,23 @@ local data = {
 		rain = "rbxassetid://82605180744527",
 		wind = "rbxassetid://78696823027990",
 	},
-	radio = { open = "rbxassetid://111627274213577", close = "rbxassetid://138003647018952", static = "rbxassetid://124576563808232" }, -- radio/<name>.wav
+	radio = {
+		open = "rbxassetid://111627274213577",
+		close = "rbxassetid://138003647018952",
+		static = "rbxassetid://124576563808232",
+	}, -- radio/<name>.wav
 	-- Phase E10: footsteps per surface category (Config/Immersion.surfaces) -> footsteps/<name>.wav, and world sounds
 	-- (doors, wildlife, wind gusts, buzzing lights) -> world/<name>.wav
-	footsteps = { hard = "rbxassetid://125897526391274", metal = "rbxassetid://129111202253653", wood = "rbxassetid://103481720118035", dirt = "rbxassetid://104332845588871", grass = "rbxassetid://84864378049209", sand = "rbxassetid://94351089924191", snow = "rbxassetid://81581452942694", water = "rbxassetid://113183179126322" },
+	footsteps = {
+		hard = "rbxassetid://125897526391274",
+		metal = "rbxassetid://129111202253653",
+		wood = "rbxassetid://103481720118035",
+		dirt = "rbxassetid://104332845588871",
+		grass = "rbxassetid://84864378049209",
+		sand = "rbxassetid://94351089924191",
+		snow = "rbxassetid://81581452942694",
+		water = "rbxassetid://113183179126322",
+	},
 	world = {
 		doorOpen = "rbxassetid://72920649908671",
 		doorClose = "rbxassetid://137035190211244",

@@ -17,28 +17,20 @@ return function(ctx: any)
 			label = Loc.t("travel.title"),
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.new(1, 0, 1, -30) })
-				local msg = C.label(
-					content,
-					"",
-					{
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.fromScale(0, 1),
-						Size = UDim2.new(1, 0, 0, 26),
-						TextColor3 = Theme.Color.Red,
-					}
-				)
+				local msg = C.label(content, "", {
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.fromScale(0, 1),
+					Size = UDim2.new(1, 0, 0, 26),
+					TextColor3 = Theme.Color.Red,
+				})
 				for i, o in Net.invoke("OutpostList") or {} do
 					local row = C.row(list, Theme.size(50), { LayoutOrder = i })
-					C.label(
-						row,
-						Loc.t(o.locKey),
-						{
-							Size = UDim2.new(0.55, 0, 1, 0),
-							LayoutOrder = C.order(1),
-							Font = Theme.font(true),
-							TextColor3 = o.unlocked and Theme.text() or Theme.Color.TextDim,
-						}
-					)
+					C.label(row, Loc.t(o.locKey), {
+						Size = UDim2.new(0.55, 0, 1, 0),
+						LayoutOrder = C.order(1),
+						Font = Theme.font(true),
+						TextColor3 = o.unlocked and Theme.text() or Theme.Color.TextDim,
+					})
 					if o.unlocked then
 						C.button(row, Loc.t("travel.go"), function()
 							local ok, why = Net.invoke("Travel", o.id)
@@ -49,15 +41,11 @@ return function(ctx: any)
 							end
 						end, { Size = UDim2.fromOffset(120, 34), LayoutOrder = C.order(2) })
 					else
-						C.label(
-							row,
-							Loc.t("outpost.locked"),
-							{
-								Size = UDim2.new(0.35, 0, 1, 0),
-								LayoutOrder = C.order(2),
-								TextColor3 = Theme.Color.Red,
-							}
-						)
+						C.label(row, Loc.t("outpost.locked"), {
+							Size = UDim2.new(0.35, 0, 1, 0),
+							LayoutOrder = C.order(2),
+							TextColor3 = Theme.Color.Red,
+						})
 					end
 				end
 			end,

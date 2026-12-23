@@ -51,17 +51,12 @@ function ZoneG.build(parent: Instance, origin: Vector3)
 		}
 	)
 	local r = ex.reservoir
-	local water = B.part(
-		zone,
-		Vector3.new(r[3], 0.6, r[4]),
-		o * CFrame.new(r[1], d.height - 8, r[2]),
-		{
-			name = "Reservoir",
-			color = Color3.fromRGB(40, 60, 70),
-			mat = Enum.Material.Glass,
-			canCollide = false,
-		}
-	)
+	local water = B.part(zone, Vector3.new(r[3], 0.6, r[4]), o * CFrame.new(r[1], d.height - 8, r[2]), {
+		name = "Reservoir",
+		color = Color3.fromRGB(40, 60, 70),
+		mat = Enum.Material.Glass,
+		canCollide = false,
+	})
 	water.Transparency = 0.2
 	-- stairs up the dam's downstream side
 	for i = 0, 19 do

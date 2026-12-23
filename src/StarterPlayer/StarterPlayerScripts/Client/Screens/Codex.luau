@@ -24,28 +24,20 @@ return function(ctx: any)
 						list,
 						{ Size = UDim2.new(1, -8, 0, Theme.size(unlocked and 74 or 40)), LayoutOrder = i }
 					)
-					C.label(
-						row,
-						unlocked and Loc.t(e.titleKey) or Loc.t("codex.locked"),
-						{
-							Position = UDim2.fromOffset(10, 4),
-							Size = UDim2.new(1, -20, 0, 26),
-							Font = Theme.font(true),
-							TextSize = Theme.size(16),
-							TextColor3 = unlocked and Theme.Color.Amber or Theme.Color.TextDim,
-						}
-					)
+					C.label(row, unlocked and Loc.t(e.titleKey) or Loc.t("codex.locked"), {
+						Position = UDim2.fromOffset(10, 4),
+						Size = UDim2.new(1, -20, 0, 26),
+						Font = Theme.font(true),
+						TextSize = Theme.size(16),
+						TextColor3 = unlocked and Theme.Color.Amber or Theme.Color.TextDim,
+					})
 					if unlocked then
-						C.label(
-							row,
-							Loc.t(e.textKey),
-							{
-								Position = UDim2.fromOffset(10, 30),
-								Size = UDim2.new(1, -20, 1, -34),
-								TextSize = Theme.size(14),
-								TextColor3 = Theme.Color.TextDim,
-							}
-						)
+						C.label(row, Loc.t(e.textKey), {
+							Position = UDim2.fromOffset(10, 30),
+							Size = UDim2.new(1, -20, 1, -34),
+							TextSize = Theme.size(14),
+							TextColor3 = Theme.Color.TextDim,
+						})
 					end
 				end
 			end,

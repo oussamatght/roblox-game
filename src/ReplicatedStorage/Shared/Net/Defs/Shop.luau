@@ -14,7 +14,13 @@ return {
 		rate = 3,
 		burst = 5,
 		check = function(shopId: any, offerId: any, slot: any)
-			return V.id(shopId) and V.id(offerId) and (slot == nil or table.find({ "primary", "secondary", "melee", "slot4", "slot5", "slot6" }, slot) ~= nil)
+			return V.id(shopId)
+				and V.id(offerId)
+				and (
+					slot == nil
+					or table.find({ "primary", "secondary", "melee", "slot4", "slot5", "slot6" }, slot)
+						~= nil
+				)
 		end,
 	},
 	ShopSell = {

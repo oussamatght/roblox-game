@@ -31,16 +31,13 @@ return function(t)
 		t.near(sum.pos.Y, -1.5, 1e-6, "layers add with weight")
 		local cf = VMAnim.gunCFrame(m)
 		t.ok(cf.LookVector.Y > 0.4, "positive pitch lifts the muzzle")
-		local arm = VMAnim.armCFrame(
-			{
-				pos = Vector3.zero,
-				rot = Vector3.zero,
-				arm = Vector3.new(60, 0, 0),
-				apos = Vector3.zero,
-				mag = 0,
-			},
-			Vector3.new(0, 0, 1)
-		)
+		local arm = VMAnim.armCFrame({
+			pos = Vector3.zero,
+			rot = Vector3.zero,
+			arm = Vector3.new(60, 0, 0),
+			apos = Vector3.zero,
+			mag = 0,
+		}, Vector3.new(0, 0, 1))
 		local hand = arm * Vector3.new(0, 0, -1) -- a hand in front of the shoulder
 		t.ok(hand.Y < -0.5, "arm swing drops the hand")
 	end)

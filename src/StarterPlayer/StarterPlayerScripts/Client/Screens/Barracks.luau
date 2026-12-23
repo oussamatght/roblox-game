@@ -44,33 +44,24 @@ local function skillsTab(content: Frame, rebuild: () -> ())
 	table.sort(classes)
 	local top = C.row(list, Theme.size(44), { LayoutOrder = 0 })
 	for i, id in classes do
-		C.button(
-			top,
-			Loc.t(cfg.classes[id].nameKey),
-			function()
-				local ok, why = Net.invoke("SkillChoose", id)
-				status(msg, ok == true, why)
-				if ok then
-					rebuild()
-				end
-			end,
-			{
-				Size = UDim2.fromOffset(110, 34),
-				LayoutOrder = C.order(i),
-				BackgroundColor3 = id == st.class and Theme.Color.Green or nil,
-			}
-		)
+		C.button(top, Loc.t(cfg.classes[id].nameKey), function()
+			local ok, why = Net.invoke("SkillChoose", id)
+			status(msg, ok == true, why)
+			if ok then
+				rebuild()
+			end
+		end, {
+			Size = UDim2.fromOffset(110, 34),
+			LayoutOrder = C.order(i),
+			BackgroundColor3 = id == st.class and Theme.Color.Green or nil,
+		})
 	end
-	C.label(
-		list,
-		Loc.t("skill.points", { n = st.points }),
-		{
-			Size = UDim2.new(1, 0, 0, 28),
-			LayoutOrder = 1,
-			Font = Theme.font(true),
-			TextColor3 = Theme.Color.Amber,
-		}
-	)
+	C.label(list, Loc.t("skill.points", { n = st.points }), {
+		Size = UDim2.new(1, 0, 0, 28),
+		LayoutOrder = 1,
+		Font = Theme.font(true),
+		TextColor3 = Theme.Color.Amber,
+	})
 	local cls = cfg.classes[st.class]
 	for b, branch in cls.branches do
 		local row = C.row(list, Theme.size(50), { LayoutOrder = 1 + b })
@@ -82,22 +73,17 @@ local function skillsTab(content: Frame, rebuild: () -> ())
 		for t = 1, cfg.tiers do
 			local node = st.class .. "." .. branch.id .. "." .. t
 			local have = st.unlocked[node] == true
-			local btn = C.button(
-				row,
-				have and "●" or tostring(cfg.nodes[node].cost),
-				function()
-					local ok, why = Net.invoke("SkillUnlock", node)
-					status(msg, ok == true, why)
-					if ok then
-						rebuild()
-					end
-				end,
-				{
-					Size = UDim2.fromOffset(44, 34),
-					LayoutOrder = C.order(1 + t),
-					BackgroundColor3 = have and Theme.Color.Green or nil,
-				}
-			)
+			local btn = C.button(row, have and "●" or tostring(cfg.nodes[node].cost), function()
+				local ok, why = Net.invoke("SkillUnlock", node)
+				status(msg, ok == true, why)
+				if ok then
+					rebuild()
+				end
+			end, {
+				Size = UDim2.fromOffset(44, 34),
+				LayoutOrder = C.order(1 + t),
+				BackgroundColor3 = have and Theme.Color.Green or nil,
+			})
 			C.tooltip(btn, function()
 				return Loc.t(
 					"skill." .. branch.id .. ".d",
@@ -189,16 +175,12 @@ local function achievementsTab(content: Frame)
 			done += 1
 		end
 	end
-	C.label(
-		list,
-		Loc.t("ach.progress", { c = done, n = #rows }),
-		{
-			Size = UDim2.new(1, 0, 0, 28),
-			LayoutOrder = 0,
-			Font = Theme.font(true),
-			TextColor3 = Theme.Color.Amber,
-		}
-	)
+	C.label(list, Loc.t("ach.progress", { c = done, n = #rows }), {
+		Size = UDim2.new(1, 0, 0, 28),
+		LayoutOrder = 0,
+		Font = Theme.font(true),
+		TextColor3 = Theme.Color.Amber,
+	})
 	-- unlocked first, then by completion
 	table.sort(rows, function(a, b)
 		if (a.at ~= nil) ~= (b.at ~= nil) then
@@ -208,16 +190,12 @@ local function achievementsTab(content: Frame)
 	end)
 	for i, a in rows do
 		local row = C.row(list, Theme.size(48), { LayoutOrder = i })
-		C.label(
-			row,
-			Loc.t("ach." .. a.id),
-			{
-				Size = UDim2.new(0.3, 0, 1, 0),
-				LayoutOrder = C.order(1),
-				Font = Theme.font(true),
-				TextColor3 = a.at and Theme.Color.Amber or Theme.text(),
-			}
-		)
+		C.label(row, Loc.t("ach." .. a.id), {
+			Size = UDim2.new(0.3, 0, 1, 0),
+			LayoutOrder = C.order(1),
+			Font = Theme.font(true),
+			TextColor3 = a.at and Theme.Color.Amber or Theme.text(),
+		})
 		C.label(
 			row,
 			Loc.t("ach." .. a.id .. ".d"),
@@ -261,15 +239,11 @@ local function leaderboardTab(content: Frame, rebuild: () -> (), board: string)
 		end
 		for i, r in rows do
 			local row = C.row(list, Theme.size(36), { LayoutOrder = i })
-			C.label(
-				row,
-				string.format("#%d  %s", i, r.name),
-				{
-					Size = UDim2.new(0.6, 0, 1, 0),
-					LayoutOrder = C.order(1),
-					TextColor3 = i <= 3 and Theme.Color.Amber or Theme.text(),
-				}
-			)
+			C.label(row, string.format("#%d  %s", i, r.name), {
+				Size = UDim2.new(0.6, 0, 1, 0),
+				LayoutOrder = C.order(1),
+				TextColor3 = i <= 3 and Theme.Color.Amber or Theme.text(),
+			})
 			C.label(
 				row,
 				tostring(r.value),

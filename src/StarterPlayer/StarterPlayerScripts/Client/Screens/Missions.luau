@@ -30,16 +30,13 @@ local function objectiveLine(o: any): string
 	elseif o.kind == "interact" and type(o.objId) == "string" and string.sub(o.objId, 1, 7) == "Descend" then
 		key = "obj.descend"
 	end
-	return Loc.t(
-		key,
-		{
-			c = 0,
-			n = o.n or 1,
-			poi = o.poi or "",
-			boss = o.boss and ("zombie." .. o.boss) or "",
-			npc = o.npc or "",
-		}
-	)
+	return Loc.t(key, {
+		c = 0,
+		n = o.n or 1,
+		poi = o.poi or "",
+		boss = o.boss and ("zombie." .. o.boss) or "",
+		npc = o.npc or "",
+	})
 end
 
 -- Briefing: story line, objectives, rewards, rules; Accept starts the mission.
@@ -61,15 +58,12 @@ local function briefing(content: Frame, ctx: any, id: string, back: () -> ())
 		end
 		return C.label(list, text, o)
 	end
-	line(
-		Loc.t(b.nameKey) .. (b.main and ("  •  " .. Loc.t("brief.main")) or ""),
-		{
-			Font = Theme.font(true),
-			TextSize = Theme.size(20),
-			TextColor3 = Theme.Color.Amber,
-			Size = UDim2.new(1, 0, 0, Theme.size(30)),
-		}
-	)
+	line(Loc.t(b.nameKey) .. (b.main and ("  •  " .. Loc.t("brief.main")) or ""), {
+		Font = Theme.font(true),
+		TextSize = Theme.size(20),
+		TextColor3 = Theme.Color.Amber,
+		Size = UDim2.new(1, 0, 0, Theme.size(30)),
+	})
 	line(Loc.t(b.descKey), { TextColor3 = Theme.Color.TextDim, Size = UDim2.new(1, 0, 0, Theme.size(40)) })
 	if b.briefKey then
 		line(
@@ -131,15 +125,11 @@ return function(ctx: any)
 					end
 					if state.retry then
 						local row = C.row(list, Theme.size(52), { LayoutOrder = 0 })
-						C.label(
-							row,
-							Loc.t("mission.retryRow", { name = state.retry.nameKey }),
-							{
-								Size = UDim2.new(0.62, 0, 1, 0),
-								LayoutOrder = C.order(1),
-								TextColor3 = Theme.Color.Red,
-							}
-						)
+						C.label(row, Loc.t("mission.retryRow", { name = state.retry.nameKey }), {
+							Size = UDim2.new(0.62, 0, 1, 0),
+							LayoutOrder = C.order(1),
+							TextColor3 = Theme.Color.Red,
+						})
 						C.button(row, Loc.t("mission.retry"), function()
 							Net.invoke("MissionStart", state.retry.id)
 							ctx.close()
@@ -149,15 +139,11 @@ return function(ctx: any)
 						local row = C.row(list, Theme.size(64), { LayoutOrder = i })
 						local info =
 							C.frame(row, { Size = UDim2.new(0.62, 0, 1, 0), LayoutOrder = C.order(1) })
-						C.label(
-							info,
-							Loc.t(m.nameKey),
-							{
-								Size = UDim2.new(1, 0, 0.5, 0),
-								Font = Theme.font(true),
-								TextSize = Theme.size(16),
-							}
-						)
+						C.label(info, Loc.t(m.nameKey), {
+							Size = UDim2.new(1, 0, 0.5, 0),
+							Font = Theme.font(true),
+							TextSize = Theme.size(16),
+						})
 						local status = m.canStart and ""
 							or ("  •  " .. Loc.t("mission.reason." .. tostring(m.reason)))
 						C.label(
@@ -210,15 +196,11 @@ return function(ctx: any)
 						local row = C.row(list, Theme.size(68), { LayoutOrder = i })
 						local info =
 							C.frame(row, { Size = UDim2.new(0.6, 0, 1, 0), LayoutOrder = C.order(1) })
-						C.label(
-							info,
-							Loc.t(u.nameKey) .. string.format("  [%d/%d]", u.tier, u.max),
-							{
-								Size = UDim2.new(1, 0, 0.45, 0),
-								Font = Theme.font(true),
-								TextSize = Theme.size(16),
-							}
-						)
+						C.label(info, Loc.t(u.nameKey) .. string.format("  [%d/%d]", u.tier, u.max), {
+							Size = UDim2.new(1, 0, 0.45, 0),
+							Font = Theme.font(true),
+							TextSize = Theme.size(16),
+						})
 						C.label(
 							info,
 							Loc.t(u.descKey) .. (u.cost and ("  •  " .. costText(u.cost)) or ""),

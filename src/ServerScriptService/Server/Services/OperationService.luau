@@ -110,21 +110,18 @@ function Ops:Start()
 		local out = {}
 		for _, a in Ops.active() do
 			local op = a.op
-			table.insert(
-				out,
-				{
-					id = op.id,
-					kind = op.kind,
-					zone = op.zone,
-					n = op.n,
-					progress = prof.ops.progress[op.id] or 0,
-					claimed = prof.ops.claimed[op.id] == true,
-					credits = op.credits,
-					xp = op.xp,
-					tokens = op.tokens,
-					weekly = string.sub(op.id, 1, 2) == "w_",
-				}
-			)
+			table.insert(out, {
+				id = op.id,
+				kind = op.kind,
+				zone = op.zone,
+				n = op.n,
+				progress = prof.ops.progress[op.id] or 0,
+				claimed = prof.ops.claimed[op.id] == true,
+				credits = op.credits,
+				xp = op.xp,
+				tokens = op.tokens,
+				weekly = string.sub(op.id, 1, 2) == "w_",
+			})
 		end
 		return out
 	end)

@@ -20,18 +20,13 @@ local function vis(
 	name: string?,
 	attach: BasePart?
 ): Part
-	local p = B.part(
-		ctx.m,
-		size,
-		ctx.chassis.CFrame * rel,
-		{
-			name = name or "Panel",
-			color = color or ctx.body,
-			mat = mat or M.Metal,
-			canCollide = false,
-			anchored = false,
-		}
-	)
+	local p = B.part(ctx.m, size, ctx.chassis.CFrame * rel, {
+		name = name or "Panel",
+		color = color or ctx.body,
+		mat = mat or M.Metal,
+		canCollide = false,
+		anchored = false,
+	})
 	p.Massless = true
 	if not color then
 		p:SetAttribute("Paint", true) -- body-coloured panel: repainted by V.paint (Phase E5 paint jobs)
@@ -100,34 +95,24 @@ local function motor(name: string, p0: BasePart, p1: BasePart): Motor6D
 end
 
 local function wheel(ctx: Ctx, i: number, rel: CFrame, radius: number, width: number)
-	local w = B.part(
-		ctx.m,
-		Vector3.new(width, radius * 2, radius * 2),
-		ctx.chassis.CFrame * rel,
-		{
-			name = "Wheel" .. i,
-			color = C.Black,
-			mat = M.Fabric,
-			shape = Enum.PartType.Cylinder,
-			canCollide = false,
-			anchored = false,
-		}
-	)
+	local w = B.part(ctx.m, Vector3.new(width, radius * 2, radius * 2), ctx.chassis.CFrame * rel, {
+		name = "Wheel" .. i,
+		color = C.Black,
+		mat = M.Fabric,
+		shape = Enum.PartType.Cylinder,
+		canCollide = false,
+		anchored = false,
+	})
 	w.Massless = true
 	motor("Wheel" .. i, ctx.chassis, w)
-	local hub = B.part(
-		ctx.m,
-		Vector3.new(width + 0.1, radius, radius),
-		w.CFrame,
-		{
-			name = "Hub",
-			color = C.DarkSteel,
-			mat = M.Metal,
-			shape = Enum.PartType.Cylinder,
-			canCollide = false,
-			anchored = false,
-		}
-	)
+	local hub = B.part(ctx.m, Vector3.new(width + 0.1, radius, radius), w.CFrame, {
+		name = "Hub",
+		color = C.DarkSteel,
+		mat = M.Metal,
+		shape = Enum.PartType.Cylinder,
+		canCollide = false,
+		anchored = false,
+	})
 	hub.Massless = true
 	B.weld(w, hub)
 end
@@ -874,18 +859,13 @@ local function ballv(
 	mat: Enum.Material?,
 	name: string?
 ): Part
-	local p = B.ball(
-		ctx.m,
-		size,
-		ctx.chassis.CFrame * rel,
-		{
-			name = name or "Nose",
-			color = color or ctx.body,
-			mat = mat or M.Metal,
-			canCollide = false,
-			anchored = false,
-		}
-	)
+	local p = B.ball(ctx.m, size, ctx.chassis.CFrame * rel, {
+		name = name or "Nose",
+		color = color or ctx.body,
+		mat = mat or M.Metal,
+		canCollide = false,
+		anchored = false,
+	})
 	p.Massless = true
 	B.weld(ctx.chassis, p)
 	return p
@@ -919,19 +899,14 @@ local function zcyl(
 end
 
 local function prop(ctx: Ctx, i: number, rel: CFrame, radius: number, blades: number)
-	local hub = B.part(
-		ctx.m,
-		Vector3.new(0.9, 0.9, 0.9),
-		ctx.chassis.CFrame * rel,
-		{
-			name = "PropHub" .. i,
-			color = C.DarkSteel,
-			mat = M.Metal,
-			shape = Enum.PartType.Ball,
-			canCollide = false,
-			anchored = false,
-		}
-	)
+	local hub = B.part(ctx.m, Vector3.new(0.9, 0.9, 0.9), ctx.chassis.CFrame * rel, {
+		name = "PropHub" .. i,
+		color = C.DarkSteel,
+		mat = M.Metal,
+		shape = Enum.PartType.Ball,
+		canCollide = false,
+		anchored = false,
+	})
 	hub.Massless = true
 	motor("Prop" .. i, ctx.chassis, hub)
 	for k = 0, blades - 1 do

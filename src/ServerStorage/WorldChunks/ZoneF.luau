@@ -124,17 +124,12 @@ local function themeProps(f: Folder, cf: CFrame, theme: string, fac: any)
 		Layout.interact(f, cf * CFrame.new(50, 3, -55), "CryoReader", "puzzle.reader", 1)
 	elseif theme == "containment" then
 		for i = 1, 6 do
-			B.part(
-				f,
-				Vector3.new(14, 12, 0.4),
-				cf * CFrame.new(-45 + (i - 1) * 18, 6, 40),
-				{
-					name = "CellGlass",
-					color = Color3.fromRGB(150, 190, 200),
-					mat = Enum.Material.Glass,
-					transparency = 0.6,
-				}
-			)
+			B.part(f, Vector3.new(14, 12, 0.4), cf * CFrame.new(-45 + (i - 1) * 18, 6, 40), {
+				name = "CellGlass",
+				color = Color3.fromRGB(150, 190, 200),
+				mat = Enum.Material.Glass,
+				transparency = 0.6,
+			})
 		end
 		for i = 1, fac.breakers do
 			local p = Layout.interact(

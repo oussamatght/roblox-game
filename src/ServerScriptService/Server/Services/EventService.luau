@@ -287,15 +287,12 @@ function Events.trigger(id: string): boolean
 		{ id = id, def = def, pos = pos, endsAt = os.clock() + def.duration, cleanup = {}, participants = {} }
 	current = ev
 	table.insert(ev.cleanup, run[id](pos, def))
-	Net.fireAll(
-		"EventState",
-		{
-			id = id,
-			nameKey = def.nameKey,
-			pos = def.radius and pos or nil,
-			endsAt = Workspace:GetServerTimeNow() + def.duration,
-		}
-	)
+	Net.fireAll("EventState", {
+		id = id,
+		nameKey = def.nameKey,
+		pos = def.radius and pos or nil,
+		endsAt = Workspace:GetServerTimeNow() + def.duration,
+	})
 	Events.Started:Fire(id, pos)
 	return true
 end

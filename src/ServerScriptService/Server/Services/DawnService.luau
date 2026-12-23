@@ -68,15 +68,11 @@ end
 local function push(run: Run)
 	for _, p in run.players do
 		if p.Parent then
-			Net.fire(
-				p,
-				"DawnState",
-				{
-					wave = run.wave,
-					nextIn = math.max(0, run.nextWave - os.clock()),
-					modifier = run.modifier.locKey,
-				}
-			)
+			Net.fire(p, "DawnState", {
+				wave = run.wave,
+				nextIn = math.max(0, run.nextWave - os.clock()),
+				modifier = run.modifier.locKey,
+			})
 		end
 	end
 end

@@ -74,16 +74,13 @@ function Ach:Start()
 		local c, out = ctx(), {}
 		for _, def in Config.get("Achievements").list do
 			local v, n = Rules.value(prof, def, c)
-			table.insert(
-				out,
-				{
-					id = def.id,
-					value = math.min(v, n),
-					target = n,
-					at = prof.achievements[def.id],
-					credits = def.credits,
-				}
-			)
+			table.insert(out, {
+				id = def.id,
+				value = math.min(v, n),
+				target = n,
+				at = prof.achievements[def.id],
+				credits = def.credits,
+			})
 		end
 		return out
 	end)
