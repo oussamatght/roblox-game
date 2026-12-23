@@ -3029,4 +3029,6 @@ return {
 	["touch.map"] = "CARTE",
 	["touch.bag"] = "SAC",
 	["touch.missions"] = "MISSIONS",
+	["test.cooldown"] = "Attends {s} s avant de recommencer.",
+	["test.weaponHintPublic"] = "Touche une arme pour la prendre en main tout de suite (elle va dans le bon emplacement). Essai gratuit : elle n'est pas ajoutée à tes armes sauvegardées.",
 }

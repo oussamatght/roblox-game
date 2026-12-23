@@ -3029,4 +3029,6 @@ return {
 	["touch.map"] = "MAP",
 	["touch.bag"] = "BAG",
 	["touch.missions"] = "TASKS",
+	["test.cooldown"] = "Wait {s}s before using that again.",
+	["test.weaponHintPublic"] = "Tap a weapon to put it in your hands now (it fills the right slot). Free to try: it is not added to your saved weapons.",
 }

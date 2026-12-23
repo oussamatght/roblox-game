@@ -64,3 +64,12 @@
   touch cluster, row, wallet, ammo, weapon bar and guide line; main menu fits; Map page opens and fits.
 - PC (no device): menu column back, no touch buttons, weapon bar as before. Unit tests 283/283, no client errors.
 - E45 walk fix (Device Simulator, Samsung Galaxy A06): holding the thumbstick forward 2.5 s moved the character 47 studs (z 150 -> 103).
+
+## E46 (2026-12-23)
+- Offline only: stylua, selene (0 errors), static_check, check_utf8, validate.ps1 ALL GATES PASSED, rojo build OK.
+  New spec PublicTest46.spec (public commands limited to weapon/vehicle/ammo with cooldowns; names for every vehicle
+  and weapon). Not run in Studio yet (Studio not connected).
+- To test: Studio cannot show the public panel (Studio players are admins). Set Balance.adminIds empty and, in
+  AdminService.allowed, temporarily return false, or test on the live server with a non-admin account: the TEST
+  button shows 2 tabs (Vehicles, Weapons); a vehicle spawns and seats you; a weapon goes in your hands; pressing the
+  same vehicle twice within 8 s shows the "Wait" message; /money etc. do nothing.

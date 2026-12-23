@@ -1,6 +1,8 @@
 --!strict
 -- Phase E15: tester tools on the client. Only for players the server marks "Tester" (Studio, or Balance.adminIds);
 -- the server re-checks every command, so this is convenience, not security.
+-- E46: every other player ("PublicTester", Config/PublicTest) gets the same TEST button / F8 with the vehicles and
+-- weapons tabs only (no chat commands).
 --   * TEST button under the minimap and the F8 key open the Test panel (Screens/TestPanel)
 --   * chat commands (Logic/TestCommands; TextChatService here, legacy chat via the server): /test /car /tank /heli /plane /vehicle <id> /weapon <id> /allweapons
 --     /money [n] /xp [n] /heal /god /goto <zone|place> /mission <id> /skip /day /night /zombies [n] /clear /help
@@ -68,7 +70,8 @@ function TP:Start()
 	local me = Players.LocalPlayer
 	local gui: ScreenGui? = nil
 	local function apply()
-		local on = me:GetAttribute("Tester") == true
+		local tester = me:GetAttribute("Tester") == true
+		local on = tester or me:GetAttribute("PublicTester") == true
 		if on and not gui then
 			local g = Instance.new("ScreenGui")
 			g.Name, g.ResetOnSpawn, g.DisplayOrder = "TestButton", false, 4
@@ -105,7 +108,9 @@ function TP:Start()
 				end
 				return Enum.ContextActionResult.Sink
 			end, false, Enum.KeyCode.F8)
-			makeChatCommands()
+			if tester then
+				makeChatCommands()
+			end
 		elseif not on and gui then
 			gui:Destroy()
 			gui = nil
@@ -113,6 +118,7 @@ function TP:Start()
 		end
 	end
 	me:GetAttributeChangedSignal("Tester"):Connect(apply)
+	me:GetAttributeChangedSignal("PublicTester"):Connect(apply)
 	me:GetAttributeChangedSignal("TestPanelOpen"):Connect(function()
 		if gui then
 			openPanel(me:GetAttribute("TestPanelWord") :: string?)

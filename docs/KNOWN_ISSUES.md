@@ -334,3 +334,12 @@
 - The "New here?" hint toast shows for 8 s over the touch row on phones.
 - Full-screen pages (Map, Inventory…) on phones: the Map was checked (fits, Roblox's top-left buttons cover a corner
   of the map); the other pages were not each checked on the phone.
+
+## E46
+- The public TEST panel was NOT tested in Studio: Studio was not connected to the tools when it was built. Only the
+  static checks, unit-spec file, lint and Rojo build ran. Test it before publishing (see TESTING.md, E46).
+- Balance: free weapons and vehicles for everyone skip the shop / unlock progression (owner's choice, see DECISIONS).
+  A free tank or jet can be spawned anywhere, also in boss fights and defend missions.
+- The phone camera fix (thumbstick no longer turns the camera) is not yet re-checked in the Device Simulator or on a
+  real phone.
+- The button still reads "TEST (F8)" on phones, where there is no F8 key.

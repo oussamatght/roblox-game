@@ -2,6 +2,8 @@
 
 How to test TASK FORCE ECHO in Roblox Studio: what to click, and the commands that skip the slow parts.
 Test tools only work in Studio, or for user ids listed in `Config/Balance.adminIds`. The server checks every command.
+E46: every other player (live servers too) gets the TEST button with only the **Vehicles** and **Weapons** tabs
+(any vehicle, any weapon in hand, Full ammo; short cooldowns). Turn that off with `Config/PublicTest.enabled = false`.
 
 ## 0. Start
 1. Run `rojo serve default.project.json` in the project folder, then press **Connect** in the Rojo plugin in Studio.

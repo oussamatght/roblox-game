@@ -619,3 +619,12 @@
 - Main menu on short screens: stays under Roblox's top bar, buttons after Deploy two per row, the hint/tagline hide
   when it still does not fit (the title was cut off).
 - Phones: walking works. The first-person camera called Humanoid:Move every frame with the keyboard/gamepad intent (zero on a phone), which erased the Roblox thumbstick; on touch it now leaves the humanoid to the thumbstick when no key/stick is pressed.
+
+## 2026-12-23 (E46, TEST button for everyone)
+- Every player gets the TEST button (under the minimap, F8 on PC) on live servers too: the Vehicles tab spawns any of
+  the 15 vehicles next to you (MARGARET added to the list) and seats you; the Weapons tab puts any weapon in your hands
+  (not saved to your weapons) plus a Full ammo button. New Config/PublicTest: open commands weapon / vehicle / ammo
+  with per-player cooldowns (1 s / 8 s / 15 s), checked on the server.
+- Admins / Studio keep the full panel (money, XP, god, worlds, missions, own-all, chat commands).
+- Phones: the camera no longer turns while you walk with the thumbstick (touches on the left 40% of the screen are
+  not used for looking: Config/Interface.touch.lookStartX; the mouse delta is ignored on touch).

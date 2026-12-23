@@ -50,6 +50,9 @@ return {
 			slotWidth = 66, -- HUD weapon bar slots (102 on PC)
 			barShift = -60, -- weapon bar moved left of centre, clear of the right thumb cluster
 			textSize = 13,
+			-- a touch must start right of this share of the screen width to turn the camera (the left side is the
+			-- movement thumbstick's)
+			lookStartX = 0.4,
 		},
 		-- E36 (owner: "I don't have a bar to go to my pages"): always-visible menu bar under the wallet, top right.
 		-- action = the Controls action whose key is shown next to the label (nil: no key)

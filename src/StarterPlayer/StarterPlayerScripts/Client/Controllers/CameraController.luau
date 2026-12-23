@@ -2,6 +2,7 @@
 -- Custom first-person camera (CameraType Scriptable): mouse/gamepad/touch look, ADS FOV + sensitivity scaling,
 -- recoil that pushes real aim up and partially recovers, camera shake, aim-assist nudge.
 local Profile = require(game:GetService("ReplicatedStorage").Shared.Util.Profile)
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -233,10 +234,17 @@ function Cam:Start()
 			pitch = 0
 		end
 	end)
-	-- touch look: any touch that starts outside GUI and on the right 60% of the screen
+	-- touch look: a touch that starts outside GUI and on the right part of the screen
+	-- E45 (owner: "when I walk I also turn my head"): the side was never checked, so the thumbstick finger also
+	-- turned the camera; touches starting left of Config/Interface.touch.lookStartX (share of the width) are the
+	-- thumbstick's and never look
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.UserInputType == Enum.UserInputType.Touch and not processed and not touchId then
-			touchId = input
+			local cam = Workspace.CurrentCamera
+			local startX = Config.get("Interface").touch.lookStartX
+			if cam and input.Position.X >= cam.ViewportSize.X * startX then
+				touchId = input
+			end
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
@@ -290,7 +298,11 @@ function Cam:Start()
 			end
 			if not uiOpen and hum.Health > 0 then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-				local d = UserInputService:GetMouseDelta()
+				-- E45: on touch the look comes only from the right-side look touch (a drag on the thumbstick could
+				-- also report a mouse delta and turn the head while walking)
+				local d = if UserInputService.PreferredInput == Enum.PreferredInput.Touch
+					then Vector2.zero
+					else UserInputService:GetMouseDelta()
 				local k = 0.0022 * sensitivity * fovScale
 				local inv = invertY and -1 or 1
 				yaw -= d.X * k

@@ -283,3 +283,11 @@
   signal) instead of "TouchEnabled and not KeyboardEnabled", and follows changes live. On phones the top-right menu
   column is replaced by a row of 4 (Menu, Map, Bag, Missions); Profile, Squad, Settings and How to play are reached
   from Menu.
+- 2026-12-23 (E46): Owner chose "everyone, no limits" for the TEST button: any player can spawn any vehicle and hold
+  any weapon anywhere, for free, on live servers. This reverses E34/E38 (free fleet and yard Studio-only) for the
+  panel only; testFleet / testYard stay studioOnly. Limits kept on purpose: only weapon / vehicle / ammo commands are
+  public (Config/PublicTest), each with a server cooldown; a held test weapon is not added to the saved inventory;
+  one test vehicle per player (the previous one is removed); money, XP, god mode, own-all, teleports and missions
+  stay admin / Studio. To close it again: Config/PublicTest.enabled = false.
+- 2026-12-23 (E46): Phone look: touches that start on the left 40% of the screen (the Roblox thumbstick side) never
+  turn the camera (Interface.touch.lookStartX = 0.4).

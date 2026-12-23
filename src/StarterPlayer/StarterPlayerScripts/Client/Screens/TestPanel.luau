@@ -3,6 +3,9 @@
 -- test step: free vehicles of every kind, any weapon, money / XP / god mode, teleport to any world, start any mission,
 -- skip objectives, time of day, zombies. Every button sends the same Admin command as the chat commands
 -- (docs/PLAYTEST.md); the result comes back as a toast.
+-- E46: every other player ("PublicTester", Config/PublicTest) gets only the Vehicles and Weapons tabs: any vehicle,
+-- any weapon in hand, full ammo. No yard, no "own every weapon", no money / world / mission tools.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local C = require(Shared.UI.Components)
@@ -72,18 +75,38 @@ local function note(parent: Instance, text: string, order: number)
 end
 
 return function(ctx: any)
-	C.tabs(ctx.root, {
+	local full = Players.LocalPlayer:GetAttribute("Tester") == true
+	local tabs = {
 		{
 			label = Loc.t("test.tab.vehicles"),
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
 				note(list, Loc.t("test.vehicleHint"), 1)
 				local g = grid(list, 2, 200)
+				local listed: { [string]: boolean } = {}
 				for i, v in VEHICLES do
+					listed[v[2]] = true
 					button(g, Loc.t("veh." .. v[2]), i, function()
 						admin("vehicle", v[1])
 						ctx.close()
 					end)
+				end
+				-- E46: and every other vehicle in Config (any vehicle, e.g. MARGARET), by id
+				local extra = {}
+				for id in Config.get("Vehicles").vehicles do
+					if not listed[id] then
+						table.insert(extra, id)
+					end
+				end
+				table.sort(extra)
+				for i, id in extra do
+					button(g, Loc.t("veh." .. id), #VEHICLES + i, function()
+						admin("vehicle", id)
+						ctx.close()
+					end)
+				end
+				if not full then
+					return
 				end
 				heading(list, Loc.t("poi.testYard"), 3)
 				note(list, Loc.t("test.yardHint"), 4)
@@ -97,10 +120,15 @@ return function(ctx: any)
 			label = Loc.t("test.tab.weapons"),
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
-				note(list, Loc.t("test.weaponHint"), 1)
+				note(list, Loc.t(if full then "test.weaponHint" else "test.weaponHintPublic"), 1)
 				local top = grid(list, 2, 220)
-				button(top, Loc.t("test.allWeapons"), 1, function()
-					admin("allweapons")
+				if full then
+					button(top, Loc.t("test.allWeapons"), 1, function()
+						admin("allweapons")
+					end, Theme.Color.Amber)
+				end
+				button(top, Loc.t("test.ammo"), 2, function()
+					admin("ammo")
 				end, Theme.Color.Amber)
 				local weapons = Config.get("Weapons")
 				for ci, cls in CLASSES do
@@ -274,5 +302,9 @@ return function(ctx: any)
 				note(list, Loc.t("test.help.chat"), 1)
 			end,
 		},
-	})
+	}
+	if not full then
+		tabs = { tabs[1], tabs[2] }
+	end
+	C.tabs(ctx.root, tabs)
 end

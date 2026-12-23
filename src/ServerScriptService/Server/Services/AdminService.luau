@@ -761,10 +761,34 @@ commands.heal = function(p)
 	return "ok"
 end
 
+-- E46: the commands every player may use (Config/PublicTest), with a per-player cooldown; vehicle aliases (car,
+-- tank ...) count as "vehicle". Returns the cooldown key, or nil when the command is admin-only.
+local publicLast: { [Player]: { [string]: number } } = {}
+local function publicKey(cmd: any): string?
+	local pt = Config.get("PublicTest")
+	if not pt.enabled or type(cmd) ~= "string" then
+		return nil
+	end
+	local key = if VEHICLE_ALIAS[cmd] then "vehicle" else cmd
+	return if pt.commands[key] then key else nil
+end
+
 local function run(player: Player, cmd: any, a: any, b: any)
 	if not allowed(player) then
-		log:warn("%s tried admin command %s", player.Name, tostring(cmd))
-		return
+		local key = publicKey(cmd)
+		if not key then
+			log:warn("%s tried admin command %s", player.Name, tostring(cmd))
+			return
+		end
+		local last = publicLast[player] or {}
+		publicLast[player] = last
+		local now = os.clock()
+		local wait = Config.get("PublicTest").commands[key :: string] - (now - (last[key :: string] or -1e9))
+		if wait > 0 then
+			Net.fire(player, "Notify", "test.cooldown", { s = math.ceil(wait) })
+			return
+		end
+		last[key :: string] = now
 	end
 	local fn = commands[cmd]
 	if fn then
@@ -781,6 +805,8 @@ function Admin:Start()
 	-- Phase E15: testers (Studio, or Balance.adminIds) get the Test panel and the chat commands on their client
 	local function mark(p: Player)
 		p:SetAttribute("Tester", allowed(p))
+		-- E46: everyone else gets the weapons / vehicles part of the Test panel (Config/PublicTest)
+		p:SetAttribute("PublicTester", not allowed(p) and Config.get("PublicTest").enabled)
 	end
 	Players.PlayerAdded:Connect(mark)
 	for _, p in Players:GetPlayers() do
@@ -788,6 +814,7 @@ function Admin:Start()
 	end
 	Players.PlayerRemoving:Connect(function(p)
 		godSaved[p] = nil
+		publicLast[p] = nil
 	end)
 	Net.on("Admin", run)
 	-- Phase E15: legacy-chat places have no TextChatCommands, so read tester chat lines here (Logic/TestCommands).
