@@ -542,8 +542,13 @@ local function spawnEscort(run: Run, o: any)
 	local Npc = require(game:GetService("ServerStorage").ModelFactory.Npc)
 	local Palette = require(game:GetService("ServerStorage").ModelFactory.Palette)
 	local pos = ground(at + Vector3.new(4, 0, 4))
-	local m, hum =
-		Npc.walker(Workspace, CFrame.new(pos), "Escort", Palette.Color[nd.color] or Palette.Color.Khaki)
+	local m, hum = Npc.walker(
+		Workspace,
+		CFrame.new(pos),
+		"Escort",
+		Palette.Color[nd.color] or Palette.Color.Khaki,
+		o.npc or "survivor"
+	)
 	hum.WalkSpeed = nd.speed
 	m:SetAttribute("Escort", o.npc or "survivor")
 	m:SetAttribute("Health", 1)

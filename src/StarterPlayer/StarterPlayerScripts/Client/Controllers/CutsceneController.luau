@@ -21,6 +21,7 @@ local Theme = require(Shared.UI.Theme)
 local C = require(Shared.UI.Components)
 local Voice = require(Shared.UI.Voice)
 local Resident = require(Shared.Models.Resident)
+local MangaPage = require(Shared.UI.MangaPage)
 
 local CS = {}
 CS.Deps = { "CameraController", "UIController", "MainMenuController", "InputController" }
@@ -56,6 +57,7 @@ type Shot = {
 	title: string?,
 	caption: string?,
 	voice: string?, -- loc key of the spoken line (Config/Voices)
+	page: string?, -- E54: a manga page (Config/Manga) instead of a camera shot
 	shake: number,
 	fx: { Fx },
 	actors: { ActorSpec },
@@ -137,7 +139,21 @@ local function expand(def: any, ctx: Ctx, depth: number?): { Shot }
 		return fx, actors
 	end
 	for _, shot in def.shots do
-		if shot.card then
+		if shot.page then
+			table.insert(out, {
+				card = true, -- no camera, no set
+				page = shot.page,
+				from = Vector3.zero,
+				to = Vector3.zero,
+				look = Vector3.zero,
+				t = shot.t,
+				line = "",
+				shake = 0,
+				fx = {},
+				actors = {},
+				fall = false,
+			})
+		elseif shot.card then
 			table.insert(out, {
 				card = true,
 				from = Vector3.zero,
@@ -844,7 +860,24 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 			table.insert(spokenKeys, s.voice)
 		end
 	end
+	local pages: { string } = {}
+	for _, s in shots do
+		if s.page then
+			table.insert(pages, s.page)
+			for _, p in Config.get("Manga").pages[s.page].panels do
+				table.insert(spokenKeys, p.line)
+			end
+		end
+	end
+	MangaPage.prepare(pages)
 	Voice.prepare(spokenKeys)
+	-- hold any key for 1 s: fills the bar, true when it is full
+	local function skipStep(dt: number): boolean
+		held = holding and held + dt or 0
+		local fill = skipBar:FindFirstChild("Fill") :: Frame
+		fill.Size = UDim2.fromScale(math.clamp(held, 0, 1), 1)
+		return held >= 1
+	end
 	-- load the first places before the film starts
 	for i = 1, math.min(2, #shots) do
 		if not shots[i].card then
@@ -861,6 +894,10 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 				streamAround(shots[j].to)
 				break
 			end
+		end
+		if shot.page then
+			skipped = MangaPage.play(shot.page, skipStep, skipLbl)
+			continue
 		end
 		card.Visible = shot.card
 		if shot.card then
@@ -927,9 +964,7 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 				local fout = math.clamp(1 - (length - el) / film.fade, 0, 1)
 				black.BackgroundTransparency = 1 - math.max(fin, fout)
 			end
-			held = holding and held + dt or 0
-			(skipBar:FindFirstChild("Fill") :: Frame).Size = UDim2.fromScale(math.clamp(held, 0, 1), 1)
-			if held >= 1 then
+			if skipStep(dt) then
 				skipped = true
 				break
 			end

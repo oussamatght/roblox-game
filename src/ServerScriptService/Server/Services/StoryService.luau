@@ -23,6 +23,7 @@ Story.Deps = {
 	"WorldService",
 	"DialogueService",
 	"ZombieService",
+	"MangaService", -- its first film plays before the intro
 }
 
 local data, playerSvc, missions, economy, dialogue, zombies: any
@@ -81,12 +82,24 @@ local function ground(pos: Vector3): Vector3
 	return hit and hit.Position or pos
 end
 
+-- beside the door, in front of the building (E54: a fixed 18 studs put two of them on the roofs)
+local function doorSpot(facility: string, at: Vector3): Vector3
+	local art = Config.get("Story").npcArt
+	local depth = 0
+	for _, f in Config.get("Fort").facilities do
+		if f.id == facility then
+			depth = f.d
+		end
+	end
+	return at + Vector3.new(art.besideDoor, 0, depth / 2 + art.beforeDoor)
+end
+
 local function spawnNpcs()
 	local story = Config.get("Story")
 	for id, n in story.npcs do
 		local at = Pois.get(n.facility)
 		if at then
-			local pos = ground(at + Vector3.new(6, 0, 18))
+			local pos = ground(doorSpot(n.facility, at))
 			local model = Npc.build(
 				folder(),
 				CFrame.new(pos) * CFrame.Angles(0, math.rad(180), 0),

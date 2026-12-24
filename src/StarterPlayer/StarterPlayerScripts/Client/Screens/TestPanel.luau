@@ -366,6 +366,20 @@ return function(ctx: any)
 				end
 			end,
 		},
+		{ -- E54: every manga film
+			label = Loc.t("test.tab.manga"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.mangaHint"), 1)
+				local g = grid(list, 2, 170)
+				for i, film in Config.get("Manga").order do
+					button(g, Loc.t("manga.t." .. film), i, function()
+						admin("cs", "manga_" .. film)
+						ctx.close()
+					end)
+				end
+			end,
+		},
 		{
 			label = Loc.t("test.tab.help"),
 			build = function(content: Frame)

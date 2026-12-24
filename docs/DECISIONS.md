@@ -325,3 +325,9 @@
 - 2026-12-24 (E53): A tube shotgun's reload time now depends on the missing shells (0.42 s each). A full tube is slower than
   the old 0.55 s for everything, topping up one shell is quick.
 - 2026-12-24 (E53): The sleeve is a second, reversed copy of the arm mesh, because generated sleeves came out as jackets.
+- 2026-12-24 (E54): "Videos with manga characters" are animated manga pages drawn by the game itself. Roblox videos need a
+  separate upload and review, cannot be translated and cannot be skipped line by line.
+- 2026-12-24 (E54): The drawings are made from photos of our own 3D models, so the story shows the same people as the game
+  and copies nobody's characters.
+- 2026-12-24 (E54): `DataService.Loaded` and `PlayerService.Ready` replay for services that connect later, instead of making
+  every service check for players who are already there.

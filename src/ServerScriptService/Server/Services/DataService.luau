@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Shared = ReplicatedStorage.Shared
 local Logger = require(Shared.Util.Logger)
 local Signal = require(Shared.Util.Signal)
+local ReplaySignal = require(Shared.Util.ReplaySignal)
 local Config = require(Shared.Config)
 local ProfileSchema = require(Shared.Logic.ProfileSchema)
 local Table = require(Shared.Util.Table)
@@ -17,7 +18,7 @@ local ProfileStore = require(script.Parent.Parent.Lib.ProfileStore)
 local log = Logger.new("DataService")
 local Data = {}
 Data.Deps = {}
-Data.Loaded = Signal.new() -- (player, profile, isTemporary)
+Data.Loaded = ReplaySignal.new() -- (player, profile, isTemporary); services that start later hear of it too
 Data.Unloading = Signal.new() -- (player)
 
 local STORE_NAME = "TaskForceEcho_Profiles_v1"
@@ -123,6 +124,7 @@ local function onLeave(player: Player)
 		return
 	end
 	Data.Unloading:Fire(player)
+	Data.Loaded:Forget(player)
 	profiles[player] = nil
 	saveSoonAt[player] = nil
 	if store and not temporary[player] then

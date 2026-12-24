@@ -46,6 +46,27 @@ data.npcs = {
 		barks = { "bark.tanaka" },
 	},
 }
+-- Phase E54: 3D bodies of people who stand in the world (ServerStorage/ArtLibrary/Creatures). bodies = NPC id -> body;
+-- rules = { name pattern, body } for everybody else; height in studs
+data.npcArt = {
+	height = 5.8,
+	besideDoor = 6, -- where the Fort's people stand: studs beside the door and in front of the building
+	beforeDoor = 4,
+	bodies = {
+		voss = "Voss",
+		anvil = "Anvil",
+		wrench = "Wrench",
+		okafor = "Okafor",
+		tanaka = "Tanaka",
+		kessler = "Kessler",
+		pilot = "Tanaka",
+		medic = "Okafor",
+		survivor = "Ally",
+		Trader_Armory = "EchoOperator",
+		Trader_Workshop = "EchoOperator",
+	},
+	rules = { { "^Survivor", "Ally" }, { "^Trader_", "Ally" } },
+}
 -- radio lines per mission: { speaker, key, seconds }
 data.radio = {
 	lost_signal = { start = { "voss", "r.lost_signal.start" }, done = { "signal", "r.lost_signal.done" } },
@@ -2107,10 +2128,31 @@ data.cutscenes.egg_all = {
 	},
 }
 
+-- Phase E54: every manga film (Config/Manga) is the cutscene manga_<film>, so the film player, its protection, the
+-- Story menu and the test command treat it like any other film.
+do
+	local Manga = require(script.Parent.Parent.Logic.Manga)
+	local manga = require(script.Parent.Manga).data
+	for film, f in manga.films do
+		local shots = {}
+		for _, id in f.pages do
+			table.insert(shots, { page = id, t = Manga.pageLength(manga.look, manga.pages[id]) })
+		end
+		data.cutscenes["manga_" .. film] = { music = f.music, shots = shots }
+	end
+end
+
 return {
 	schema = {
 		chapters = "table",
 		npcs = "table",
+		npcArt = {
+			height = "number",
+			besideDoor = "number",
+			beforeDoor = "number",
+			bodies = "table",
+			rules = "table",
+		},
 		radio = "table",
 		cutscenes = "table",
 		collectibles = "table",

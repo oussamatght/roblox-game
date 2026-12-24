@@ -56,11 +56,20 @@ return function(ctx: any)
 		end
 	end
 	row(1, Loc.t("story.prologue"), { { "intro", "story.film.intro" } })
+	-- E54: the manga films, four to a row
+	local order = Config.get("Manga").order
+	for i = 1, #order, 4 do
+		local films = {}
+		for j = i, math.min(i + 3, #order) do
+			table.insert(films, { "manga_" .. order[j], "manga.t." .. order[j] })
+		end
+		row(2, Loc.t("story.manga"), films)
+	end
 	local camp = Config.get("Campaign")
 	for n = 1, camp.finalWorld do -- E29: the game ends at world 18, whose last boss is the final boss
 		local w = eco[n]
 		local boss = if n == camp.finalWorld then camp.finalBoss else w.boss
-		row(n + 1, string.format("%02d  %s", n, Loc.t(w.nameKey)), {
+		row(n + 2, string.format("%02d  %s", n, Loc.t(w.nameKey)), {
 			{ "world_" .. n, "story.film.chapter" },
 			{ "boss_" .. boss, "story.film.boss" },
 			{ "down_" .. boss, "story.film.down" },

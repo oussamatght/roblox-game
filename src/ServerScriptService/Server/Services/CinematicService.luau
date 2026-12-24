@@ -97,6 +97,17 @@ function Cine.play(p: Player, id: string, anchor: Vector3?, subject: string?, sc
 	Net.fire(p, "Cutscene", id, anchor, subject, scale, opts)
 end
 
+-- E54: a manga film of the story (Config/Manga), once per player. `again` plays a seen one too.
+function Cine.manga(p: Player, film: string, again: boolean?): boolean
+	local id = "manga_" .. film
+	if not Config.get("Story").cutscenes[id] or (seen(p, id) and not again) then
+		return false
+	end
+	markSeen(p, id)
+	Cine.play(p, id)
+	return true
+end
+
 -- E24: the completion film of world n (after a boss_down scene, which the client plays first)
 function Cine.victory(p: Player, world: number)
 	local id = "victory_" .. world
@@ -108,6 +119,10 @@ function Cine.victory(p: Player, world: number)
 		if p.Parent and root then
 			markSeen(p, id)
 			Cine.play(p, id, root.Position, nil, 1, { world = world })
+			local last = Config.get("Manga").victories[world]
+			if last then
+				Cine.manga(p, last)
+			end
 		end
 	end)
 end
@@ -167,6 +182,8 @@ local function replay(p: Player, key: string): (boolean, string?)
 	local bossId = string.match(key, "^boss_(.+)$") or string.match(key, "^down_(.+)$")
 	if key == "intro" then
 		Cine.play(p, "intro")
+	elseif scenes[key] and string.match(key, "^manga_") then
+		Cine.play(p, key)
 	elseif world and scenes[key] then
 		Cine.play(p, key, root.Position, nil, 1, { world = world, replay = true })
 	elseif bossId and Config.get("Zombies")[bossId] then

@@ -713,3 +713,16 @@
 - **Motion**: breathing, steps, strafe drag, landing dip and a curved raise to the sights; all calm down while aiming.
 - **Reload**: magazines fall to the ground. Tube shotguns load one shell at a time and only the missing ones; the server
   uses the same time (Logic/Ammo.reloadTime).
+
+## 2026-12-24: E54 manga story films
+- **11 manga films** (Config/Manga, MangaPage): the story is told on inked pages with panels, speech bubbles and sound
+  words. 25 drawings made from photos of our own characters, bosses and places (`tools/manga`).
+- They play for a new player before the intro, after six story missions, before each ending and after world 18. Hold the
+  skip key to skip. You are protected while one plays. Each one plays by itself once; all can be watched again under Story.
+- Lines in English, French and Arabic. In Arabic the pages read from right to left.
+- **3D people**: Voss, Kessler, Tanaka, Okafor, Anvil, Wrench and the ECHO operator have real bodies in the Fort, on
+  missions and as traders. They stand at their doors; Voss and Wrench used to stand on the roofs.
+- **Fix**: the first player on a new server was ready before the world was built, and 11 services never heard of it: no intro
+  film, and level, credits, skills, base upgrades, leaderboard stats and the earned ending were not applied on joining.
+  Services that start late now hear of players who are already there (Util/ReplaySignal).
+- TEST panel: Manga tab. Admin: `cs manga_<film>`.

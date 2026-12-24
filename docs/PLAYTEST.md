@@ -447,3 +447,10 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 3. Kestrel: take off, turn, land. A normal landing must not damage it.
 4. Riot-8: fire two shells, reload: two shells go in, not eight. Fire during the reload.
 5. AR-X: aim, walk while aiming, sprint, reload. Do the hands stay on the gun? Try phone and gamepad too.
+
+## E54 quick check
+1. F8 > Manga: play every film. Can you read all lines in time? Try Settings > Arabic and French too.
+2. Hold the skip key: one hold ends the film. Try it on a phone and with a gamepad.
+3. Finish "First Horde": the landing film plays once. Play the mission again: no film.
+4. Story screen: the films you have seen can be watched again.
+5. Walk through the Fort: Voss, Anvil, Wrench, Okafor and Tanaka stand at their doors.

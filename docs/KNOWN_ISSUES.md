@@ -384,3 +384,11 @@
 - Photographed in first person: Hornet, Riot-8, AR-X, T-9, Lancer, P-9, the knife and the lamp. The other weapons use the
   same arm and were not looked at one by one.
 - Not tested: how driving and the gun motion feel by hand, phone and gamepad, passengers with a second player.
+
+## E54
+- Watched live: origin, landing, kessler, margaret, signal and gate in English, origin and landing in Arabic. Not watched
+  live: wings, cure, seal, burn and final (their drawings were checked), and every film in French.
+- Checked by script: a new player gets the opening film and then the intro, both can be skipped; first_horde plays its film
+  once and not a second time.
+- People with a 3D body have no walking animation. An escorted person glides.
+- Not tested: a film with two players, phone and gamepad skip.

@@ -704,3 +704,80 @@ All of them loaded in Studio on 2026-12-24.
 | Model | Part | Mesh | Texture | Status |
 |---|---|---|---|---|
 | Props/ArmGlove | body_geom | 129025548029637 | 106709922706666 | generated |
+
+## E54 people (Roblox Studio generate_mesh, owned by the Studio account)
+| Model | Part | Mesh | Texture | Status |
+|---|---|---|---|---|
+| Creatures/Anvil | head | 80011456504884 | 116925871523631 | generated |
+| Creatures/Anvil | torso | 107713061231119 | 70696350306928 | generated |
+| Creatures/Anvil | left arm | 125032927714758 | 132747648594077 | generated |
+| Creatures/Anvil | right arm | 94102240195245 | 107656369311325 | generated |
+| Creatures/Anvil | left leg | 117559044230361 | 116919335238531 | generated |
+| Creatures/Anvil | right leg | 101678544102313 | 94454509243457 | generated |
+| Creatures/EchoOperator | head | 110677122435198 | 125026192667872 | generated |
+| Creatures/EchoOperator | torso | 103463753718648 | 110718880040205 | generated |
+| Creatures/EchoOperator | left arm | 138944506655273 | 116860647799988 | generated |
+| Creatures/EchoOperator | right arm | 98957654498032 | 89664930242361 | generated |
+| Creatures/EchoOperator | left leg | 76882841888089 | 112728973187295 | generated |
+| Creatures/EchoOperator | right leg | 111163504328865 | 99964734520968 | generated |
+| Creatures/Kessler | head | 136249109940540 | 107799495139767 | generated |
+| Creatures/Kessler | torso | 92315523032006 | 136885022139198 | generated |
+| Creatures/Kessler | left arm | 86597234386681 | 77825748766458 | generated |
+| Creatures/Kessler | right arm | 118382643627575 | 89113864532984 | generated |
+| Creatures/Kessler | left leg | 78370248786416 | 135544015798484 | generated |
+| Creatures/Kessler | right leg | 121336017308074 | 120130130307128 | generated |
+| Creatures/Okafor | head | 79082388543180 | 126546430909340 | generated |
+| Creatures/Okafor | torso | 103259332129455 | 127283290131108 | generated |
+| Creatures/Okafor | left arm | 130962051156869 | 84095119053819 | generated |
+| Creatures/Okafor | right arm | 107841003588545 | 137941154825157 | generated |
+| Creatures/Okafor | left leg | 116154572399770 | 103635807741037 | generated |
+| Creatures/Okafor | right leg | 90028286960834 | 83101664007656 | generated |
+| Creatures/Tanaka | head | 135379939469999 | 127174296659266 | generated |
+| Creatures/Tanaka | torso | 123930112708998 | 80554831039839 | generated |
+| Creatures/Tanaka | left arm | 86023479840273 | 78441597080338 | generated |
+| Creatures/Tanaka | right arm | 81268603404297 | 80174864988244 | generated |
+| Creatures/Tanaka | left leg | 92800144704458 | 80645254397206 | generated |
+| Creatures/Tanaka | right leg | 70402415586168 | 82569560626640 | generated |
+| Creatures/Voss | head | 97261388466631 | 95486197224462 | generated |
+| Creatures/Voss | torso | 80987156111985 | 108029146387096 | generated |
+| Creatures/Voss | left arm | 117652387733550 | 89191090194146 | generated |
+| Creatures/Voss | right arm | 139472571821824 | 104565021910696 | generated |
+| Creatures/Voss | left leg | 95789251392833 | 74730553696615 | generated |
+| Creatures/Voss | right leg | 140283259317478 | 123108095536954 | generated |
+| Creatures/Wrench | head | 73533905376669 | 114199709379939 | generated |
+| Creatures/Wrench | torso | 97693448564179 | 110259553157360 | generated |
+| Creatures/Wrench | left arm | 100817540812455 | 140227895045719 | generated |
+| Creatures/Wrench | right arm | 84771652514663 | 117486288066078 | generated |
+| Creatures/Wrench | left leg | 85223295833823 | 77713849173946 | generated |
+| Creatures/Wrench | right leg | 105120911178762 | 136841274063346 | generated |
+
+## E54 manga drawings (made with tools/manga, uploaded by Roblox Studio to the Studio account)
+Every drawing is an ink and screentone version of a photo of our own models, taken in Studio (`assets/manga/photos`).
+
+| Drawing | Image | Status |
+|---|---|---|
+| assets/manga/aegis.png | 102358601094057 | uploaded |
+| assets/manga/aim.png | 72396956438868 | uploaded |
+| assets/manga/burn.png | 114409127104814 | uploaded |
+| assets/manga/cure.png | 113585165060857 | uploaded |
+| assets/manga/echo.png | 77822927253131 | uploaded |
+| assets/manga/group.png | 138210357864291 | uploaded |
+| assets/manga/halv.png | 96186906364111 | uploaded |
+| assets/manga/halv2.png | 128209920033638 | uploaded |
+| assets/manga/heli.png | 73595799341324 | uploaded |
+| assets/manga/horde.png | 79759424948058 | uploaded |
+| assets/manga/kess.png | 103108070374703 | uploaded |
+| assets/manga/kess2.png | 79734234903259 | uploaded |
+| assets/manga/lena.png | 80444032593501 | uploaded |
+| assets/manga/lenaface.png | 94675837238569 | uploaded |
+| assets/manga/okafor.png | 105192395704536 | uploaded |
+| assets/manga/proto.png | 113444839982974 | uploaded |
+| assets/manga/save.png | 131336245393627 | uploaded |
+| assets/manga/seal.png | 139126660270747 | uploaded |
+| assets/manga/signal.png | 107760467173885 | uploaded |
+| assets/manga/squad.png | 129889714999686 | uploaded |
+| assets/manga/tanaka.png | 105974663026255 | uploaded |
+| assets/manga/tank.png | 99914200895553 | uploaded |
+| assets/manga/umbra.png | 94343720647179 | uploaded |
+| assets/manga/voss.png | 129742437712136 | uploaded |
+| assets/manga/wrench.png | 117736296789906 | uploaded |

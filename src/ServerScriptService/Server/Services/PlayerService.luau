@@ -4,13 +4,14 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net.Server)
-local Signal = require(Shared.Util.Signal)
+local ReplaySignal = require(Shared.Util.ReplaySignal)
 local Table = require(Shared.Util.Table)
 local Config = require(Shared.Config)
 
 local PlayerService = {}
 PlayerService.Deps = { "DataService" }
-PlayerService.Ready = Signal.new() -- (player, profile) profile loaded AND client booted
+-- (player, profile) profile loaded AND client booted; services that connect later hear of players already ready
+PlayerService.Ready = ReplaySignal.new()
 local data: any
 local clientReady: { [Player]: boolean } = {}
 local profileReady: { [Player]: boolean } = {}
@@ -78,6 +79,7 @@ function PlayerService:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		clientReady[p], profileReady[p] = nil, nil
+		PlayerService.Ready:Forget(p)
 	end)
 end
 
