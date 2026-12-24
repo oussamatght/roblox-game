@@ -111,8 +111,8 @@ local data = {
 					{ t = 1 },
 				},
 			},
-			reload = { keys = rifleReload },
-			reloadEmpty = { keys = rifleEmpty },
+			reload = { keys = rifleReload, beats = { { 0.6, 1 } }, drop = true },
+			reloadEmpty = { keys = rifleEmpty, beats = { { 0.52, 1 }, { 0.82, 0.8 } }, drop = true },
 			inspect = {
 				seconds = 2.6,
 				keys = {
@@ -134,8 +134,8 @@ local data = {
 					{ t = 1 },
 				},
 			},
-			reload = { keys = pistolReload },
-			reloadEmpty = { keys = pistolEmpty },
+			reload = { keys = pistolReload, beats = { { 0.64, 0.8 } }, drop = true },
+			reloadEmpty = { keys = pistolEmpty, beats = { { 0.56, 0.8 }, { 0.82, 0.7 } }, drop = true },
 			inspect = {
 				seconds = 2.2,
 				keys = {
@@ -158,8 +158,14 @@ local data = {
 					{ t = 1 },
 				},
 			},
-			reload = { keys = shellLoop(false) },
-			reloadEmpty = { keys = shellLoop(true) },
+			reload = {
+				keys = shellLoop(false),
+				beats = { { 0.25, 0.4 }, { 0.46, 0.4 }, { 0.67, 0.4 }, { 0.88, 0.4 } },
+			},
+			reloadEmpty = {
+				keys = shellLoop(true),
+				beats = { { 0.23, 0.4 }, { 0.41, 0.4 }, { 0.59, 0.4 }, { 0.77, 0.4 }, { 0.94, 0.9 } },
+			},
 			inspect = {
 				seconds = 2.6,
 				keys = {
@@ -174,6 +180,7 @@ local data = {
 			fire = {
 				seconds = 0.5,
 				delay = 0.1,
+				beats = { { 0.42, 0.5 }, { 0.75, 0.6 } },
 				keys = {
 					{ t = 0 },
 					{ t = 0.4, pos = { 0, 0, 0.04 }, rot = { 4, 0, 2 }, apos = { 0, 0, 0.22 } },
@@ -191,8 +198,16 @@ local data = {
 					{ t = 1 },
 				},
 			},
-			reload = { keys = sniperReload },
-			reloadEmpty = { keys = sniperReload },
+			reload = {
+				keys = sniperReload,
+				beats = { { 0.18, 0.5 }, { 0.64, 1 }, { 0.88, 0.8 } },
+				drop = true,
+			},
+			reloadEmpty = {
+				keys = sniperReload,
+				beats = { { 0.18, 0.5 }, { 0.64, 1 }, { 0.88, 0.8 } },
+				drop = true,
+			},
 			inspect = {
 				seconds = 2.6,
 				keys = {
@@ -207,6 +222,7 @@ local data = {
 			fire = {
 				seconds = 0.75,
 				delay = 0.15,
+				beats = { { 0.45, 0.4 }, { 0.72, 0.6 } },
 				keys = {
 					{ t = 0 },
 					{ t = 0.2, pos = { 0.04, 0, 0.04 }, rot = { 4, 8, -25 } },
@@ -281,6 +297,40 @@ local data = {
 	melee = { fraction = 0.9, min = 0.35, max = 0.7, comboReset = 1.2 },
 	-- fire actions play weaker while aiming down sights
 	adsWeight = 0.45,
+	-- E53: shell-by-shell loading (Logic/VMAnim.shells builds the clip for the number of shells missing)
+	shells = {
+		pos = { -0.02, -0.06, 0.05 },
+		rot = { 9, 10, 40 },
+		push = { -0.02, -0.04, 0.04 },
+		pushRot = { 11, 10, 42 },
+		down = { 38, 0, 0 },
+		up = { 7, 6, 0 },
+		rack = { 0, -0.02, 0.05 },
+		rackRot = { 5, 2, 6 },
+		stroke = { 0, 0, 0.22 },
+		beat = 0.4,
+	},
+	-- E53: small motions of the held gun (Logic/GunFeel). Studs and degrees; `aimed` = share left behind the sights
+	feel = {
+		raise = { dip = 0.05, back = 0.04, roll = -7 },
+		breath = { rate = 1.5, rise = 0.006, side = 0.004, pitch = 0.45, aimed = 0.18 },
+		walk = { side = 0.026, rise = 0.016, pitch = 0.5, yaw = 0.7, roll = 1.6, aimed = 0.14 },
+		drag = {
+			side = 0.035,
+			back = 0.03,
+			roll = 4.5,
+			fall = 0.0032,
+			fallMax = 0.1,
+			fallPitch = 0.12,
+			aimed = 0.25,
+		},
+		runSpeed = 22, -- studs/s that count as a full run
+		follow = 8, -- how fast the gun follows the body
+		land = 0.012, -- push down per stud/s of a landing
+		beat = 0.55, -- push of a seated magazine or a closing bolt
+		viewRoll = 0.05, -- share of the gun's roll in a clip that the head follows
+		drop = { at = 0.24, speed = 3, seconds = 3 }, -- the empty magazine falls out of the gun
+	},
 	-- the fresh magazine / shell shown in the support hand
 	props = {
 		magColor = { 40, 42, 46 },
@@ -303,6 +353,8 @@ return {
 		melee = "table",
 		adsWeight = "number",
 		props = "table",
+		feel = "table",
+		shells = "table",
 	},
 	data = data,
 }

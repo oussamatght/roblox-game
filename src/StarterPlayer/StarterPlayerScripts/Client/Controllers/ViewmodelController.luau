@@ -13,6 +13,9 @@ local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Config = require(ReplicatedStorage.Shared.Config)
 local MeshTint = require(ReplicatedStorage.Shared.Util.MeshTint)
 local VMAnim = require(ReplicatedStorage.Shared.Logic.VMAnim)
+local GunFeel = require(ReplicatedStorage.Shared.Logic.GunFeel)
+local Debris = game:GetService("Debris")
+local ContentProvider = game:GetService("ContentProvider")
 
 local VM = {}
 VM.Deps = { "CameraController" }
@@ -33,10 +36,20 @@ local recoil = Spring.new(160, 15, Vector3.zero) -- x = pitch, y = up, z = back
 local aim = 0
 local scoped = false -- E30: looking through a magnified scope (ScopeController): the gun leaves the screen
 local bobT = 0
+-- E53 body motion the gun answers to (Logic/GunFeel)
+local body = { side = 0, ahead = 0, fall = 0, walk = 0, air = false }
 local sprinting = false
 -- E19 animation state
 local VA = Config.get("ViewmodelAnim")
-type Clip = { keys: { any }, start: number, length: number, delay: number }
+type Clip = {
+	keys: { any },
+	start: number,
+	length: number,
+	delay: number,
+	beats: { any }?, -- E53: moments that jolt the gun
+	drop: boolean?, -- the old magazine falls out
+	at: number, -- progress of the last frame
+}
 local mainClip: Clip? = nil -- equip / reload / inspect / melee swing
 local actionClip: Clip? = nil -- pump / bolt after a shot
 local animSet = "rifle"
@@ -47,6 +60,8 @@ local meleeIndex, lastSwing = 0, 0
 local leftParts: { BasePart } = {}
 local leftRel: { CFrame } = {}
 local leftShoulder = Vector3.zero
+local leftRig: any = nil -- E53: 3D support arm: re-aimed every frame from a shoulder that stays with the body
+local leftHandAt = Vector3.zero
 local magPart: BasePart? = nil
 
 -- Phase E14: hold pose, arms and colours come from Config/Viewmodel (see its header for the coordinate frame).
@@ -153,9 +168,81 @@ local function glove(parent: Instance, name: string, at: Vector3, along: Vector3
 	return palm
 end
 
+-- E53: the 3D forearm with its gloved hand closed around the grip (right) or under the handguard (left), and a sleeve on
+-- to the off-screen shoulder. False while the model has not arrived from the server (the simple arm is drawn then).
+type ArmRig = { mesh: BasePart, sleeve: BasePart?, side: number }
+local lastRig: ArmRig? = nil -- the arm built last
+
+-- where the forearm and the sleeve go for a hand and a shoulder in the same space
+local function meshPose(
+	side: number,
+	shoulder: Vector3,
+	hand: Vector3,
+	along: Vector3,
+	up: Vector3
+): (CFrame?, CFrame?)
+	local cfg = ARMS.mesh
+	local dir = (hand - shoulder).Unit
+	-- the palm faces the gun: from the right for the firing hand, from below for the support hand
+	local back
+	if side > 0 then
+		local right = along:Cross(up)
+		back = right - dir * right:Dot(dir)
+	else
+		back = along:Cross(dir)
+	end
+	if back.Magnitude < 0.05 then
+		return nil, nil
+	end
+	back = back.Unit
+	local rot = CFrame.fromMatrix(Vector3.zero, dir:Cross(back), dir, back)
+	local mesh = CFrame.new(hand) * rot * CFrame.new(-v3(cfg.grip) * cfg.length)
+	local cut = mesh.Position - dir * (cfg.length * (0.5 - cfg.overlap))
+	return mesh, CFrame.new(cut - dir * ARMS.reach * 0.5) * rot * CFrame.Angles(math.pi, 0, 0)
+end
+
+local function meshArm(
+	parent: Model,
+	tag: string,
+	side: number,
+	shoulder: Vector3,
+	hand: Vector3,
+	along: Vector3,
+	up: Vector3
+): boolean
+	local src = ReplicatedStorage:FindFirstChild("HandArmModel")
+	if not src or not src:IsA("BasePart") then
+		return false
+	end
+	local cfg = ARMS.mesh
+	local meshCF, sleeveCF = meshPose(side, shoulder, hand, along, up)
+	if not meshCF or not sleeveCF then
+		return false
+	end
+	local p = src:Clone()
+	p.Name, p.Anchored, p.CastShadow = tag .. "ArmMesh", true, false
+	p.Size = src.Size * (cfg.length / src.Size.Y)
+	p.CFrame = meshCF
+	p.Parent = parent
+	-- the sleeve goes on: the same mesh turned round, sleeve to sleeve, its hand end far off the screen
+	local upper = src:Clone()
+	upper.Name, upper.Anchored, upper.CastShadow = tag .. "UpperArm", true, false
+	upper.Size = Vector3.new(p.Size.X, ARMS.reach, p.Size.Z)
+	upper.Parent = parent
+	upper.CFrame = sleeveCF
+	lastRig = { mesh = p, sleeve = upper, side = side }
+	-- where the hand is, for the magazine it carries
+	local mark = newPart(parent, tag .. "Point")
+	mark.Size, mark.Transparency, mark.CFrame = Vector3.one * 0.05, 1, CFrame.new(hand)
+	return true
+end
+
 -- a full arm: sleeve from an off-screen shoulder to the elbow, forearm to a cuff ring, glove on the grip point
 local function arm(parent: Model, side: number, shoulder: Vector3, hand: Vector3, along: Vector3, up: Vector3)
 	local tag = side > 0 and "Right" or "Left"
+	if meshArm(parent, tag, side, shoulder, hand, along, up) then
+		return
+	end
 	local mid = (shoulder + hand) * 0.5
 	local outward = up:Cross(along).Unit * side
 	local elbow = mid - up * ARMS.elbowDrop + outward * ARMS.elbowOut
@@ -236,6 +323,9 @@ local function play(clipDef: any, length: number?): Clip?
 		start = os.clock(),
 		length = length or clipDef.seconds or 1,
 		delay = clipDef.delay or 0,
+		beats = clipDef.beats,
+		drop = clipDef.drop,
+		at = 0,
 	}
 end
 
@@ -256,6 +346,7 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 	current = prefab
 	fireRpm = rpm or fireRpm
 	leftGone = 0
+	leftRig, lastRig = nil, nil
 	table.clear(leftParts)
 	table.clear(leftRel)
 	magPart = nil
@@ -314,11 +405,12 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 		hipRoot = (cam and solveHip(cam.ViewportSize, solvedFov, cls, boreAboveGrip, mz))
 			or CFrame.new(0.55, -0.35, -0.6) * CFrame.new(-anchor)
 		-- ADS: the top-centre of the gun's rear end sits just under the eye, the gun pointing straight ahead
-		adsRoot = CFrame.new(0, -HOLD.adsDrop, HOLD.adsRear) * CFrame.new(-anchor)
+		local rear = cls.adsRear or HOLD.adsRear -- E53: pistols are held out at arm's length
+		adsRoot = CFrame.new(0, -HOLD.adsDrop, rear) * CFrame.new(-anchor)
 		-- E30: with a sight fitted, aiming looks through it (its dot / ring / eyepiece on the eye line)
 		local sight = namedPoint(m, root, { "Att_Dot", "Att_HoloRing", "Att_ScopeEye", "Att_ThermalScreen" })
 		if sight then
-			adsRoot = CFrame.new(0, 0, HOLD.adsRear) * CFrame.new(-Vector3.new(sight.X, sight.Y, anchor.Z))
+			adsRoot = CFrame.new(0, 0, rear) * CFrame.new(-Vector3.new(sight.X, sight.Y, anchor.Z))
 		end
 	end
 	-- build the arms in root space from camera-space shoulders (at the hip pose)
@@ -360,7 +452,9 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 			)
 		end
 		arm(m, 1, rShoulder, world(grip), along, up)
+		lastRig = nil
 		arm(m, -1, lShoulder, world(fore), along, up)
+		leftRig, leftHandAt = lastRig, fore
 	end
 	-- E19: the support arm is posed on its own (it swings at the shoulder during reloads); remember its parts in
 	-- gun space, and give it a fresh magazine (or a shotgun shell) that shows only while the clip says so
@@ -373,7 +467,7 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 			if d:IsA("BasePart") and string.sub(d.Name, 1, 4) == "Left" then
 				table.insert(leftParts, d)
 				table.insert(leftRel, root.CFrame:ToObjectSpace(d.CFrame))
-				if d.Name == "LeftHand" then
+				if d.Name == "LeftHand" or d.Name == "LeftPoint" then
 					handAt = root.CFrame:PointToObjectSpace(d.Position)
 				end
 			end
@@ -439,8 +533,15 @@ function VM.setSprinting(on: boolean)
 end
 
 -- empty = the magazine was empty (the clip adds the charging handle / slide / pump)
-function VM.playReload(duration: number, empty: boolean?)
+-- shells (E53) = how many go in one by one; 0 or nil = a magazine
+function VM.playReload(duration: number, empty: boolean?, shells: number?)
 	local c = clips()
+	if shells and shells > 0 then
+		local keys, beats = VMAnim.shells(VA.shells, shells, empty == true)
+		mainClip = play({ keys = keys, beats = beats }, duration)
+		actionClip = nil
+		return
+	end
 	mainClip = play(if empty then c.reloadEmpty or c.reload else c.reload, duration)
 	actionClip = nil
 end
@@ -471,7 +572,40 @@ function VM.hasWeapon(): boolean
 	return muzzle ~= nil
 end
 
+-- E53: the empty magazine leaves the gun and falls to the ground (only on this screen)
+local function dropMagazine()
+	local mag, m = magPart, model
+	local root = m and m.PrimaryPart
+	if not mag or not root then
+		return
+	end
+	local src = (m :: Model):FindFirstChild("Magazine")
+	local p = Instance.new("Part")
+	p.Name = "SpentMagazine"
+	p.Size, p.Color, p.Material = mag.Size, mag.Color, mag.Material
+	p.CFrame = if src and src:IsA("BasePart")
+		then src.CFrame
+		else root.CFrame * CFrame.new(0, -mag.Size.Y, -0.1)
+	p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
+	p.AssemblyLinearVelocity = root.CFrame:VectorToWorldSpace(Vector3.new(-0.3, -1, 0)) * VA.feel.drop.speed
+	p.AssemblyAngularVelocity = Vector3.new(3, 1, 2)
+	p.Parent = Workspace:FindFirstChild("VFX") or Workspace
+	Debris:AddItem(p, VA.feel.drop.seconds)
+end
+
 function VM:Start()
+	-- E53: the 3D arm comes from the server; the first gun is drawn again with it once its texture is there
+	task.spawn(function()
+		local src = ReplicatedStorage:WaitForChild("HandArmModel", 60)
+		if src then
+			pcall(function()
+				ContentProvider:PreloadAsync({ src })
+			end)
+			if current then
+				VM.setWeapon(current, fireRpm, true)
+			end
+		end
+	end)
 	RunService:BindToRenderStep(
 		"EchoViewmodel",
 		Enum.RenderPriority.Camera.Value + 2,
@@ -514,8 +648,27 @@ function VM:Start()
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			local speed = hum and hum.MoveDirection.Magnitude * hum.WalkSpeed or 0
 			bobT += dt * (speed > 0.1 and (6 + speed * 0.35) or 0)
-			local bobAmt = (speed > 0.1 and 1 or 0) * (1 - aim * 0.85) * (1 + (VA.sprintBob - 1) * sprintW)
-			local bob = Vector3.new(math.sin(bobT) * 0.035, math.abs(math.cos(bobT)) * 0.03, 0) * bobAmt
+			local feel = VA.feel
+			local rootPart = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local v = if rootPart then rootPart.AssemblyLinearVelocity else Vector3.zero
+			local rel = cam.CFrame:VectorToObjectSpace(Vector3.new(v.X, 0, v.Z)) / feel.runSpeed
+			local ease = 1 - math.exp(-feel.follow * dt)
+			local airborne = hum ~= nil and hum.FloorMaterial == Enum.Material.Air
+			body.side += (math.clamp(rel.X, -1, 1) - body.side) * ease
+			body.ahead += (math.clamp(-rel.Z, -1, 1) - body.ahead) * ease
+			body.walk += ((if speed > 0.1 and not airborne then 1 else 0) - body.walk) * ease
+			if body.air and not airborne then
+				recoil:impulse(Vector3.new(-0.02, -feel.land, 0) * math.clamp(-body.fall, 0, 60))
+			end
+			body.air = airborne
+			body.fall += ((if airborne then v.Y else 0) - body.fall) * (1 - math.exp(-14 * dt))
+			local raised, arc = GunFeel.raise(feel, aim)
+			local motion = GunFeel.add(arc, GunFeel.breath(feel, os.clock(), aim))
+			motion = GunFeel.add(
+				motion,
+				GunFeel.walk(feel, bobT, body.walk * (1 + (VA.sprintBob - 1) * sprintW), aim)
+			)
+			motion = GunFeel.add(motion, GunFeel.drag(feel, body.side, body.ahead, body.fall, aim))
 			-- E19: layered clips: main (equip / reload / inspect / swing) + after-shot action + sprint carry
 			local now = os.clock()
 			local sample = VMAnim.zero()
@@ -526,6 +679,14 @@ function VM:Start()
 					mainClip = nil
 				else
 					sample = VMAnim.sample(main.keys, k)
+					local hit = GunFeel.beats(main.beats, main.at, k)
+					if hit > 0 then
+						recoil:impulse(Vector3.new(0.35, 0.4, 0.25) * hit * feel.beat)
+					end
+					if main.drop and main.at < feel.drop.at and k >= feel.drop.at then
+						dropMagazine()
+					end
+					main.at = k
 				end
 			end
 			local act = actionClip
@@ -536,6 +697,11 @@ function VM:Start()
 				elseif k >= 0 then
 					local w = if aim > 0.5 then VA.adsWeight else 1
 					sample = VMAnim.add(sample, VMAnim.sample(act.keys, k), w)
+					local hit = GunFeel.beats(act.beats, act.at, k)
+					if hit > 0 then
+						recoil:impulse(Vector3.new(0.3, 0.2, 0.3) * hit * feel.beat * w)
+					end
+					act.at = k
 				end
 			end
 			local wantSprint = if sprinting and mainClip == nil then 1 else 0
@@ -554,16 +720,17 @@ function VM:Start()
 			if gone ~= leftGone then
 				leftGone = gone
 				for _, p in leftParts do
-					if p ~= magPart then
+					if p ~= magPart and p.Name ~= "LeftPoint" then
 						p.Transparency = gone
 					end
 				end
 			end
 			local dip = VMAnim.gunCFrame(sample)
-			local offset = hipRoot:Lerp(adsRoot, aim)
+			local offset = hipRoot:Lerp(adsRoot, raised)
+			camera.setRoll(math.rad(sample.rot.Z * feel.viewRoll))
 			local cf = cam.CFrame
 				* offset
-				* CFrame.new(bob)
+				* GunFeel.cframe(motion)
 				* CFrame.Angles(s.Y, s.X, 0)
 				* CFrame.new(0, r.Y, r.Z)
 				* CFrame.Angles(r.X, 0, 0)
@@ -577,7 +744,25 @@ function VM:Start()
 					mag.Transparency = show
 				end
 			end
-			if
+			local lr = leftRig
+			if lr and leftGone == 0 then
+				local rootCF = (model.PrimaryPart :: BasePart).CFrame
+				local swing = VMAnim.armCFrame(sample, leftShoulder)
+				local meshCF, sleeveCF = meshPose(
+					-1,
+					cam.CFrame:PointToWorldSpace(v3(ARMS.leftShoulder)),
+					(rootCF * swing):PointToWorldSpace(leftHandAt),
+					rootCF.LookVector,
+					rootCF.UpVector
+				)
+				if meshCF and sleeveCF then
+					lr.mesh.CFrame = meshCF
+					lr.sleeve.CFrame = sleeveCF
+				end
+				if mag then
+					mag.CFrame = rootCF * swing * leftRel[#leftRel]
+				end
+			elseif
 				#leftParts > 0
 				and (sample.arm.Magnitude > 0.01 or sample.apos.Magnitude > 0.0001 or sample.mag > 0.5)
 			then

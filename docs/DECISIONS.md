@@ -320,3 +320,8 @@
   killed a fresh player in under 4 seconds.
 - 2026-12-24 (E51): World 14 has a gang, nests and a haven but no "No One Left Behind" mission (the missions take their
   level from the tank hunts, and world 14 has none).
+- 2026-12-24 (E52): Cars and tanks get extra force against slopes under throttle (`drive.climb`). Real slope physics made the
+  new hills feel like a broken engine.
+- 2026-12-24 (E53): A tube shotgun's reload time now depends on the missing shells (0.42 s each). A full tube is slower than
+  the old 0.55 s for everything, topping up one shell is quick.
+- 2026-12-24 (E53): The sleeve is a second, reversed copy of the arm mesh, because generated sleeves came out as jackets.

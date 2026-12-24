@@ -17,4 +17,15 @@ function Ammo.canReload(mag: number, reserve: number, magSize: number): boolean
 	return reserve > 0 and mag < magSize
 end
 
+-- E53: how long a reload takes and how many shells the hand puts in (0 = a magazine). Client and server use the same
+-- numbers, so the animation ends when the rounds are in.
+function Ammo.reloadTime(cfg: any, mag: number, reserve: number): (number, number)
+	local base = if mag == 0 then cfg.reloadEmpty or cfg.reload else cfg.reload
+	if not cfg.shellByShell then
+		return base, 0
+	end
+	local n = math.max(1, math.min(cfg.mag - mag, reserve))
+	return base * (n + if mag == 0 then 1 else 0.5), n -- + the pump, or bringing the hand back
+end
+
 return Ammo

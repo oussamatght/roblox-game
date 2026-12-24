@@ -52,7 +52,7 @@ local crouchTarget, crouchDrop = 0, 0 -- studs the eye drops while crouched (smo
 local uiOpen = false
 local touchId: InputObject? = nil
 local override = false
-local provider: ((yaw: number, pitch: number, dt: number) -> CFrame)? = nil
+local provider: ((yaw: number, pitch: number, dt: number) -> (CFrame, number?))? = nil
 local gamepadMove = Vector3.zero
 local gamepadLook = Vector3.zero
 
@@ -101,6 +101,12 @@ function Cam.baseFov(): number
 	return BASE_FOV
 end
 
+-- E53: a small tilt of the head while the hands work on the gun (never moves the point of aim)
+local headRoll = 0
+function Cam.setRoll(roll: number)
+	headRoll = roll
+end
+
 -- eye height offset for crouching (predicted locally; the server owns the real Crouched state)
 function Cam.setCrouch(drop: number)
 	crouchTarget = drop
@@ -125,7 +131,7 @@ function Cam.uiOpen(): boolean
 end
 
 -- Vehicles supply their own camera placement; mouse/stick look still drives yaw/pitch (world space).
-function Cam.setProvider(fn: ((yaw: number, pitch: number, dt: number) -> CFrame)?)
+function Cam.setProvider(fn: ((yaw: number, pitch: number, dt: number) -> (CFrame, number?))?)
 	provider = fn
 end
 
@@ -302,7 +308,7 @@ function Cam:Start()
 			end
 			cam.CameraType = Enum.CameraType.Scriptable
 			setCharacterFirstPersonVisible(char, provider == nil or bodyHidden)
-			local fovScale = (cam.FieldOfView / BASE_FOV)
+			local fovScale = math.min(cam.FieldOfView / BASE_FOV, 1) -- E52: a wider view at speed is not a faster mouse
 			if uiOpen then
 				-- keep the cursor free and visible every frame while a page is open (Roblox's own scripts can
 				-- re-lock it, e.g. after the Escape menu)
@@ -379,8 +385,9 @@ function Cam:Start()
 			local sx = math.noise(os.clock() * 25, 0) * shake * 0.02
 			local sy = math.noise(0, os.clock() * 25) * shake * 0.02
 			if provider then
-				cam.CFrame = provider(yaw, pitch + visualKick * 0.4 + sx, dt)
-				cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount
+				local view, wider = provider(yaw, pitch + visualKick * 0.4 + sx, dt)
+				cam.CFrame = view
+				cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount + (wider or 0)
 				return
 			end
 			hum.AutoRotate = true
@@ -389,6 +396,7 @@ function Cam:Start()
 			cam.CFrame = CFrame.new(pos)
 				* CFrame.Angles(0, yaw, 0)
 				* CFrame.Angles(pitch + visualKick * 0.4 + sx, sy, 0)
+				* CFrame.Angles(0, 0, headRoll)
 			cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount
 		end)
 	)

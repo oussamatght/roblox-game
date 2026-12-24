@@ -52,7 +52,8 @@ local function build(): Model?
 	glow.Color = Color3.fromRGB(cfg.color[1], cfg.color[2], cfg.color[3])
 	glow.Parent = lamp
 	-- the fist closes around the handle; the arm comes in from the lower left
-	vm.buildArm(m, -1, Vector3.new(-0.5, -1.15, 1.2), Vector3.zero, Vector3.xAxis, Vector3.yAxis)
+	-- E53: from the side, so the 3D arm does not fill the left of the screen
+	vm.buildArm(m, -1, Vector3.new(-1.7, -1.25, 0.25), Vector3.zero, -Vector3.zAxis, Vector3.yAxis)
 	local root = Instance.new("Part")
 	root.Name, root.Transparency, root.Size = "Root", 1, Vector3.new(0.1, 0.1, 0.1)
 	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch = true, false, false, false

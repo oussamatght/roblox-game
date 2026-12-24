@@ -699,3 +699,17 @@
 - **Mission "No One Left Behind"** in 17 worlds: reach the haven, get help, clear a nest, wipe out the gang, return.
 - Infected now also attack armed people; vehicles can run gangs over.
 - TEST panel: Places tab. Admin: `ruin <world> [nest | raiders | haven]`; `killnear` also counts armed enemies.
+
+## 2026-12-24: E52 driving, flying and camera
+- **Cars, tanks and bikes** (Logic/Handling, Config/Vehicles `handling`): throttle and steering ease in and out, steering
+  gets calmer with speed, the body leans in bends, motorbikes balance and lean, long vehicles have middle suspension so
+  tanks no longer scrape, and hills no longer eat the engine's force.
+- **Helicopter**: the stick eases, it banks into turns, and the sink rate is limited near the ground.
+  A helicopter no longer spawns with a damaged hull.
+- **Camera**: follows behind by itself after you stop moving the mouse, widens with speed, and stays out of walls.
+
+## 2026-12-24: E53 how guns are held
+- **3D gloved arms** in first person for every weapon and for the lamp; the left hand follows its grip while reloading.
+- **Motion**: breathing, steps, strafe drag, landing dip and a curved raise to the sights; all calm down while aiming.
+- **Reload**: magazines fall to the ground. Tube shotguns load one shell at a time and only the missing ones; the server
+  uses the same time (Logic/Ammo.reloadTime).

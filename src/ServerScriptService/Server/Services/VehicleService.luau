@@ -83,6 +83,7 @@ export type Vehicle = {
 	seats: { Seat },
 	rpm: number,
 	lastVel: Vector3,
+	bornAt: number, -- when it was spawned (os.clock)
 	winching: boolean,
 	sling: RopeConstraint?,
 	slung: any?,
@@ -767,6 +768,7 @@ function Vehicles.spawn(id: string, cf: CFrame, owner: Player?): Vehicle?
 		seats = seats,
 		rpm = 0,
 		lastVel = Vector3.zero,
+		bornAt = os.clock(),
 		winching = false,
 		sling = nil,
 		slung = nil,
@@ -2311,7 +2313,7 @@ function Vehicles:Start()
 				-- hard landings / collisions: sudden loss of speed damages the airframe
 				local vel = v.chassis.AssemblyLinearVelocity
 				local drop = (v.lastVel - vel).Magnitude
-				if drop > cfg.air.crashSpeedDrop then
+				if drop > cfg.air.crashSpeedDrop and os.clock() - v.bornAt > cfg.air.spawnGrace then
 					Vehicles.damage(v, (drop - cfg.air.crashSpeedDrop) * cfg.air.crashDamagePerStud, "crash")
 				end
 				v.lastVel = vel

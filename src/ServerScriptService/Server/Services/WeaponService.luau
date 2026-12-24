@@ -278,7 +278,7 @@ local function reload(player: Player)
 	if now < st.shot.reloadingUntil or not require(Shared.Logic.Ammo).canReload(mag, reserve, cfg.mag) then
 		return
 	end
-	local dur = (mag == 0 and cfg.reloadEmpty or cfg.reload) * Perks.mult(player, "ReloadMult")
+	local dur = require(Shared.Logic.Ammo).reloadTime(cfg, mag, reserve) * Perks.mult(player, "ReloadMult")
 	st.shot.reloadingUntil = now + dur
 	st.reloadId += 1
 	local rid = st.reloadId

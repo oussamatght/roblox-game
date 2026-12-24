@@ -377,3 +377,10 @@
 - The server holds about 71,000 to 77,000 world parts (warning level 60,000); clients stream a part of that.
 - Building the world takes about 21 seconds in Studio.
 - In world 12 the chapel stands partly in the wheat rows.
+
+## E52 and E53
+- Measured by script on the ground of world 3: Sedan, Pickup, Scout, Tiger H1, Tiger II and Kestrel. The other vehicles use the same
+  code but were not driven. Planes were not flown after this change.
+- Photographed in first person: Hornet, Riot-8, AR-X, T-9, Lancer, P-9, the knife and the lamp. The other weapons use the
+  same arm and were not looked at one by one.
+- Not tested: how driving and the gun motion feel by hand, phone and gamepad, passengers with a second player.

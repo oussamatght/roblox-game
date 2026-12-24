@@ -103,12 +103,16 @@ function Stance:Start()
 	-- clients need the lantern too (first person), and ServerStorage is not theirs to read
 	local props = ServerStorage:FindFirstChild("ArtLibrary")
 		and ServerStorage.ArtLibrary:FindFirstChild("Props")
-	local art = props and props:FindFirstChild("Lamp") and props.Lamp:FindFirstChildWhichIsA("MeshPart")
-	if art then
-		local m = art:Clone()
-		m.Name, m.Massless, m.CastShadow = "HandLampModel", true, false
-		m.CanCollide, m.CanQuery, m.CanTouch = false, false, false
-		m.Parent = ReplicatedStorage
+	-- E53: and the gloved arm of the first-person view
+	for name, public in { Lamp = "HandLampModel", ArmGlove = "HandArmModel" } do
+		local src = props and props:FindFirstChild(name)
+		local art = src and src:FindFirstChildWhichIsA("MeshPart")
+		if art then
+			local m = art:Clone()
+			m.Name, m.Massless, m.CastShadow = public, true, false
+			m.CanCollide, m.CanQuery, m.CanTouch = false, false, false
+			m.Parent = ReplicatedStorage
+		end
 	end
 	Net.on("Crouch", function(player: Player, on: boolean)
 		Stance.setCrouch(player, on)

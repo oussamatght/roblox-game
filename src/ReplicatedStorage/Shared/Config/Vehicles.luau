@@ -15,6 +15,14 @@ local data = {
 		pitchMax = 20,
 		airDistMult = 1.6, -- helicopters and planes sit further back
 		aimReach = 600, -- crosshair ray length for turret / pilot-gun aiming
+		-- E52: without a look around for followAfter seconds the camera comes back behind a moving vehicle
+		followAfter = 1.1,
+		followSpeed = 8,
+		followRate = 3.2,
+		speedFov = 14, -- degrees wider at top speed
+		speedDist = 0.16, -- ... and this share further back
+		bump = 9, -- how fast the camera follows bumps up and down (lower = calmer)
+		bumpMax = 1.6,
 	},
 	shells = {
 		Standard = { nameKey = "vammo.Standard", damage = 260, radius = 8, ammo = "shell" },
@@ -1007,6 +1015,7 @@ local data = {
 		coastGain = 0.9,
 		holdSpeed = 7,
 		maxHold = 0.5,
+		climb = 0.9, -- E52: share of a slope's pull the engine makes up for (the hills of E50 stopped cars)
 		handbrakeGrip = 0.35,
 		parkSpeed = 2,
 		parkAfter = 0.5,
@@ -1014,11 +1023,36 @@ local data = {
 		steerMax = 0.55, -- E47: most the front wheels visibly turn (radians)
 		steerFrom = 2, -- ... only while rolling faster than this (studs/s)
 	},
+	-- E52 (Logic/Handling): how vehicles answer the driver
+	handling = {
+		steer = { wheeled = { 4, 7 }, bike = { 5, 8 }, tracked = { 3, 5 } }, -- eased in / out per second
+		throttle = { 5, 9 },
+		pull = { 1.35, 0.55 }, -- engine at standstill and at top speed (x accel)
+		brake = 2.2,
+		brakeFrom = 3,
+		rollFrom = 9, -- wheels steer fully from this speed
+		sideGrip = { wheeled = 84, bike = 105, tracked = 62 }, -- strongest sideways pull in a bend (studs/s2)
+		handbrakeTurn = 1.45,
+		lean = { wheeled = 0.28, bike = 0, tracked = 0.16 }, -- studs a corner dips at leanAt studs/s2
+		leanAt = 60,
+		bike = { max = 28, pull = 105, balance = 9 }, -- leans up to max degrees into a bend; balance = how firmly it stands
+		longFrom = 15, -- vehicles longer than this have wheels in the middle too, so crests do not scrape the belly
+		settle = 5, -- how fast rocking dies out
+		airLevel = 1.6, -- how strongly a jumping vehicle comes back level
+		landShake = 0.02, -- camera shake per stud/s of a hard landing
+		-- helicopters
+		stick = { 2.6, 3.6 },
+		bank = 0.5, -- roll into a turn, per rad/s
+		touchdown = 3,
+		flare = 0.9,
+		sway = 0.012,
+	},
 	crushCooldown = 0.8,
 	speedTolerance = 1.3, -- server allows this × maxSpeed before reclaiming ownership
 	abandonSeconds = 600,
 	air = {
 		crashSpeedDrop = 35,
+		spawnGrace = 3, -- seconds: settling on the skids after a spawn is not a crash
 		stallSink = 38,
 		bellySlideDrag = 1.6,
 		gearHeight = 2.2,
@@ -1043,6 +1077,7 @@ return {
 		repair = "table",
 		crushCooldown = "number",
 		drive = "table",
+		handling = "table",
 		speedTolerance = "number",
 		abandonSeconds = "number",
 		air = "table",

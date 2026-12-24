@@ -13,6 +13,7 @@ local Profile = require(Shared.Util.Profile)
 local Config = require(Shared.Config)
 local MapData = require(Shared.Logic.MapData)
 local DriveHold = require(Shared.Logic.DriveHold)
+local Handling = require(Shared.Logic.Handling)
 local Loc = require(Shared.Localization)
 local Rtl = require(Shared.UI.Rtl)
 local Net = require(Shared.Net.Client)
@@ -128,7 +129,24 @@ local function findVehicle(uid: number): Model?
 	return nil
 end
 
+-- E52: the solid feet a parked vehicle rests on (E47) dug into every bump while driving. The driver's machine moves the
+-- vehicle, so it lets them pass through the ground as long as the suspension carries the weight.
+local lifted: { BasePart } = {}
+local function liftSkids(ch: BasePart?)
+	for _, s in lifted do
+		s.CanCollide = true
+	end
+	table.clear(lifted)
+	for _, s in ch and (ch.Parent :: Instance):GetDescendants() or {} do
+		if s:IsA("BasePart") and s.Name == "RestSkid" and s.CanCollide then
+			s.CanCollide = false
+			table.insert(lifted, s)
+		end
+	end
+end
+
 local function teardownRig()
+	liftSkids(nil)
 	if plane then
 		plane.lv:Destroy()
 		plane.ao:Destroy()
@@ -171,6 +189,13 @@ local function buildHeliRig(ch: BasePart)
 	heli = { lv = lv, ao = ao, att = att, heading = y, vel = Vector3.zero, landing = false }
 end
 
+-- E52: eased driver inputs and what the body feels (Config/Vehicles.handling)
+local feel = { throttle = 0, steer = 0, push = 0, side = 0, vel = Vector3.zero, air = 0, fall = 0 }
+local function resetFeel()
+	feel.throttle, feel.steer, feel.push, feel.side, feel.air, feel.fall = 0, 0, 0, 0, 0, 0
+	feel.vel = Vector3.zero
+end
+
 local function heliPhysics(dt: number)
 	local ch, c, h, m = chassis, cfg, heli, model
 	if not ch or not c or not h or not m then
@@ -180,7 +205,10 @@ local function heliPhysics(dt: number)
 	local mass = ch.AssemblyMass
 	local a = ASSIST[Players.LocalPlayer:GetAttribute("Setting_flightAssist") or "normal"] or ASSIST.normal
 	local mv = moveVector()
-	local fwdIn, sideIn = -mv.Z, mv.X
+	local hd = Config.get("Vehicles").handling
+	feel.throttle = Handling.ease(feel.throttle, -mv.Z, hd.stick[1], hd.stick[2], dt)
+	feel.steer = Handling.ease(feel.steer, mv.X, hd.stick[1], hd.stick[2], dt)
+	local fwdIn, sideIn = feel.throttle, feel.steer
 	local coll = liftInput()
 	if coll ~= 0 then
 		h.landing = false
@@ -200,6 +228,7 @@ local function heliPhysics(dt: number)
 		h.ao.MaxTorque = 0
 		return
 	end
+	local before = h.heading
 	h.heading += ((want - h.heading + math.pi) % (2 * math.pi) - math.pi) * math.min(
 		1,
 		c.turn * dt * (a.hold and 1.5 or 0.8)
@@ -218,6 +247,11 @@ local function heliPhysics(dt: number)
 		target = Vector3.zero
 		vy = -AUTOLAND_SPEED
 	end
+	-- E52: near the ground it slows its fall by itself, so setting it down is not a crash
+	local below = Workspace:Raycast(ch.Position, Vector3.new(0, -60, 0), planeRay)
+	if below and vy < 0 then
+		vy = Handling.sink(hd, vy, math.max(below.Distance - rest, 0))
+	end
 	if rpm < 0.65 then
 		vy = math.min(vy, -10 * (1 - rpm)) -- autorotation
 	end
@@ -225,10 +259,20 @@ local function heliPhysics(dt: number)
 		vy = math.min(vy, -4)
 	end
 	h.vel = h.vel:Lerp(target + Vector3.new(0, vy, 0), math.min(1, a.response * dt))
+	if below and coll <= 0 and rpm >= 0.65 then -- the brake may not lag behind the ground
+		local least = Handling.sink(hd, -math.huge, math.max(below.Distance - rest, 0))
+		h.vel = Vector3.new(h.vel.X, math.max(h.vel.Y, least), h.vel.Z)
+	end
 	h.lv.VectorVelocity = h.vel
 	h.lv.MaxForce = mass * Workspace.Gravity * HELI_LIFT_MARGIN * rpm
 	local pitch = -fwdIn * math.rad(c.tilt)
-	local roll = -sideIn * math.rad(c.tilt)
+	-- banks into a turn, and is never quite still in the air
+	local turning = Handling.wrap(h.heading - before) / math.max(dt, 1 / 240)
+	feel.side += (math.clamp(turning * hd.bank, -0.6, 0.6) - feel.side) * (1 - math.exp(-4 * dt))
+	local flying = math.clamp(ch.AssemblyLinearVelocity.Magnitude / c.maxSpeed, 0, 1)
+	local t = os.clock()
+	pitch += math.sin(t * 1.1) * hd.sway
+	local roll = -sideIn * math.rad(c.tilt) + feel.side * flying + math.sin(t * 0.8 + 1) * hd.sway
 	h.ao.CFrame = headingCF * CFrame.Angles(pitch, 0, roll)
 	h.ao.MaxTorque = mass * 400 * math.max(rpm, 0.05)
 	h.ao.Responsiveness = 8 + 8 * a.levelRate
@@ -404,6 +448,10 @@ local function buildRig(ch: BasePart, c: any)
 			Vector3.new(-sx * 0.4, 0, sz * 0.4),
 			Vector3.new(sx * 0.4, 0, sz * 0.4),
 		}
+	if c.class ~= "bike" and sz > Config.get("Vehicles").handling.longFrom then
+		table.insert(corners, Vector3.new(-sx * 0.4, 0, 0))
+		table.insert(corners, Vector3.new(sx * 0.4, 0, 0))
+	end
 	local r = { forces = {}, atts = {} } :: any
 	for i, p in corners do
 		local a = Instance.new("Attachment")
@@ -425,6 +473,7 @@ local function buildRig(ch: BasePart, c: any)
 	d.Parent = ch
 	r.drive, r.att0 = d, a0
 	rig = r
+	liftSkids(ch)
 end
 
 local worstDt = 1 / 60
@@ -443,7 +492,16 @@ local function physics(dt: number)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances =
 		{ model, Players.LocalPlayer.Character :: Instance, Workspace:FindFirstChild("Zombies") :: Instance }
+	local h = Config.get("Vehicles").handling
 	local up = ch.CFrame.UpVector
+	local look, right = ch.CFrame.LookVector, ch.CFrame.RightVector
+	local vel = ch.AssemblyLinearVelocity
+	-- how hard the car speeds up, brakes and corners right now: the body leans with it
+	local felt = (vel - feel.vel) / math.max(dt, 1 / 240)
+	feel.vel = vel
+	local smooth = 1 - math.exp(-6 * dt)
+	feel.push += (math.clamp(felt:Dot(look) / h.leanAt, -1, 1) - feel.push) * smooth
+	feel.side += (math.clamp(felt:Dot(right) / h.leanAt, -1, 1) - feel.side) * smooth
 	local grounded = 0
 	local push = Vector3.new(0, -mass * g, 0)
 	for i, a in r.atts do
@@ -455,7 +513,9 @@ local function physics(dt: number)
 			local v = ch:GetVelocityAtPosition(origin):Dot(up)
 			-- tipping moves less mass per corner than bouncing does: plan for the lighter case
 			local share = mass / (#r.forces * TIP_SHARE)
-			local off = compression - SUSPENSION_REST
+			local at = a.Position
+			local lean = Handling.lean(h, c.class, math.sign(at.X), math.sign(at.Z), feel.push, feel.side)
+			local off = compression - SUSPENSION_REST - lean
 			local f = DriveHold.spring(k, damp, k * SUSPENSION_REST, off, v, share, worstDt)
 			r.forces[i].Force = up * f
 			push += up * f
@@ -470,27 +530,53 @@ local function physics(dt: number)
 		throttle = 0
 	end
 	local mobility = model:GetAttribute("Mobility") or 1
-	local look = ch.CFrame.LookVector
-	local right = ch.CFrame.RightVector
-	local vel = ch.AssemblyLinearVelocity
+	local ease = h.steer[c.class] or h.steer.wheeled
+	feel.throttle = Handling.ease(feel.throttle, throttle, h.throttle[1], h.throttle[2], dt)
+	feel.steer = Handling.ease(feel.steer, steer, ease[1], ease[2], dt)
+	throttle = DriveHold.input(feel.throttle, tune.inputDead)
+	steer = feel.steer
 	local fwd = vel:Dot(look)
 	if grounded > 0 then
+		if feel.air > 0.25 and feel.fall > 12 then
+			camera.addShake(feel.fall * h.landShake)
+		end
+		feel.air, feel.fall = 0, 0
 		local handbrake = input.isDown("Sprint") and c.class ~= "tracked"
 		local target: number? = nil -- no throttle: coast, then hold still (Logic/DriveHold)
 		if throttle ~= 0 and not handbrake then
 			target = throttle * (throttle > 0 and c.maxSpeed or c.reverse) * mobility
 		end
+		local pull = if target then Handling.accel(h, c.accel, c.maxSpeed, throttle, fwd) else c.accel
 		r.drive.Force =
-			DriveHold.force(tune, mass, g, push, look, right, vel, target, c.accel, handbrake, worstDt)
-		-- steering: tracked vehicles pivot in place, wheeled need rolling speed
-		local roll = c.class == "tracked" and 1 or math.clamp(math.abs(fwd) / 8, 0, 1)
-		local dir = fwd < -1 and -1 or 1
-		local yawRate = -steer * c.turn * roll * dir * math.max(mobility, 0.4)
+			DriveHold.force(tune, mass, g, push, look, right, vel, target, pull, handbrake, worstDt)
+		-- steering: tracked vehicles pivot in place, wheeled need rolling speed, nobody turns on a coin at full speed
+		local yawRate = Handling.yawRate(h, c.class, c.turn, steer, fwd, handbrake) * math.max(mobility, 0.4)
 		local av = ch.AssemblyAngularVelocity
+		local calm = math.exp(-h.settle * dt)
 		ch.AssemblyAngularVelocity =
-			Vector3.new(av.X * 0.92, av.Y + (yawRate - av.Y) * math.min(1, 6 * dt), av.Z * 0.92)
+			Vector3.new(av.X * calm, av.Y + (yawRate - av.Y) * (1 - math.exp(-9 * dt)), av.Z * calm)
+		if c.class == "bike" then
+			-- E52: the rider balances: the bike stands, and leans into bends instead of falling out of them
+			local want = Handling.bikeLean(h, yawRate, fwd)
+			local roll = math.asin(math.clamp(-right.Y, -1, 1)) -- + = right side down
+			local turned = ch.AssemblyAngularVelocity
+			-- a turn about the nose axis by the right-hand rule lowers the right side
+			ch.AssemblyAngularVelocity = turned
+				- look * turned:Dot(look)
+				+ look * (want - roll) * h.bike.balance
+		end
 	else
+		-- in the air: no engine, and the vehicle comes back level so it lands on its wheels
 		r.drive.Force = Vector3.zero
+		feel.air += dt
+		feel.fall = math.max(feel.fall, -vel.Y)
+		if up.Y > 0.3 then
+			local tip = up:Cross(Vector3.yAxis) * h.airLevel
+			local av = ch.AssemblyAngularVelocity
+			local k = 1 - math.exp(-4 * dt)
+			ch.AssemblyAngularVelocity =
+				Vector3.new(av.X + (tip.X - av.X) * k, av.Y, av.Z + (tip.Z - av.Z) * k)
+		end
 	end
 	-- flip recovery
 	if up.Y < 0.3 then
@@ -532,23 +618,49 @@ end
 
 -- E15b: behind and above the vehicle, looking down the road (Config/Vehicles.chaseCam), so the hull no longer fills
 -- the screen and the crosshair sits on what the turret / nose gun will hit
-local function chaseCam(yaw: number, pitch: number): CFrame
+-- E52: the camera comes back behind the vehicle, floats over bumps, and widens with speed
+local view = { yaw = 0, looked = 0, y = 0, boom = 0, fov = 0 }
+local function chaseCam(yaw: number, pitch: number, dt: number): (CFrame, number?)
 	local ch, c = chassis :: BasePart, cfg
 	local cc = Config.get("Vehicles").chaseCam
+	local vel = ch.AssemblyLinearVelocity
+	local fwd = vel:Dot(ch.CFrame.LookVector)
+	local now = os.clock()
+	if math.abs(Handling.wrap(yaw - view.yaw)) > 0.0015 then
+		view.looked = now -- the player looks around
+	end
+	-- aircraft turn toward the camera and a turret aims with it: there the view stays where it is put
+	if not c.air and c.class ~= "heli" and c.class ~= "plane" and not (c.turret and soloGunner()) then
+		local turn = Handling.follow(cc, yaw, hullYaw(ch), now - view.looked, fwd, dt)
+		if turn ~= 0 then
+			camera.nudge(turn, 0)
+			yaw += turn
+		end
+	end
+	view.yaw = yaw
+	local share = math.clamp(vel.Magnitude / c.maxSpeed, 0, 1)
+	view.fov += (share * share * cc.speedFov - view.fov) * (1 - math.exp(-3 * dt))
+	local y = ch.Position.Y
+	view.y += (y - view.y) * (1 - math.exp(-cc.bump * dt))
+	view.y = math.clamp(view.y, y - cc.bumpMax, y + cc.bumpMax)
 	local dist = math.max(c.size[3] * (if c.air then cc.airDistMult else cc.distMult), cc.minDist)
+		* (1 + share * cc.speedDist)
 	local lift = math.max(c.size[2] * cc.liftMult, cc.liftMin)
-	local focus = ch.Position + Vector3.new(0, c.size[2] * 0.5 + lift, 0)
+	local focus = Vector3.new(ch.Position.X, view.y + c.size[2] * 0.5 + lift, ch.Position.Z)
 	local rot = CFrame.Angles(0, yaw, 0)
 		* CFrame.Angles(math.clamp(pitch, math.rad(cc.pitchMin), math.rad(cc.pitchMax)), 0, 0)
-	local want = focus + rot:VectorToWorldSpace(Vector3.new(0, 0, dist))
+	local back = rot:VectorToWorldSpace(Vector3.zAxis)
 	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { model :: Instance, Players.LocalPlayer.Character :: Instance }
-	local hit = Workspace:Raycast(focus, want - focus, params)
-	if hit then
-		want = hit.Position + (focus - hit.Position).Unit * 0.8
-	end
-	return CFrame.lookAt(want, focus + rot.LookVector * cc.lookAhead)
+	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+	params.FilterDescendantsInstances = {
+		model :: Instance,
+		Players.LocalPlayer.Character :: Instance,
+		Workspace:FindFirstChild("Zombies") :: Instance,
+	}
+	local hit = Workspace:Raycast(focus, back * dist, params)
+	view.boom = Handling.boom(view.boom, dist, if hit then math.max(hit.Distance - 0.8, 1) else nil, dt)
+	local want = focus + back * view.boom
+	return CFrame.lookAt(want, focus + rot.LookVector * cc.lookAhead), view.fov
 end
 
 -- E15b: the world point under the crosshair (screen centre), so guns hit what the player points at even though the
@@ -900,6 +1012,8 @@ local function refresh()
 		-- E47: look along the vehicle when getting in (it is what the chase camera and aircraft steering follow)
 		local _, y = (chassis :: BasePart).CFrame:ToEulerAnglesYXZ()
 		camera.setLook(y, math.rad(-8))
+		resetFeel()
+		view.yaw, view.y, view.boom, view.fov = y, (chassis :: BasePart).Position.Y, 8, 0
 		bindCrewActions()
 	end
 	if role == "Driver" and (cfg.class == "heli" or cfg.class == "plane") then
@@ -924,9 +1038,7 @@ local function refresh()
 		-- passengers fire from ports: first-person at their seat
 		camera.setProvider(nil)
 	else
-		camera.setProvider(function(yaw, pitch)
-			return chaseCam(yaw, pitch)
-		end)
+		camera.setProvider(chaseCam)
 	end
 	renderHud()
 end
@@ -939,7 +1051,7 @@ function VC:Start()
 	local compact = UserInputService.TouchEnabled
 	local p = C.panel(gui, {
 		AnchorPoint = compact and Vector2.new(0, 0) or Vector2.new(1, 0),
-		Position = compact and UDim2.new(0, 16, 0, 140) or UDim2.new(1, -16, 0, 58),
+		Position = compact and UDim2.new(0, 16, 0, 140) or UDim2.new(1, -16, 0, 146), -- E52: below the guide line
 		Size = UDim2.fromOffset(compact and 280 or 300, 128),
 		BackgroundTransparency = 0.28,
 		Visible = false,

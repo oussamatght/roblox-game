@@ -21,7 +21,8 @@ return {
 			hipRoll = -6,
 			-- aim-down-sights: the top-centre of the gun's rear end sits this far below the eye and in front of it
 			adsDrop = 0.03,
-			adsRear = -0.32,
+			-- E53: behind the eye, as with a gun at the shoulder: the stock no longer fills the lower half of the view
+			adsRear = 0.1,
 		},
 		-- per weapon category, solved per gun when it is equipped (E14b, owner feedback "the gun is not good"):
 		--   length    visible length in first person (studs); guns were drawn at world size before (an SMG was
@@ -33,7 +34,13 @@ return {
 		classes = {
 			assault = { length = 2.0, bore = { 0.79, 0.73 }, muzzle = { 0.6, 0.6 }, gripDepth = 1.25 },
 			smg = { length = 1.6, bore = { 0.78, 0.72 }, muzzle = { 0.6, 0.6 }, gripDepth = 1.15 },
-			pistol = { length = 0.8, bore = { 0.65, 0.71 }, muzzle = { 0.57, 0.62 }, gripDepth = 1.05 },
+			pistol = {
+				length = 0.8,
+				bore = { 0.65, 0.71 },
+				muzzle = { 0.57, 0.62 },
+				gripDepth = 1.05,
+				adsRear = -0.62,
+			},
 			shotgun = { length = 2.1, bore = { 0.79, 0.73 }, muzzle = { 0.6, 0.6 }, gripDepth = 1.25 },
 			sniper = { length = 2.3, bore = { 0.79, 0.72 }, muzzle = { 0.595, 0.595 }, gripDepth = 1.3 },
 			lmg = { length = 2.2, bore = { 0.8, 0.74 }, muzzle = { 0.6, 0.605 }, gripDepth = 1.25 },
@@ -52,6 +59,14 @@ return {
 			-- shoulders are off screen, so the sleeves enter from the bottom edge like a real first-person view
 			rightShoulder = { 0.78, -1.3, 0.3 },
 			leftShoulder = { -1.25, -1.35, -1.25 }, -- the support arm crosses in from the lower left, side-on
+			-- E53: the 3D gloved forearm (ArtLibrary/Props/ArmGlove): its length in first person, and where its closed
+			-- fingers hold a bar, as shares of that length from the middle of the mesh (y toward the fingers, z = back)
+			mesh = {
+				length = 1.12,
+				grip = { 0, 0.3, -0.05 },
+				overlap = 0.12, -- share of the length the two sleeve pieces overlap
+			},
+			reach = 2.4, -- length of the sleeve behind the forearm, on past the edge of the screen
 			-- elbows bend down and outward by this much (studs) from the shoulder-hand midpoint
 			elbowDrop = 0.22,
 			elbowOut = 0.12,

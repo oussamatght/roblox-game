@@ -440,3 +440,10 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 4. F8 > Places > haven: hold Use at the fire. Two survivors follow you. Walk, drive away, come back.
 5. Missions (J) > No One Left Behind: play it without test commands.
 6. Drive a car and a tank over the hills. Walk through the grass at night with the lamp (F).
+
+## E52 and E53 quick check
+1. F8 > Vehicles: Sedan on the road, then over the hills. Brake, reverse, turn fast. Does the camera come back behind you?
+2. Scout motorbike: it must lean and never fall over. Tiger H1: no scraping on a hill.
+3. Kestrel: take off, turn, land. A normal landing must not damage it.
+4. Riot-8: fire two shells, reload: two shells go in, not eight. Fire during the reload.
+5. AR-X: aim, walk while aiming, sprint, reload. Do the hands stay on the gun? Try phone and gamepad too.

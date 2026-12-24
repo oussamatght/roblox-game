@@ -14,6 +14,7 @@ export type Tune = {
 	holdSpeed: number,
 	maxHold: number, -- strongest tilt push (fraction of gravity) the tyres can hold; steeper slopes still slide
 	handbrakeGrip: number,
+	climb: number?, -- E52: share of a slope's pull made up for under throttle
 }
 
 function D.input(v: number, dead: number): number
@@ -66,6 +67,7 @@ function D.force(
 	local along
 	if target then
 		along = math.clamp((target - fwd) * damped(t.driveGain, dt), -accel * 1.5, accel) * mass
+			- math.clamp(push:Dot(look), -limit, limit) * (t.climb or 0)
 	else
 		local gain = if math.abs(fwd) < t.holdSpeed then t.holdGain else t.coastGain
 		along = math.clamp(-fwd * damped(gain, dt), -accel * 1.5, accel * 1.5) * mass

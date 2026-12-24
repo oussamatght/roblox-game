@@ -70,6 +70,35 @@ function A.armCFrame(s: Sample, shoulder: Vector3): CFrame
 		* CFrame.new(-shoulder)
 end
 
+-- E53: a reload of n shells, one after the other, the gun rolled to show the loading port; `pump` = it was empty, so it
+-- ends on a stroke of the pump. def = Config/ViewmodelAnim.shells. Returns keys and the beats of the shells going in.
+function A.shells(def: any, n: number, pump: boolean): ({ any }, { any })
+	n = math.max(n, 1)
+	local total = n + if pump then 1 else 0.5
+	local lead = math.min(0.35 / total, 0.12)
+	local span = (n - 0.15) / total - lead
+	local keys: { any } = { { t = 0 }, { t = lead, pos = def.pos, rot = def.rot } }
+	local beats: { any } = {}
+	local w = span / n
+	for i = 0, n - 1 do
+		local s = lead + i * w
+		table.insert(keys, { t = s + w * 0.42, pos = def.pos, rot = def.rot, arm = def.down, mag = 1 })
+		table.insert(keys, { t = s + w * 0.78, pos = def.push, rot = def.pushRot, arm = def.up, mag = 1 })
+		table.insert(keys, { t = s + w * 0.95, pos = def.pos, rot = def.rot, arm = def.up })
+		table.insert(beats, { s + w * 0.8, def.beat })
+	end
+	if pump then
+		local p = lead + span
+		local rest = 1 - p
+		table.insert(keys, { t = p + rest * 0.45, pos = def.rack, rot = def.rackRot, apos = def.stroke })
+		table.insert(keys, { t = p + rest * 0.7, pos = def.rack, rot = def.rackRot })
+		table.insert(beats, { p + rest * 0.47, 0.6 })
+		table.insert(beats, { p + rest * 0.72, 0.8 })
+	end
+	table.insert(keys, { t = 1 })
+	return keys, beats
+end
+
 -- the clip set for a weapon category
 function A.set(sets: { [string]: string }, category: string?): string
 	return (category and sets[category]) or "rifle"

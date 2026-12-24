@@ -699,3 +699,8 @@ All of them loaded in Studio on 2026-12-24.
 | Props/Well | body_geom | 72200009673779 | 122100167872418 | generated |
 | Props/Windmill | body_geom | 134140409444263 | 118342070841115 | generated |
 | Props/Lamp | Body | 104512640461532 | 85278531612122 | generated |
+
+## E53 first-person arm (Roblox Studio generate_mesh, owned by the Studio account)
+| Model | Part | Mesh | Texture | Status |
+|---|---|---|---|---|
+| Props/ArmGlove | body_geom | 129025548029637 | 106709922706666 | generated |

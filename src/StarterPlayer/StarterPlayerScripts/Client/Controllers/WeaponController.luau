@@ -13,6 +13,7 @@ local AttachmentModels = require(Shared.Models.AttachmentModels)
 local Recoil = require(Shared.Logic.Recoil)
 local CombatLogic = require(Shared.Logic.Combat)
 local Perks = require(Shared.Logic.Perks)
+local Ammo = require(ReplicatedStorage.Shared.Logic.Ammo)
 local ReloadGate = require(Shared.Logic.ReloadGate)
 local Net = require(Shared.Net.Client)
 local Signal = require(Shared.Util.Signal)
@@ -208,11 +209,11 @@ local function startReload()
 		return -- E47: in a crew seat, R belongs to the vehicle; the gun in the bag does not reload as well
 	end
 	-- same perk multiplier as the server, so the animation ends when the magazine is really in
-	local dur = (state.mag == 0 and cfg.reloadEmpty or cfg.reload)
-		* Perks.mult(Players.LocalPlayer, "ReloadMult")
+	local dur, shells = Ammo.reloadTime(cfg, state.mag, state.reserve)
+	dur *= Perks.mult(Players.LocalPlayer, "ReloadMult")
 	reloadGate =
 		ReloadGate.start(W.weaponId(), state.mag, dur, Config.get("Balance").reloadConfirmGrace, os.clock())
-	vm.playReload(dur, state.mag == 0)
+	vm.playReload(dur, state.mag == 0, shells)
 	audio.weapon(W.weaponId(), "reload")
 	Net.fire("Reload")
 end
