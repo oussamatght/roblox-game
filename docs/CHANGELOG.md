@@ -808,3 +808,12 @@
   - A large line when a step begins. The old single objective line is gone: the card replaces it.
   - Fix (E61): shots of the base's gunners and lightning coil raised an error on the client (missing sound table).
   - New spec MissionGuide62 (5 tests).
+- E63: a surprise in every world.
+  - 18 new places, one per world, each with its own 3D model, moving parts, sounds and rule: midnight carousel, drop hammer,
+    tree of eyes, lost rocket, mammoth in the ice, thing on the hook, sleeping walker, railway gun, sand worm, last train,
+    singing geode, wishing well, hungry plant, storm organ, lightning tower, warden's vault, arms in the pool, mirrors.
+  - A "?" on the map, a line of text when you come near, a panel with the task, progress and time while it runs.
+  - First win pays 450 credits, 350 XP and 60 scrap (+40 credits and XP per world), later wins about a third. All 18: 6000 credits, 12 tokens.
+  - They rest for 7 minutes after a win. Leave for 20 seconds and they stop.
+  - TEST panel: new "Surprises" tab. Test command `surprise <world> [go | start | win | reset]`.
+  - New spec Surprises63 (9 tests).

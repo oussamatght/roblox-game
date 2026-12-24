@@ -495,3 +495,11 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Play one mission to the end. Was there a step where you did not know what to do? Write its name down.
 3. Follow the gold arrows into a building. Do they lead you wrong anywhere?
 4. Phone: is the card small enough and still readable?
+
+## E63 quick check
+1. F8 > Surprises: "Go there" for a world, then play it with the lever. Do you understand the task from the panel alone?
+2. World 2: stand between the lever and the plate, let them come, pull. World 17: leave the red circles in time?
+3. World 9: do the ribs around the thumper look like a skeleton? World 12: does the hand fit under the well's roof?
+4. World 7: win it and walk around. Does the walker follow you and shoot?
+5. Win the same one twice: is the second reward smaller?
+6. With a friend: do both get paid?

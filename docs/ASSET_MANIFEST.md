@@ -788,3 +788,10 @@ Every drawing is an ink and screentone version of a photo of our own models, tak
   tower (soldiers), flame, tesla, mortar; plus free plot, scaffold and wreck (made from the structure's own parts).
 - Statues in the hall are the bosses' existing meshes (ArtLibrary/Creatures) in stone colour. No new asset ids.
 - Effects use the engine's smoke and fire textures.
+
+## Surprises (E63)
+- ServerStorage/ModelFactory/SurprisesLow and SurprisesHigh: 18 models, procedural, 69-172 parts each, front = local -Z,
+  pivot on the ground: carousel 139, hammer 90, eyetree 131, rocket 81, mammoth 102, hook 74, walker 69, railgun 95,
+  worm 102, ghosttrain 94, geode 91, well 95, plant 90, organ 84, tesla 112, vault 89, kraken 172, mirrors 121.
+- ModelFactory/SurprisePieces: fuel can, power cell, shell (carried pieces).
+- Shared/Models/Shapes: the shape helpers used by the base and the surprises. No new asset ids, existing sounds only.

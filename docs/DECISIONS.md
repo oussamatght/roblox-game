@@ -361,3 +361,10 @@
   thing hid the view and did not help.
 - 2026-12-24 (E62): The arrows search a way only 130 studs ahead and at most every 2.2 seconds. A whole way across a world
   costs too much and changes anyway.
+- 2026-12-24 (E63): The wishing well takes no credits and no tokens. Paying for a random result is gambling, and Roblox has
+  rules for it; free wishes are just as much fun.
+- 2026-12-24 (E63): The carousel of world 1 stands in the fields outside the city, because the city has no free ground.
+- 2026-12-24 (E63): The first win of each surprise pays most, so visiting all worlds is worth more than repeating one.
+- 2026-12-24 (E63): While a surprise runs its panel takes the place of the mission card. Two cards at once were too much.
+- 2026-12-24 (E63): The hammer's blow reaches 13 studs and hurts players only within 7. Played alone, the infected gather
+  around the player, so its text says where to stand: between the lever and the plate.

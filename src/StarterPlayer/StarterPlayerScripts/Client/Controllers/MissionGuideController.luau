@@ -406,7 +406,9 @@ function G:Start()
 		end
 		slow = 0
 		local name = if m then "" else mc.nextName()
-		card.Visible = not film and root ~= nil and (m ~= nil or name ~= "")
+		-- E63: while a surprise runs near you its panel takes this place
+		local busy = me:GetAttribute("SurpriseOn") == true
+		card.Visible = not film and not busy and root ~= nil and (m ~= nil or name ~= "")
 		if not root or not card.Visible then
 			outline(nil, root :: any)
 			return

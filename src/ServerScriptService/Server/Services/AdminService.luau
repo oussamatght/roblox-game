@@ -34,6 +34,7 @@ Admin.Deps = {
 	"DataService",
 	"FortDefenseService",
 	"FortBuildService",
+	"SurpriseService",
 	"TrainingService",
 	"VehicleService",
 	"WorldProgressionService",
@@ -517,6 +518,27 @@ commands.bloodmoon = function()
 end
 commands.nemesis = function(p, trait)
 	return svc.NemesisService.summon(p, trait)
+end
+-- E63 surprise <world> [go | start | win | reset]: the big surprise of a world; go = stand in front of it
+commands.surprise = function(p, n, what)
+	local world = tonumber(n)
+	if not world then
+		return "world 1-18"
+	end
+	if what and what ~= "go" then
+		return svc.SurpriseService.test(p, what, world)
+	end
+	local cf, c = svc.SurpriseService.front(world), p.Character
+	if not cf or not c then
+		return "no surprise"
+	end
+	commands.worlds(p)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(cf.Position, 4)
+	end)
+	c:PivotTo(cf)
+	return "ok"
 end
 -- E61 basebuild all [1-3] | hurt | wreck | clear | go <plot>: the base you can build (go = stand at a plot's board)
 commands.basebuild = function(p, what, arg)

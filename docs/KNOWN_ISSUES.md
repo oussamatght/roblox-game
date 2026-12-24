@@ -434,3 +434,10 @@
 ## E62
 - The arrows show on foot only; in a vehicle the gold beam and the map lead you.
 - Seen in Studio in English on a small window. French, Arabic and a real phone screen need a look.
+
+## E63
+- Played alone in Studio, with test tools (god mode, ammo, clearing infected) for the long ones. Difficulty with a normal
+  player, two or more players, a phone and a gamepad still need playing.
+- Saved wins and the bonus for all 18 were tested in the rules, not with a real saved profile.
+- The kraken takes about 200 hits with the starter gun: bring ammo.
+- Not photographed while running: hammer, mammoth, railway gun, plant, coil. The worm's longer ribs were not seen yet either.

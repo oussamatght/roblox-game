@@ -129,6 +129,17 @@ function World:Init()
 		log:error("ruins failed: %s", tostring(ruParts))
 	end
 	rest("ruins")
+	-- Phase E63: the big surprise of every world (Config/Surprises)
+	local okSp, spParts = pcall(function()
+		local _, n = (require(ServerStorage.WorldChunks.Surprises) :: any).build(root)
+		return n
+	end)
+	if okSp then
+		log:info("surprises built (%d parts)", spParts)
+	else
+		log:error("surprises failed: %s", tostring(spParts))
+	end
+	rest("surprises")
 	local lifted = World.fixCoplanar(root)
 	rest("coplanar")
 	-- E15b realism: grass clumps, rocks, patches, puddles, litter and road wear (after the z-fight fix: it gives its
@@ -150,6 +161,9 @@ function World:Init()
 	else
 		log:error("relief failed: %s", tostring(cells))
 	end
+	pcall(function()
+		(require(ServerStorage.WorldChunks.Surprises) :: any).finish()
+	end)
 	log:info(
 		"world built in %.2fs (%d flat surfaces lifted out of z-fighting, %d dressing pieces)",
 		os.clock() - t,

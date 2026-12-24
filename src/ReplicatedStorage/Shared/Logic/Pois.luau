@@ -4,6 +4,7 @@ local Config = require(script.Parent.Parent.Config)
 local Underworld = require(script.Parent.Underworld)
 local Siege = require(script.Parent.Siege)
 local Ruins = require(script.Parent.Ruins)
+local Surprises = require(script.Parent.Surprises)
 local P = {}
 
 local cache: { [string]: Vector3 }? = nil
@@ -101,6 +102,14 @@ local function build(): { [string]: Vector3 }
 	end
 	for _, s in ruins.sites do
 		keys[s.id] = "ruin." .. s.kind
+	end
+	-- Phase E63: the big surprise of every world (Config/Surprises)
+	local sp = Config.get("Surprises")
+	for id, at in Surprises.places(sp, zones) do
+		out[id] = at
+	end
+	for _, s in sp.sites do
+		keys[s.id] = "surprise." .. s.model
 	end
 	for id, z in zones do
 		out["zone_" .. id] = Vector3.new(z.center[1], z.altitude or 0, z.center[2])

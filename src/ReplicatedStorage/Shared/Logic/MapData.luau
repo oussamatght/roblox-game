@@ -291,6 +291,16 @@ function M.extras(): { Marker }
 			})
 		end
 	end
+	-- E63: the surprises: the map only says that something is there
+	for _, s in Config.get("Surprises").sites do
+		local at = Pois.get(s.id)
+		if at then
+			table.insert(
+				out,
+				{ id = "sp_" .. s.id, kind = "surprise", x = at.X, z = at.Z, locKey = "surprise.unknown" }
+			)
+		end
+	end
 	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
 	for _, l in Config.get("MiniBosses").lairs do
 		local p = Pois.get(l.poi)

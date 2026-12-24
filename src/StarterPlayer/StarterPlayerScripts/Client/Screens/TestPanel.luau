@@ -381,6 +381,26 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase E63: the big surprise of every world
+			label = Loc.t("test.tab.surprises"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.surpriseHint"), 1)
+				for i, s in Config.get("Surprises").sites do
+					heading(list, s.world .. " · " .. Loc.t("surprise." .. s.model), 10 + i * 2)
+					local g = grid(list, 11 + i * 2, 150)
+					for k, what in { "go", "start", "win", "reset" } do
+						button(g, Loc.t("test.surprise." .. what), k, function()
+							admin("surprise", tostring(s.world), what)
+							if what ~= "reset" then
+								ctx.close()
+							end
+						end, if what == "start" then Theme.Color.Amber else nil)
+					end
+				end
+			end,
+		},
+		{
 			-- Phase E51: a nest, the gang camp and the survivors of every world
 			label = Loc.t("test.tab.ruins"),
 			build = function(content: Frame)

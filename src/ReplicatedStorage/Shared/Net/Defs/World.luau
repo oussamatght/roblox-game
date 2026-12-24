@@ -56,5 +56,7 @@ return {
 		end,
 	},
 	FortFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	-- Phase E63: what a surprise does right now (site, what, position or number, seconds or number)
+	SurpriseFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	WorldProgressionChanged = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 }

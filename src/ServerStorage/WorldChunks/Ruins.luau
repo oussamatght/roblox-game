@@ -26,6 +26,7 @@ local function clear(at: Vector3, radius: number)
 		end
 	end
 end
+R.clear = clear
 
 function R.build(root: Instance): (Folder, number)
 	local cfg, zones = Config.get("Ruins"), Config.get("Zones")

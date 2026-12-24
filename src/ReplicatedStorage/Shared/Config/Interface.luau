@@ -157,6 +157,7 @@ return {
 				{ id = "ruin", glyph = "⌂", color = { 190, 170, 140 } }, -- E51 wrecked places
 				{ id = "camp", glyph = "⚔", color = { 240, 90, 60 } }, -- E51 armed gangs
 				{ id = "haven", glyph = "♥", color = { 110, 220, 150 } }, -- E51 survivors who come along
+				{ id = "surprise", glyph = "?", color = { 200, 130, 255 } }, -- E63 something strange
 				{ id = "miniboss", glyph = "✖", color = { 255, 140, 60 } }, -- E44 mini-boss lairs
 				{ id = "npc", glyph = "☺", color = { 140, 200, 255 } }, -- E15b people you can talk to
 				{ id = "station", glyph = "◘", color = { 240, 205, 90 } }, -- Fort / market stations
