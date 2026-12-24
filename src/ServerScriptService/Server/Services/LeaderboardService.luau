@@ -42,7 +42,7 @@ end
 
 local function write(player: Player)
 	local prof = data.get(player)
-	if not prof or data.isTemporary(player) then
+	if not prof or data.isTemporary(player) or data.inTest(player) then
 		return
 	end
 	for id, b in Config.get("Leaderboards").boards do

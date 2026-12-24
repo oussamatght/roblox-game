@@ -67,6 +67,14 @@ local function allowed(p: Player): boolean
 	if RunService:IsStudio() then
 		return true
 	end
+	-- E64: the owner of the published game has every test tool there too
+	if
+		Config.get("PublicTest").ownerIsAdmin
+		and game.CreatorType == Enum.CreatorType.User
+		and game.CreatorId == p.UserId
+	then
+		return true
+	end
 	for _, id in Config.get("Balance").adminIds or {} do
 		if id == p.UserId then
 			return true
@@ -662,25 +670,46 @@ commands.uwuse = function(p)
 	return tostring(svc.UnderworldService.testUse(p, (best :: ProximityPrompt).Parent :: BasePart))
 end
 -- cpuse <world>: what holding the flag's prompt does (the test tool cannot hold prompts)
-commands.cpuse = function(p, n)
+commands.cpuse = function(p, n, kind)
 	if not RunService:IsStudio() then
 		return "Studio only"
 	end
-	return tostring(svc.CheckpointService.use(p, tonumber(n) or 1))
+	return tostring(svc.CheckpointService.use(p, tonumber(n) or 1, kind))
 end
 -- cpsaved: the saved checkpoint in the profile
+-- E64: what this player plays with now, and what would be written to the save
+commands.testmode = function(p)
+	local live, saved = svc.DataService.get(p), svc.DataService.saved(p)
+	local function line(x: any): string
+		local guns = 0
+		for _ in x.owned.weapons do
+			guns += 1
+		end
+		return string.format("level %d, %d credits, %d weapons", x.level, x.credits, guns)
+	end
+	return string.format(
+		"test=%s | now: %s | saved: %s",
+		tostring(svc.DataService.inTest(p)),
+		line(live),
+		line(saved)
+	)
+end
 commands.cpsaved = function(p)
 	local prof = svc.DataService.get(p)
 	local c = prof and prof.checkpoint
 	return c and string.format("world %s at %.0f %.0f %.0f", tostring(c.world), c.x, c.y, c.z) or "none"
 end
-commands.cpgo = function(p, n)
-	local at = svc.CheckpointService.spotOf(tonumber(n) or 1)
+commands.cpgo = function(p, n, kind)
+	commands.worlds(p)
+	local at = svc.CheckpointService.spotOf(tonumber(n) or 1, kind)
 	local c = p.Character
 	if not at or not c then
 		return "no checkpoint"
 	end
-	svc.AntiExploitService.exempt(p, 3)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
 	c:PivotTo(CFrame.new(at + Vector3.new(5, 3, 0)))
 	return "ok"
 end

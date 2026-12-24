@@ -13,6 +13,7 @@ local Theme = require(Shared.UI.Theme)
 local Loc = require(Shared.Localization)
 local Net = require(Shared.Net.Client)
 local Config = require(Shared.Config)
+local Catalogue = require(Shared.Logic.FreeTest)
 
 -- short command -> vehicle id (the same aliases as AdminService)
 local VEHICLES = {
@@ -47,6 +48,7 @@ local function grid(parent: Instance, order: number, cellW: number): Frame
 	g.CellSize = UDim2.fromOffset(cellW, Theme.size(40))
 	g.CellPadding = UDim2.fromOffset(6, 6)
 	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.StartCorner = if Loc.isRtl() then Enum.StartCorner.TopRight else Enum.StartCorner.TopLeft
 	g.HorizontalAlignment = Loc.isRtl() and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left
 	g.Parent = f
 	return f
@@ -74,9 +76,125 @@ local function note(parent: Instance, text: string, order: number)
 	})
 end
 
+-- E64: the free shop. Categories on top, below everything in the chosen one; a tap gives it at once.
+local chosen = "german"
+local CONFIGS = {
+	"Vehicles",
+	"Weapons",
+	"Attachments",
+	"Ammo",
+	"Items",
+	"Shops",
+	"Market",
+	"Skills",
+	"BaseUpgrades",
+	"FortBuild",
+	"Supplies",
+}
+local RIDES = { german = true, tanks = true, cars = true, air = true }
+local function freeShop(content: Frame, ctx: any)
+	local cfg = {}
+	for _, name in CONFIGS do
+		cfg[name] = Config.get(name)
+	end
+	local all = Catalogue.catalogue(cfg)
+	local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+	note(list, Loc.t("test.free.hint"), 1)
+	local top = grid(list, 2, 150)
+	local below = C.frame(
+		list,
+		{ Size = UDim2.new(1, -12, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 3 }
+	)
+	local status = C.label(list, "", {
+		Name = "Status",
+		Size = UDim2.new(1, -12, 0, Theme.size(24)),
+		TextColor3 = Theme.Color.Amber,
+		LayoutOrder = 2,
+	})
+	status.Parent = list
+	local buttons: { [string]: TextButton } = {}
+	local busy = false
+	local function take(category: string, id: string, name: string)
+		if busy then
+			return
+		end
+		busy = true
+		local ok, r = pcall(Net.invoke, "FreeTest", category, id)
+		busy = false
+		if not ok or type(r) ~= "table" then
+			return
+		end
+		if r.ok and RIDES[category] then
+			ctx.close()
+			return
+		end
+		if status.Parent then
+			status.Text = if r.ok
+				then Loc.t("test.free.got", { name = name })
+				else Loc.t(
+					"test.free.no."
+						.. (
+							if Loc.has("test.free.no." .. tostring(r.reason))
+								then tostring(r.reason)
+								else "stock"
+						)
+				)
+			status.TextColor3 = if r.ok then Theme.Color.Amber else Theme.Color.Red
+		end
+	end
+	local function show(id: string)
+		chosen = id
+		for k, b in buttons do
+			b.TextColor3 = if k == id then Theme.Color.Amber else Theme.text()
+		end
+		below:ClearAllChildren()
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder, layout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 6)
+		layout.Parent = below
+		for _, c in all do
+			if c.id ~= id then
+				continue
+			end
+			local title = Loc.t("test.free.c." .. id)
+			heading(below, title .. "  (" .. #c.items .. ")", 1)
+			if Catalogue.WHOLE[id] then
+				button(grid(below, 2, 220), Loc.t("test.free.all"), 1, function()
+					take(id, "*", title)
+				end, Theme.Color.Amber)
+			end
+			local group, g, n = nil :: string?, nil :: Frame?, 2
+			for i, it in c.items do
+				if not g or it.group ~= group then
+					group = it.group
+					n += 2
+					if group then
+						heading(below, Loc.t(group), n)
+					end
+					g = grid(below, n + 1, 190)
+				end
+				button(g :: Frame, Loc.t(it.nameKey), i, function()
+					take(id, it.id, Loc.t(it.nameKey))
+				end)
+			end
+		end
+	end
+	for i, c in all do
+		buttons[c.id] = button(top, Loc.t("test.free.c." .. c.id), i, function()
+			show(c.id)
+		end) :: TextButton
+	end
+	show(chosen)
+end
+
 return function(ctx: any)
 	local full = Players.LocalPlayer:GetAttribute("Tester") == true
 	local tabs = {
+		{
+			label = Loc.t("test.tab.free"),
+			build = function(content: Frame)
+				freeShop(content, ctx)
+			end,
+		},
 		{
 			label = Loc.t("test.tab.vehicles"),
 			build = function(content: Frame)
@@ -453,7 +571,9 @@ return function(ctx: any)
 		},
 	}
 	if not full then
-		tabs = { tabs[1], tabs[2] }
+		tabs = if Config.get("PublicTest").free.enabled
+			then { tabs[1], tabs[2], tabs[3] }
+			else { tabs[2], tabs[3] }
 	end
 	C.tabs(ctx.root, tabs)
 end

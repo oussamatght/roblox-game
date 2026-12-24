@@ -23,6 +23,15 @@ return {
 				)
 		end,
 	},
+	-- Phase E64: the free test shop (category, item or "*" = the whole category)
+	FreeTest = {
+		kind = "func",
+		rate = 4,
+		burst = 8,
+		check = function(category: any, id: any)
+			return V.id(category) and (id == "*" or V.string(id, 48))
+		end,
+	},
 	ShopSell = {
 		kind = "func",
 		rate = 3,

@@ -8,7 +8,8 @@ def load(n):
 def cut(n,zoom=1,at=(.5,.5),box=(W,H),flip=False,**k):
     """returns (ink L image, mask L) on a canvas; zoom around the subject; at = where the subject centre goes"""
     im=load(n); a=np.asarray(im,float); r,g,b=a[...,0],a[...,1],a[...,2]
-    bg=(r>150)&(b>150)&(g<np.minimum(r,b)*.62); mask=Image.fromarray(((~bg)*255).astype('uint8')).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(3))
+    bg=(r>150)&(b>150)&(g<np.minimum(r,b)*k.pop('key',.62)); mask=Image.fromarray(((~bg)*255).astype('uint8'))
+    mask=mask.filter(ImageFilter.MedianFilter(3)) if k.pop('fine',False) else mask.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MinFilter(3))
     white=Image.new('RGB',im.size,(255,255,255)); white.paste(im,(0,0),mask)
     bb=mask.getbbox(); z=zoom*W/im.width
     if flip: white=white.transpose(0); mask=mask.transpose(0); bb=(im.width-bb[2],bb[1],im.width-bb[0],bb[3])
@@ -20,6 +21,11 @@ def cut(n,zoom=1,at=(.5,.5),box=(W,H),flip=False,**k):
     if glow:   # the blue eyes burn white inside a black ring
         q=np.asarray(w2.resize(box,Image.BILINEAR),float); e=Image.fromarray(((((q[...,2]>72)&(q[...,2]>q[...,0]*1.9))*255).astype('uint8'))).filter(ImageFilter.MedianFilter(7)); I.paste(0,(0,0),e.filter(ImageFilter.MaxFilter(15))); I.paste(255,(0,0),e)
     return I,m2.filter(ImageFilter.GaussianBlur(1.5)).point(lambda v:255 if v>120 else 0)
+def fit(n,high=.94,wide=.94,key=.62):
+    """zoom at which the subject of a photo fills `high` of the canvas height (at most `wide` of its width)"""
+    im=load(n); a=np.asarray(im,float); r,g,b=a[...,0],a[...,1],a[...,2]; m=~((r>150)&(b>150)&(g<np.minimum(r,b)*key))
+    ys=np.where(m.sum(1)>6)[0]; xs=np.where(m.sum(0)>6)[0]
+    return min(high*H/(ys[-1]-ys[0]),wide*W/(xs[-1]-xs[0]))*im.width/W
 def back(n,zoom=1.0,shift=(0,0),box=(W,H),**k):
     im=Image.open(n+'.jpg').convert('RGB'); s=max(box[0]/im.width,box[1]/im.height)*zoom; k.setdefault('eq',True)
     I=ink(im,W=int(im.width*s),**k); x=(I.width-box[0])//2+int(shift[0]*box[0]); y=(I.height-box[1])//2+int(shift[1]*box[1]); o=Image.new('L',box,255); o.paste(I,(-x,-y)); return o

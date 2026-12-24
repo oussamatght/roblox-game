@@ -16,6 +16,9 @@ return {
 		guideAfterMission = "boolean",
 		respawnInWorld = "boolean",
 		joinDelay = "number",
+		more = "table",
+		rest = "table",
+		travel = "table",
 	},
 	data = {
 		worlds = {
@@ -44,6 +47,27 @@ return {
 		groundSearch = 12, -- rings searched for open ground around the spot (studs)
 		guideAfterMission = true,
 		respawnInWorld = true,
+		-- E65 (owner: "add checkpoints"): three more in every world, in this order after the first ("start"). poi: %d is
+		-- the world. Every flag lights up when you come near it (found), saves you when you hold its prompt, lets you
+		-- rest there, and takes you to any other flag you have found.
+		more = {
+			{ id = "wonder", poi = "WN%d", offset = { 13, 0, -19 }, nameKey = "checkpoint.k.wonder" },
+			{ id = "haven", poi = "RN%d_5", offset = { 20, 0, -20 }, nameKey = "checkpoint.k.haven" },
+			{
+				id = "horror",
+				poi = "H%dGate",
+				offset = { 20, 0, 0 },
+				nameKey = "checkpoint.k.horror",
+				-- world 4: the gate is beside the first flag (Tower), so this one stands at the surprise
+				swap = { [4] = { poi = "SP4", offset = { 0, 0, 32 }, nameKey = "map.kind.surprise" } },
+			},
+		},
+		rest = { every = 60 }, -- seconds between two full heals at a flag
+		travel = {
+			find = 24, -- studs: a flag this close is found
+			cooldown = 8, -- seconds
+			calm = 28, -- no infected this close
+		},
 		joinDelay = 1.5, -- seconds after the first character spawns before moving it (lets the spawn settle)
 	},
 }

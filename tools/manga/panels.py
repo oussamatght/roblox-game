@@ -149,6 +149,27 @@ def umbra():
 @panel
 def group():
     b=mult(focus((.5,.5),230,.62,seed=33),screen(.3,grad='down')); b=city(b,470,20,90,0,51,rim=255); b=draw(b,lambda d,S:d.rectangle([0,500*S,W*S,H*S],fill=255)); return put(b,cut('group',1.62,(.5,.62),mid=.3,light=.5),halo=6)
+# E65: one drawing of the landmark (w<n>) and one of the boss (b<n>) of every world; photos from the studio in Play
+def place_(w):
+    k=w%6; n='w%d'%w
+    if k==0: b=moon(lighten(flat(0),neg(screen(.6,grad='down'))),760,170,120); b=city(b,520,20,110,0,60+w,rim=255)
+    elif k==1: b=mult(rays((.5,.35),20+w),screen(.25,grad='down')); b=city(b,500,20,90,0,60+w,rim=255)
+    elif k==2: b=lighten(flat(0),focus((.5,.4),120,.4,black=False,seed=w)); b=smoke(b,140,520,70,9,w); b=smoke(b,900,520,70,9,w+3)
+    elif k==3: b=mult(flat(255),screen(.42,grad='down')); b=moon(b,240,170,100); b=city(b,520,20,90,0,60+w,rim=255)
+    elif k==4: b=lighten(flat(0),neg(screen(.75,grad='up'))); b=moon(b,512,250,215)
+    else: b=mult(focus((.5,.4),200,.5,seed=w),screen(.2,grad='down'))
+    b=draw(b,lambda d,S:(d.rectangle([0,520*S,W*S,H*S],fill=255),d.line([(0,520*S),(W*S,520*S)],fill=0,width=3*S)))
+    return put(b,cut(n,fit(n,.9),(.5,.5),fine=True,mid=.34,light=.56),halo=5)
+def boss_(w):
+    n='b%d'%w; k=w%4
+    if k==0: b=lighten(flat(0),focus((.5,.42),170,.36,black=False,seed=w+70)); b=city(b,520,30,150,0,80+w,rim=255)
+    elif k==1: b=focus((.5,.42),210,.4,seed=w+70); b=boom(b,190,430,90,w); b=boom(b,850,410,80,w+2)
+    elif k==2: b=lighten(flat(0),speed(130,-12,False,seed=w)); b=smoke(b,170,540,80,9,w); b=smoke(b,860,540,80,9,w+5)
+    else: b=mult(focus((.5,.4),190,.42,seed=w+70),screen(.3,grad='down')); b=city(b,540,40,170,0,80+w,rim=255)
+    thin=w in (3,7,12); key=.36 if thin else .62  # pale, thin bodies: a strict colour key keeps bones and blades
+    return put(b,cut(n,fit(n,.95 if thin else 1.02,key=key),(.5,.53),fine=thin,key=key,black=.13,mid=.31,light=.52),halo=6)
+for _w in range(1,18):
+    OUT['w%d'%_w]=(lambda w: lambda: place_(w))(_w); OUT['b%d'%_w]=(lambda w: lambda: boss_(w))(_w)
 def one(n): OUT[n]().save('assets/manga/%s.png'%n,optimize=True); return n
 if __name__=='__main__':
     w=sys.argv[1:] or list(OUT)

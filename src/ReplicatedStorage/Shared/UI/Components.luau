@@ -194,15 +194,20 @@ function C.tabs(
 ): Frame
 	local root = C.frame(parent, { Size = UDim2.fromScale(1, 1) })
 	props(root, p)
-	local bar = C.frame(root, { Size = UDim2.new(1, 0, 0, 44) })
+	-- E64: more than eight tabs do not fit in one line on a phone: two rows
+	local rows = if #tabs > 8 then 2 else 1
+	local perRow = math.ceil(#tabs / rows)
+	local bar = C.frame(root, { Size = UDim2.new(1, 0, 0, 44 * rows) })
 	local l = Instance.new("UIListLayout")
+	l.Wraps = rows > 1
 	l.FillDirection = Enum.FillDirection.Horizontal
 	l.HorizontalAlignment = Loc.isRtl() and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left
 	Rtl.mark(l, "row")
 	l.SortOrder = Enum.SortOrder.LayoutOrder
 	l.Padding = UDim.new(0, 6)
 	l.Parent = bar
-	local content = C.frame(root, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 1, -52) })
+	local barH = 44 * rows + 8
+	local content = C.frame(root, { Position = UDim2.fromOffset(0, barH), Size = UDim2.new(1, 0, 1, -barH) })
 	local buttons: { TextButton } = {}
 	local function selectTab(i: number)
 		content:ClearAllChildren()
@@ -212,12 +217,22 @@ function C.tabs(
 		tabs[i].build(content)
 	end
 	for i, t in tabs do
+		-- two rows, right to left: mirrored inside each row, the first row stays on top
+		local col = (i - 1) % perRow
+		local place = if rows > 1 and Loc.isRtl()
+			then i - col + math.min(perRow, #tabs - i + col + 1) - col
+			else i
 		-- share the bar evenly (minus list padding) so every tab fits on small screens; cap at the old fixed width
-		local b = C.button(bar, t.label, function()
-			selectTab(i)
-		end, { Size = UDim2.new(1 / #tabs, -6, 0, 40), LayoutOrder = C.order(i) })
+		local b = C.button(
+			bar,
+			t.label,
+			function()
+				selectTab(i)
+			end,
+			{ Size = UDim2.new(1 / perRow, -7, 0, 40), LayoutOrder = if rows > 1 then place else C.order(i) }
+		)
 		local cap = Instance.new("UISizeConstraint")
-		cap.MaxSize = Vector2.new(Theme.size(140), 40)
+		cap.MaxSize = Vector2.new(if rows > 1 then 1000 else Theme.size(140), 40)
 		cap.Parent = b
 		buttons[i] = b
 	end

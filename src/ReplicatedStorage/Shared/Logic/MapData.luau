@@ -301,6 +301,16 @@ function M.extras(): { Marker }
 			)
 		end
 	end
+	-- E65: the landmark plazas
+	for _, s in Config.get("Wonders").sites do
+		local at = Pois.get(s.id)
+		if at then
+			table.insert(
+				out,
+				{ id = "wo_" .. s.id, kind = "wonder", x = at.X, z = at.Z, locKey = "wonder." .. s.art }
+			)
+		end
+	end
 	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
 	for _, l in Config.get("MiniBosses").lairs do
 		local p = Pois.get(l.poi)

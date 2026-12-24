@@ -4,6 +4,7 @@ local Config = require(script.Parent.Parent.Config)
 local Underworld = require(script.Parent.Underworld)
 local Siege = require(script.Parent.Siege)
 local Ruins = require(script.Parent.Ruins)
+local Wonders = require(script.Parent.Wonders)
 local Surprises = require(script.Parent.Surprises)
 local P = {}
 
@@ -110,6 +111,14 @@ local function build(): { [string]: Vector3 }
 	end
 	for _, s in sp.sites do
 		keys[s.id] = "surprise." .. s.model
+	end
+	-- Phase E65: the landmark of every world (Config/Wonders)
+	local wo = Config.get("Wonders")
+	for id, at in Wonders.places(wo, zones) do
+		out[id] = at
+	end
+	for _, s in wo.sites do
+		keys[s.id] = "wonder." .. s.art
 	end
 	for id, z in zones do
 		out["zone_" .. id] = Vector3.new(z.center[1], z.altitude or 0, z.center[2])

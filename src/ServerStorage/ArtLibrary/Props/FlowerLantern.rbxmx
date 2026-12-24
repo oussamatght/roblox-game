@@ -1,0 +1,22 @@
+<roblox version="4">
+	<Item class="Model" referent="RBX0">
+		<Properties>
+			<string name="Name">FlowerLantern</string>
+		</Properties>
+		<Item class="MeshPart" referent="RBX1">
+			<Properties>
+				<string name="Name">body_geom</string>
+				<Content name="MeshId"><url>rbxassetid://133903364478275</url></Content>
+				<Content name="TextureID"><url>rbxassetid://125593312195338</url></Content>
+				<Vector3 name="size"><X>6.18827</X><Y>16.60997</Y><Z>10.0</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.71532</X><Y>1.91999</Y><Z>1.15593</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.0</X><Y>0.0</Y><Z>0.0</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">1</token>
+			</Properties>
+		</Item>
+	</Item>
+</roblox>

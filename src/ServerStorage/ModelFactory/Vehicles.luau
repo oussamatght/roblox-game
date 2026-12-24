@@ -1142,6 +1142,9 @@ function V.build(parent: Instance?, id: string, cfg: any, cf: CFrame): Model
 		end
 	end
 	m:SetAttribute("VehicleType", id)
+	if cfg.turret and cfg.turret.yawMax then
+		m:SetAttribute("FixedTurret", true)
+	end
 	-- E47: textured 3D body when the art library has one (the part-built look is the fallback)
 	local art = Art.find(id)
 	if art then

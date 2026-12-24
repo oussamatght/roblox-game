@@ -817,3 +817,11 @@
   - They rest for 7 minutes after a win. Leave for 20 seconds and they stop.
   - TEST panel: new "Surprises" tab. Test command `surprise <world> [go | start | win | reset]`.
   - New spec Surprises63 (9 tests).
+
+## 2026-12-24 (E64, E65)
+- E64: Panzer III, Panzer IV, StuG III, Leopard 1, Gepard, Jagdpanther, Jagdtiger and Maus with their own meshes. Casemate tanks swing only the gun.
+- E64: TEST button > Free shop: everything buyable, by category, free for every player. Test mode saves only the untouched real progress; loaned items cannot be given to a player outside test mode.
+- E65: four checkpoint flags per world. Found by coming near; the prompt saves, heals (once a minute) and opens the travel list. Dying brings you back at the closest found flag of the world of your saved checkpoint.
+- E65: a manga page after each of worlds 1-17, 34 new drawings (tools/manga/panels.py).
+- E65: a landmark plaza in every world and 90 flowering groves (Config/Wonders).
+- UI: more than eight tabs use two rows, also right to left.

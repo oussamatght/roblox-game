@@ -728,6 +728,28 @@ function FB.test(p: Player, what: string?, arg: string?): string
 	return "ok"
 end
 
+-- E64 free test: this structure, finished, on the first free plot of its type (or instead of the last one)
+function FB.testBuild(p: Player, kind: string): string?
+	local mine, def = plotsOf(p), cfg.kinds[kind]
+	if not mine or not def then
+		return nil
+	end
+	local best: string? = nil
+	for i = 1, 6 do
+		local id = def.type .. i
+		if mine[id] and mine[id].k == kind then
+			best = id
+			break
+		elseif not best and not mine[id] then
+			best = id
+		end
+	end
+	local id = best or (def.type .. "6")
+	mine[id] = { k = kind, l = cfg.maxLevel, h = 1, w = 1, t = 0 }
+	pickAll()
+	return id
+end
+
 function FB.place(id: string?): CFrame?
 	local s = shown[id or "yard1"]
 	return s and s.prompt.CFrame

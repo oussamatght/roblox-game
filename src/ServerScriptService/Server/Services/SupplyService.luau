@@ -63,6 +63,10 @@ local function push(player: Player)
 	Net.fire(player, "SupplyChanged", Supply.state(player))
 end
 
+function Supply.refresh(player: Player)
+	push(player)
+end
+
 local function dropModel(player: Player)
 	if held[player] then
 		held[player]:Destroy()

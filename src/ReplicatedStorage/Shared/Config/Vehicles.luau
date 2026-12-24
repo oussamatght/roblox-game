@@ -2,7 +2,7 @@
 -- Ground vehicles (fictional numbers). class: wheeled | tracked | bike. Speeds in studs/s, turn in rad/s.
 -- seats: role + offset from hull centre {x,y,z}. turret: gun config used by VehicleService (server authority).
 -- components: share of incoming damage routed to each component (weights) and its own hp.
-local data = {
+local data: any = {
 	-- E15b driving camera: behind and above the vehicle, looking down the road. dist = max(length * distMult, minDist),
 	-- height = max(vehicle height * liftMult, liftMin); the camera looks `lookAhead` studs ahead of the vehicle.
 	chaseCam = {
@@ -361,6 +361,7 @@ local data = {
 		-- E49 (owner: "add Tiger H1 and Tiger 2 and TAM and German tanks"): historic shapes, fictional numbers
 		TIGER1 = {
 			nameKey = "veh.TIGER1",
+			origin = "german",
 			class = "tracked",
 			price = 48000,
 			level = 20,
@@ -408,6 +409,7 @@ local data = {
 		},
 		TIGER2 = {
 			nameKey = "veh.TIGER2",
+			origin = "german",
 			class = "tracked",
 			price = 82000,
 			level = 26,
@@ -456,6 +458,7 @@ local data = {
 		},
 		PANTHER = {
 			nameKey = "veh.PANTHER",
+			origin = "german",
 			class = "tracked",
 			price = 38000,
 			level = 18,
@@ -550,6 +553,7 @@ local data = {
 		},
 		LEOPARD = {
 			nameKey = "veh.LEOPARD",
+			origin = "german",
 			class = "tracked",
 			price = 68000,
 			level = 24,
@@ -1066,6 +1070,199 @@ local data = {
 		verticalTolerance = 120,
 	},
 }
+-- E64 (owner: "add more German tanks"): eight more, historic shapes, fictional numbers. All share the crew places and
+-- the endless shells of the tanks above; what differs is written down here. yaw = how far the gun of a tank without a
+-- turret swings to each side (degrees): the hull does the rest.
+local GERMAN: { [string]: any } = {
+	PANZER3 = {
+		price = 22000,
+		level = 14,
+		hp = 3200,
+		armor = 0.46,
+		maxSpeed = 58,
+		accel = 20,
+		turn = 1.12,
+		crush = 230,
+		size = { 11, 6.5, 18 },
+		power = 0.7,
+		reload = 2.4,
+		range = 620,
+		yawSpeed = 1.5,
+	},
+	STUG3 = {
+		price = 29000,
+		level = 15,
+		hp = 3900,
+		armor = 0.58,
+		maxSpeed = 50,
+		accel = 17,
+		turn = 1.05,
+		crush = 270,
+		size = { 12, 6, 18 },
+		power = 1,
+		reload = 2.8,
+		range = 720,
+		yawSpeed = 0.9,
+		yaw = 14,
+	},
+	PANZER4 = {
+		price = 32000,
+		level = 16,
+		hp = 4200,
+		armor = 0.55,
+		maxSpeed = 52,
+		accel = 17,
+		turn = 1,
+		crush = 290,
+		size = { 12, 7, 19 },
+		power = 0.95,
+		reload = 3,
+		range = 720,
+		yawSpeed = 1.3,
+	},
+	LEOPARD1 = {
+		price = 52000,
+		level = 21,
+		hp = 4300,
+		armor = 0.5,
+		maxSpeed = 68,
+		accel = 23,
+		turn = 1.15,
+		crush = 320,
+		size = { 12.5, 6.5, 21 },
+		power = 1.05,
+		reload = 2.7,
+		range = 820,
+		yawSpeed = 1.7,
+	},
+	-- twin automatic cannons that reach straight up: the answer to anything that flies
+	GEPARD = {
+		price = 56000,
+		level = 22,
+		hp = 3800,
+		armor = 0.48,
+		maxSpeed = 64,
+		accel = 21,
+		turn = 1.1,
+		crush = 300,
+		size = { 12.5, 7, 20 },
+		yawSpeed = 3,
+		mg = { damage = 64, rpm = 550, spread = 0.9, range = 800, mag = 240, reload = 4 },
+	},
+	JAGDPANTHER = {
+		price = 60000,
+		level = 22,
+		hp = 5400,
+		armor = 0.7,
+		maxSpeed = 50,
+		accel = 15,
+		turn = 0.95,
+		crush = 350,
+		size = { 13, 7, 20 },
+		power = 1.45,
+		reload = 3.9,
+		range = 900,
+		yawSpeed = 0.8,
+		yaw = 12,
+	},
+	JAGDTIGER = {
+		price = 92000,
+		level = 28,
+		hp = 8200,
+		armor = 0.8,
+		maxSpeed = 32,
+		accel = 9,
+		turn = 0.65,
+		crush = 460,
+		size = { 14, 8, 19 },
+		power = 1.85,
+		reload = 5.2,
+		range = 920,
+		yawSpeed = 0.7,
+		yaw = 10,
+	},
+	MAUS = {
+		price = 140000,
+		level = 32,
+		hp = 11000,
+		armor = 0.84,
+		maxSpeed = 24,
+		accel = 7,
+		turn = 0.5,
+		crush = 600,
+		size = { 15, 8.5, 21 },
+		power = 1.7,
+		reload = 5,
+		range = 900,
+		yawSpeed = 0.7,
+	},
+}
+for id, g in GERMAN do
+	local h = g.size[2]
+	local turret: any = {
+		kind = "cannon",
+		power = g.power,
+		rpm = 120,
+		range = g.range,
+		yawSpeed = g.yawSpeed,
+		pitchMin = -6,
+		pitchMax = 22,
+		mag = 1,
+		ammo = "shell",
+		reload = g.reload,
+		height = h + 1.6,
+		shells = { "Standard", "HeavyImpact", "Smoke" },
+	}
+	if g.yaw then
+		turret.yawMin, turret.yawMax = -g.yaw, g.yaw
+	end
+	if g.mg then
+		turret = table.clone(g.mg)
+		turret.kind, turret.ammo, turret.yawSpeed, turret.height = "mg", "heavy", g.yawSpeed, h + 1.6
+		turret.pitchMin, turret.pitchMax = -6, 80
+	end
+	local seats = {
+		{ role = "Driver", offset = { -2.6, 4, -8 } },
+		{ role = "Gunner", offset = { -1.4, h + 1.4, 0 } },
+		{ role = "Commander", offset = { 1.6, h + 1.6, 0.5 } },
+	}
+	if not g.mg then
+		table.insert(seats, { role = "Loader", offset = { 1.4, h - 0.5, 2 } })
+	end
+	local part = g.hp * 0.26
+	data.vehicles[id] = {
+		nameKey = "veh." .. id,
+		origin = "german",
+		class = "tracked",
+		price = g.price,
+		level = g.level,
+		garageTier = 3,
+		hp = g.hp,
+		armor = g.armor,
+		maxSpeed = g.maxSpeed,
+		reverse = 12,
+		accel = g.accel,
+		turn = g.turn,
+		fuel = 220,
+		burn = 1,
+		crush = g.crush,
+		size = g.size,
+		color = "DarkOlive",
+		ride = 1.6,
+		seats = seats,
+		hullGun = if g.mg
+			then nil
+			else { damage = 26, rpm = 500, spread = 1.5, range = 300, cone = 80, mag = 200, reload = 6 },
+		turret = turret,
+		components = {
+			tracks = { weight = 3, hp = part },
+			engine = { weight = 2, hp = part },
+			turretRing = { weight = 1, hp = part * 0.7 },
+			ammoRack = { weight = 1, hp = part * 0.6 },
+			fuelTank = { weight = 1, hp = part * 0.6 },
+		},
+	}
+end
 return {
 	schema = {
 		chaseCam = "table",

@@ -78,7 +78,7 @@ local function dress(p: BasePart, query: boolean)
 end
 
 -- moves a joint's child (and what is welded to it) to `cf`, keeping the joint's rest pose there
-local function reseat(chassis: BasePart, joint: Motor6D, cf: CFrame)
+local function reseat(joint: Motor6D, cf: CFrame)
 	local p0, p1 = joint.Part0 :: BasePart, joint.Part1 :: BasePart
 	p1.CFrame = cf
 	joint.C0, joint.C1 = p0.CFrame:ToObjectSpace(cf), CFrame.identity
@@ -113,8 +113,11 @@ function A.apply(m: Model, chassis: BasePart, id: string, art: Model)
 	if ring and mantlet and yaw and pitch then
 		if turretArt and gunArt then
 			local t, g = turretArt :: BasePart, gunArt :: BasePart
-			reseat(chassis, yaw, base * CFrame.new(t.Position))
-			reseat(chassis, pitch, base * CFrame.new(g.Position + Vector3.new(0, 0, g.Size.Z / 2)))
+			-- E64: without a turret only the gun swings, around its own root
+			local fixed = m:GetAttribute("FixedTurret") == true
+			local root = g.Position + Vector3.new(0, 0, g.Size.Z / 2)
+			reseat(yaw, base * CFrame.new(if fixed then root else t.Position))
+			reseat(pitch, base * CFrame.new(g.Position + Vector3.new(0, 0, g.Size.Z / 2)))
 			ring.Transparency, mantlet.Transparency = 1, 1
 			local muzzle = mantlet:FindFirstChild("Muzzle")
 			if muzzle and muzzle:IsA("Attachment") then
@@ -124,8 +127,8 @@ function A.apply(m: Model, chassis: BasePart, id: string, art: Model)
 			local at = ROOF_GUN[id]
 			if at then
 				local shield = m:FindFirstChild("GunShield") :: BasePart?
-				reseat(chassis, yaw, base * CFrame.new(at))
-				reseat(chassis, pitch, base * CFrame.new(at + Vector3.new(0, 0.7, -1)))
+				reseat(yaw, base * CFrame.new(at))
+				reseat(pitch, base * CFrame.new(at + Vector3.new(0, 0.7, -1)))
 				if shield then
 					shield.CFrame = ring.CFrame * CFrame.new(0, 1, -1.2)
 				end
@@ -155,7 +158,7 @@ function A.apply(m: Model, chassis: BasePart, id: string, art: Model)
 					table.insert(blades, { d, old:ToObjectSpace(d.CFrame) })
 				end
 			end
-			reseat(chassis, rotor, to)
+			reseat(rotor, to)
 			for _, b in blades do
 				(b[1] :: BasePart).CFrame = to * (b[2] :: CFrame)
 			end
@@ -178,7 +181,7 @@ function A.apply(m: Model, chassis: BasePart, id: string, art: Model)
 			j.Name, j.Part0, j.Part1 = p.Name, chassis, p
 			j.C0 = src.CFrame
 			j.Parent = chassis
-		elseif src.Name == "Turret" and ring then
+		elseif src.Name == "Turret" and ring and not m:GetAttribute("FixedTurret") then
 			weld(ring, p)
 		elseif src.Name == "Gun" and mantlet then
 			weld(mantlet, p)

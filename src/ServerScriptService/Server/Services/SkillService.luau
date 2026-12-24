@@ -37,6 +37,8 @@ local function apply(player: Player)
 	vitals.recalc(player)
 end
 
+SkillSvc.apply = apply -- E64 free test
+
 local function nearBarracks(player: Player): boolean
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then

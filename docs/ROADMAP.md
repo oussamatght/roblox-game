@@ -30,6 +30,8 @@
 | E61 | Build, rebuild and develop the base | done |
 | E62 | Missions that explain themselves | done |
 | E63 | A surprise in every world | done |
+| E64 | Eight more German tanks, free test shop for every player | done |
+| E65 | Checkpoint network (72 flags), 17 manga films, a landmark in every world | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

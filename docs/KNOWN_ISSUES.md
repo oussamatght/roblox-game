@@ -441,3 +441,8 @@
 - Saved wins and the bonus for all 18 were tested in the rules, not with a real saved profile.
 - The kraken takes about 200 hits with the starter gun: bring ammo.
 - Not photographed while running: hammer, mammoth, railway gun, plant, coil. The worm's longer ribs were not seen yet either.
+
+## E64 / E65
+- Not tested: several real players, a real phone, a real gamepad. The free shop was tried as a tester, not as a public player.
+- Not looked at: the new place of the world 6 landmark (moved out from under the reservoir), 13 of the 17 new films.
+- The German tanks are stylised: their hulls are shorter than the real ones.

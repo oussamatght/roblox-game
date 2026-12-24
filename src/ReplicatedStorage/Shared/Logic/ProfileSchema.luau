@@ -56,6 +56,7 @@ function S.default(): any
 			endings = {},
 			replay = {},
 			resume = {}, -- E41: { [missionId] = objective index reached } (checkpoint after a failed / left run)
+			flags = {}, -- E65: checkpoint flags found { ["<world>:<kind>"] = true }
 			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
 			lairs = {}, -- E44: mini-boss lairs cleared at least once { [lairId] = true }
 		},

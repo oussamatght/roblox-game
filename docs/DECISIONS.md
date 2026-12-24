@@ -368,3 +368,6 @@
 - 2026-12-24 (E63): While a surprise runs its panel takes the place of the mission card. Two cards at once were too much.
 - 2026-12-24 (E63): The hammer's blow reaches 13 studs and hurts players only within 7. Played alone, the infected gather
   around the player, so its text says where to stand: between the lever and the plate.
+- 2026-12-24 (E64): The free shop lends, it does not give: nothing taken in test mode is saved, so real progress and the leaderboards stay honest.
+- 2026-12-24 (E64): The owner of a published game counts as admin there (PublicTest.ownerIsAdmin).
+- 2026-12-24 (E65): World 4 has its fourth flag at the surprise, because the horror gate stands beside the first flag.

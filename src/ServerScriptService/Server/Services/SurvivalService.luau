@@ -69,6 +69,11 @@ local function give(player: Player, target: Instance, itemId: string)
 	if not it or not a or not b or not sa or not sb then
 		return
 	end
+	-- E64: loaned test items never reach a real save
+	if player:GetAttribute("TestMode") and not to:GetAttribute("TestMode") then
+		Net.fire(player, "Notify", "give.test")
+		return
+	end
 	local ok, why = Logic.canGive(
 		cfg(),
 		sa.items[itemId] or 0,

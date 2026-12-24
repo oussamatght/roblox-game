@@ -624,6 +624,15 @@ local function paintColor(player: Player, id: string): Color3?
 	return nil
 end
 
+-- E64 free test: this player's vehicle in its current paint
+function Vehicles.repaint(player: Player)
+	for _, v in vehicles do
+		if v.owner == player and not v.dead then
+			Factory.paint(v.model, v.cfg, paintColor(player, v.id))
+		end
+	end
+end
+
 local function pads(): { BasePart }
 	local out = {}
 	for _, m in CollectionService:GetTagged("Helipad") do

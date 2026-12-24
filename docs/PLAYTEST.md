@@ -503,3 +503,8 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 4. World 7: win it and walk around. Does the walker follow you and shoot?
 5. Win the same one twice: is the second reward smaller?
 6. With a friend: do both get paid?
+
+## E64 / E65 quick check
+1. TEST (F8) > Free shop: take a German tank, then another one: the vehicle is swapped. The badge says TEST MODE. Rejoin: the old progress is back.
+2. Walk to a flag, hold the prompt: saved, healed, list of flags. Travel to a green one.
+3. Win a world: its manga page plays after the victory film (also TEST > Manga).

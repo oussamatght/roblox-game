@@ -140,6 +140,17 @@ function World:Init()
 		log:error("surprises failed: %s", tostring(spParts))
 	end
 	rest("surprises")
+	-- Phase E65: the landmark plaza of every world (Config/Wonders)
+	local okWo, woParts = pcall(function()
+		local _, n = (require(ServerStorage.WorldChunks.Wonders) :: any).build(root)
+		return n
+	end)
+	if okWo then
+		log:info("wonders built (%d parts)", woParts)
+	else
+		log:error("wonders failed: %s", tostring(woParts))
+	end
+	rest("wonders")
 	local lifted = World.fixCoplanar(root)
 	rest("coplanar")
 	-- E15b realism: grass clumps, rocks, patches, puddles, litter and road wear (after the z-fight fix: it gives its
@@ -164,6 +175,17 @@ function World:Init()
 	pcall(function()
 		(require(ServerStorage.WorldChunks.Surprises) :: any).finish()
 	end)
+	rest("relief")
+	local okGr, groves = pcall(function()
+		local w = require(ServerStorage.WorldChunks.Wonders) :: any
+		w.finish()
+		return w.groves()
+	end)
+	if okGr then
+		log:info("%d flowering groves", groves)
+	else
+		log:error("groves failed: %s", tostring(groves))
+	end
 	log:info(
 		"world built in %.2fs (%d flat surfaces lifted out of z-fighting, %d dressing pieces)",
 		os.clock() - t,

@@ -413,8 +413,16 @@ function HUD:Init(all)
 	make("UICorner", { CornerRadius = Theme.Radius }, unsaved)
 	local me = Players.LocalPlayer
 	local function showUnsaved()
-		unsaved.Visible = me:GetAttribute("ProfileUnsaved") ~= nil
+		-- E64: in test mode the badge says so (amber), otherwise it warns (red)
+		local test = me:GetAttribute("TestMode") == true
+		local key = if test then "test.free.badge" else "data.unsaved"
+		unsaved:SetAttribute("TextKey", key)
+		unsaved.Text = Loc.t(key)
+		unsaved.BackgroundColor3 = if test then Theme.Color.Black else Theme.Color.Red
+		unsaved.TextColor3 = if test then Theme.Color.Amber else Theme.Color.Text
+		unsaved.Visible = test or me:GetAttribute("ProfileUnsaved") ~= nil
 	end
+	me:GetAttributeChangedSignal("TestMode"):Connect(showUnsaved)
 	me:GetAttributeChangedSignal("ProfileUnsaved"):Connect(showUnsaved)
 	showUnsaved()
 	refs.subtitle = make("TextLabel", {

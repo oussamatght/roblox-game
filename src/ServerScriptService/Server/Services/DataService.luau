@@ -25,8 +25,20 @@ local STORE_NAME = "TaskForceEcho_Profiles_v1"
 local profiles: { [Player]: any } = {}
 local temporary: { [Player]: boolean } = {}
 local store: any = nil
+-- E64: players in test mode (FreeTestService): their real progress as it was. Only this copy is ever saved.
+local real: { [Player]: any } = {}
 
 local saveSoonAt: { [Player]: number } = {} -- E39 Data.saveSoon: when the pending save runs
+
+-- what gets written for this player: the live profile, or in test mode the untouched copy (settings are kept)
+local function toSave(player: Player, profile: any): any
+	local copy = real[player]
+	if copy then
+		copy.settings = Table.deepClone(profile.settings)
+		return copy
+	end
+	return profile
+end
 
 local function key(p: Player): string
 	return "u_" .. p.UserId
@@ -96,6 +108,29 @@ function Data.isTemporary(player: Player): boolean
 	return temporary[player] == true
 end
 
+-- E64 test mode: from now on nothing this player does is saved, until they leave. The live profile can be filled freely.
+function Data.beginTest(player: Player): boolean
+	local profile = profiles[player]
+	if not profile then
+		return false
+	end
+	if not real[player] then
+		real[player] = Table.deepClone(profile)
+		player:SetAttribute("TestMode", true)
+	end
+	return true
+end
+
+function Data.inTest(player: Player): boolean
+	return real[player] ~= nil
+end
+
+-- the profile that would be saved now (specs and tests)
+function Data.saved(player: Player): any?
+	local profile = profiles[player]
+	return profile and toSave(player, profile)
+end
+
 local function onJoin(player: Player)
 	local profile, reason
 	if store then
@@ -128,9 +163,10 @@ local function onLeave(player: Player)
 	profiles[player] = nil
 	saveSoonAt[player] = nil
 	if store and not temporary[player] then
-		local ok, why, info = store:save(key(player), profile, true)
+		local ok, why, info = store:save(key(player), toSave(player, profile), true)
 		report(player, ok, why, info, true)
 	end
+	real[player] = nil
 	temporary[player] = nil
 end
 
@@ -143,7 +179,8 @@ function Data.saveAll(release: boolean)
 		if not temporary[player] then
 			threads += 1
 			task.spawn(function()
-				local ok, why, info = store:save(key(player), Table.deepClone(profile), release)
+				local ok, why, info =
+					store:save(key(player), Table.deepClone(toSave(player, profile)), release)
 				report(player, ok, why, info, release)
 				threads -= 1
 			end)
@@ -167,7 +204,7 @@ function Data.saveSoon(player: Player)
 		saveSoonAt[player] = nil
 		local profile = profiles[player]
 		if profile and store and not temporary[player] and player.Parent then
-			local ok, why, info = store:save(key(player), Table.deepClone(profile), false)
+			local ok, why, info = store:save(key(player), Table.deepClone(toSave(player, profile)), false)
 			report(player, ok, why, info, false)
 		end
 	end)

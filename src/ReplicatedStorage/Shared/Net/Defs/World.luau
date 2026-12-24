@@ -56,6 +56,16 @@ return {
 		end,
 	},
 	FortFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	-- Phase E65: the checkpoint flags this player found; travel from one to another
+	CheckpointList = { kind = "func", rate = 1, burst = 3 },
+	CheckpointTravel = {
+		kind = "func",
+		rate = 0.5,
+		burst = 2,
+		check = function(id: any)
+			return V.string(id, 24)
+		end,
+	},
 	-- Phase E63: what a surprise does right now (site, what, position or number, seconds or number)
 	SurpriseFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	WorldProgressionChanged = { kind = "event", rate = 0, burst = 0, serverToClient = true },

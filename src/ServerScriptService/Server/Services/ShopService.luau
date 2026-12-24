@@ -231,6 +231,11 @@ local function grant(player: Player, profile: any, offer: any, shops: any): (boo
 	return true, nil
 end
 
+-- E64 free test: a meal without paying
+function Shop.serve(player: Player, profile: any, mealId: string): (boolean, string?)
+	return grant(player, profile, { kind = "meal", id = mealId }, Config.get("Shops"))
+end
+
 local WEAPON_SLOTS = { "primary", "secondary", "melee", "slot4", "slot5", "slot6" }
 
 local function buy(player: Player, shopId: string, offerId: string, replaceSlot: string?): any
