@@ -392,3 +392,9 @@
   once and not a second time.
 - People with a 3D body have no walking animation. An escorted person glides.
 - Not tested: a film with two players, phone and gamepad skip.
+
+## E55
+- Photographed: Abomination, Quarry Colossus, Hollow Reaper, Frozen Beast, Red Devil, Pale Queen and Fallen Seraph. The
+  Abomination was measured in a live fight. The other bosses are covered by the spec (feet on the ground, no broken pose).
+- Bodies have six parts, so knees, elbows and jaws do not bend.
+- Not tested: how the shaking steps feel by hand; Settings > camera shake turns them down.

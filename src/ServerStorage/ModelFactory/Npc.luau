@@ -148,6 +148,25 @@ function Npc.build(parent: Instance, cf: CFrame, name: string, uniform: Color3, 
 	return B.finish(m, root, { "Npc" })
 end
 
+-- Phase E55: joints for the six parts of a 3D body, named and turned like the infected's rig (ModelFactory/Zombies), so
+-- ZombieAnimController can make it walk. A limb turns about its own top end, the head about its base.
+local ROOT = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
+local RIGHT = CFrame.new(0, 0, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0)
+local LEFT = CFrame.new(0, 0, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+local JOINTS: { [string]: { any } } = {
+	head = { "Neck", ROOT, -0.4 },
+	["right arm"] = { "Right Shoulder", RIGHT, 0.36 },
+	["left arm"] = { "Left Shoulder", LEFT, 0.36 },
+	["right leg"] = { "Right Hip", RIGHT, 0.42 },
+	["left leg"] = { "Left Hip", LEFT, 0.42 },
+}
+local function motor(name: string, p0: BasePart, p1: BasePart, at: CFrame)
+	local j = Instance.new("Motor6D")
+	j.Name, j.Part0, j.Part1 = name, p0, p1
+	j.C0, j.C1 = p0.CFrame:ToObjectSpace(at), p1.CFrame:ToObjectSpace(at)
+	j.Parent = p0
+end
+
 -- Phase E8: the same NPC as an unanchored Humanoid that can walk (escort survivors). Parts are welded to the root;
 -- only the root collides. HipHeight keeps the boots on the ground (root centre is 3 studs up, 2 tall).
 function Npc.walker(
@@ -159,11 +178,34 @@ function Npc.walker(
 ): (Model, Humanoid)
 	local m = Npc.build(parent, cf, name, uniform, who)
 	local root = m.PrimaryPart :: BasePart
+	local torso = m:FindFirstChild("Torso") :: BasePart
+	local body = m:FindFirstChild("Body")
+	local jointed: { [Instance]: boolean } = {}
+	if body then
+		motor("RootJoint", root, torso, root.CFrame * ROOT)
+		jointed[torso] = true
+		for part, def in JOINTS do
+			local limb = body:FindFirstChild(part) :: BasePart?
+			if limb then
+				motor(def[1], torso, limb, limb.CFrame * CFrame.new(0, limb.Size.Y * def[3], 0) * def[2])
+				jointed[limb] = true
+			end
+		end
+		local chest = body:FindFirstChild("torso") :: BasePart?
+		if chest then
+			motor("Chest", torso, chest, chest.CFrame)
+			jointed[chest] = true
+		end
+		m:SetAttribute("Gait", "civil")
+		m:AddTag("Walker")
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = false
 			if d ~= root then
 				d.CanCollide, d.Massless = false, true
+			end
+			if d ~= root and not jointed[d] then
 				local w = Instance.new("WeldConstraint")
 				w.Part0, w.Part1 = root, d
 				w.Parent = d

@@ -454,3 +454,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 3. Finish "First Horde": the landing film plays once. Play the mission again: no film.
 4. Story screen: the films you have seen can be watched again.
 5. Walk through the Fort: Voss, Anvil, Wrench, Okafor and Tanaka stand at their doors.
+
+## E55 quick check
+1. F8, god mode on, then the horror tab: fight three different bosses. Can you tell from the pose which attack comes?
+2. Stay still in front of a boss after a full round of attacks: it goes down on one knee. Shoot it then.
+3. Kill it and watch it fall.
+4. Escort the camp medic: does the walk look right on stairs and slopes?

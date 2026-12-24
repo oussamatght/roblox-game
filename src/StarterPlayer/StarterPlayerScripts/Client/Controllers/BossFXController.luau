@@ -227,6 +227,19 @@ local HANDLERS: { [string]: (...any) -> () } = {
 	end,
 }
 
+-- Phase E55: dust ring under the foot of a heavy boss (ZombieAnimController)
+function FX.dust(pos: Vector3, radius: number)
+	local p = fxPart(
+		Vector3.new(0.5, radius, radius),
+		CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(120, 108, 92),
+		Enum.Material.Sand,
+		Enum.PartType.Cylinder
+	)
+	p.Transparency = 0.55
+	fade(p, 0.55, Vector3.new(0.3, radius * 2.4, radius * 2.4))
+end
+
 function FX:Init(all)
 	hud, cam = all.HUDController, all.CameraController
 	folder = Instance.new("Folder")

@@ -76,7 +76,7 @@ end
 local LEG = 2 -- hip to floor in studs at scale 1
 -- how far a leg swings at full `swing` (radians), and how much of the hit flinch shows
 local HIP: { [string]: number } =
-	{ soldier = 0.8, shamble = 0.62, sprint = 1.05, hulk = 0.6, crawl = 0.5, beast = 1.1 }
+	{ civil = 0.66, soldier = 0.8, shamble = 0.62, sprint = 1.05, hulk = 0.6, crawl = 0.5, beast = 1.1 }
 local FLINCH: { [string]: number } = { soldier = 0.55, hulk = 0.3, drift = 0.6, crawl = 0.5 }
 
 -- leg swing 0..1 for a ground speed: slow walkers still lift their feet
@@ -182,6 +182,17 @@ function P.sample(i: Input): Pose
 		neck = rx(0.1 * math.sin(i.t * 0.7 + seed * 5))
 			* ry((seed - 0.5) * 0.5 + jerk * 0.4 * bad + 0.08 * s * swing)
 			* rz(math.sin(i.phase * 0.5) * 0.1)
+	elseif i.gait == "civil" then
+		-- E55 people you escort: an ordinary walk that turns into a hunched, frightened jog with the speed
+		local breath = math.sin(i.t * 1.5 + (seed or 0) * 6)
+		body = rx(math.rad(3 + 9 * swing) + breath * 0.015)
+			* ry(-0.035 * math.cos(i.phase) * swing)
+			* rz(s * 0.09 * swing)
+		lift = -0.06 * math.abs(s) * swing
+		rs, ls = 0.06 + 0.62 * s * swing + 0.02 * breath, -0.06 + 0.62 * s * swing - 0.02 * breath
+		rh, lh = -HIP.civil * s * swing, -HIP.civil * s * swing
+		-- keeps looking over the shoulder
+		neck = rz(math.sin(i.t * 0.55 + (seed or 0) * 9) ^ 3 * 0.8) * rx(-0.05 - 0.1 * swing)
 	elseif i.gait == "soldier" then
 		-- E51 armed people: both hands on the gun. Low while walking a post, at the shoulder in a fight; the arms kick
 		-- with every shot, the left hand works the magazine during a reload, one knee down behind cover.

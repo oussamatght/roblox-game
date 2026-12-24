@@ -21,6 +21,7 @@
 | E52 | Driving, helicopter, bikes, tanks and vehicle camera | done; hand test pending |
 | E53 | 3D arms, gun motion, magazine drop, shell-by-shell reload | done; hand test pending |
 | E54 | Manga story films, 3D people, late-start fix for the first player | done; hand test pending |
+| E55 | Boss animation: own style, wind-up, strike, rage, exhaustion, death; escorts walk | done; hand test pending |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

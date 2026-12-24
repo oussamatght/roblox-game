@@ -102,6 +102,7 @@ return {
 		-- Server walk: each infected keeps its own pace (+- paceSpread), weaves up to `weave` studs off the straight
 		-- line until `weaveMin` studs from its prey, and builds up speed (startFrac of it at once, then accel per s).
 		zombieMotion = {
+			turnStep = 5, -- E55: a boss turning on the spot steps as if it walked this fast (studs/s at scale 1)
 			ease = 9,
 			blend = 0.18,
 			turnFull = 4,

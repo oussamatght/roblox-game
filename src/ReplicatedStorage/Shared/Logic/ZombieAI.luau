@@ -72,6 +72,12 @@ function AI.canHear(distance: number, noiseRadius: number, hearingMult: number):
 	return distance <= noiseRadius * hearingMult
 end
 
+-- E55: who keeps thinking although no player is near: Gate Assault attackers, a boss in its fight, and anyone who heard
+-- something a moment ago (they walk toward it)
+function AI.staysAwake(besieging: boolean, tier: string?, sinceNoise: number?): boolean
+	return besieging or tier == "boss" or (sinceNoise ~= nil and sinceNoise < 6)
+end
+
 -- Seconds between AI ticks for a zombie at `distance` from the nearest player. nil = sleep.
 function AI.tickInterval(distance: number, sleepDistance: number): number?
 	if distance > sleepDistance then

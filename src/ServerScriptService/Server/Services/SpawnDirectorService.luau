@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage.Shared
 local Profile = require(Shared.Util.Profile)
 local Config = require(Shared.Config)
 local Director = require(Shared.Logic.Director)
-local Net = require(Shared.Net.Server)
 local Logger = require(Shared.Util.Logger)
 
 local log = Logger.new("Director")
@@ -156,7 +155,8 @@ function Spawner:Start()
 			}
 			Director.step(state, 1, inputs)
 			local pressure = Director.pressure(state, inputs)
-			Net.fireAll("DirectorState", state.phase)
+			-- E55: was a message to every client each second that nothing listened to
+			workspace:SetAttribute("DirectorPhase", state.phase)
 			if enabled and pressure > 0 then
 				local balance = Config.get("Balance")
 				local cap = Director.activeCap(balance.maxActiveZombies, #plist, frameEma)

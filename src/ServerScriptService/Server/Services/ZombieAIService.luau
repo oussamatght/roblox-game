@@ -278,8 +278,8 @@ local function tick(z: any, now: number)
 	local cfg = z.cfg
 	local nearest, dist = nearestPlayer(z.root.Position, reachesAir(cfg))
 	local interval = AI.tickInterval(dist, Config.get("Balance").sleepDistance)
-	if not interval and z.extra.siegeGoal then
-		interval = 0.3 -- Gate Assault attackers march even when nobody is near them
+	if not interval and AI.staysAwake(z.extra.siegeGoal ~= nil, cfg.tier, z.noisePos and now - z.noiseT) then
+		interval = 0.3
 	end
 	if not interval then
 		if not z.asleep then
@@ -483,7 +483,8 @@ function Service:Start()
 					AI.canHear(d, radius, z.cfg.hearing) and not (z.type == "Mimic" and not z.extra.revealed)
 				then
 					z.noisePos, z.noiseT = pos, now
-					z.asleep = false
+					-- E55: tick wakes it (only clearing `asleep` here left the body anchored: it stood frozen for good)
+					z.nextTick = math.min(z.nextTick, now)
 				end
 			end
 		end

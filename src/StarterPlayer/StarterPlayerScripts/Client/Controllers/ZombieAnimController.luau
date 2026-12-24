@@ -12,10 +12,13 @@ local Loc = require(ReplicatedStorage.Shared.Localization)
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local Pose = require(ReplicatedStorage.Shared.Logic.CreaturePose)
+local Motion = require(ReplicatedStorage.Shared.Logic.BossMotion)
 
 local A = {}
-A.Deps = { "AudioController" }
+A.Deps = { "AudioController", "CameraController", "BossFXController" }
 local audio: any
+local camera: any
+local bossFx: any
 
 type Rig = {
 	model: Model,
@@ -53,10 +56,24 @@ type Rig = {
 	fade: number,
 	from: Pose.Pose?,
 	last: Pose.Pose?,
+	-- E55: bosses and mini bosses move by Logic/BossMotion
+	kit: Motion.Kit?,
+	bornT: number,
+	attacks: number,
+	tele: string?,
+	teleT: number,
+	strike: string?,
+	strikeT: number,
+	stage: number,
+	stageT: number,
+	exposed: boolean,
+	exposedT: number,
+	step: number,
 }
 local rigs: { [Model]: Rig } = {}
 local LOD = Config.get("Perf").animLod -- Phase E12: replaces the fixed 90-stud ANIM_RANGE
 local MOVE = Config.get("Balance").zombieMotion -- E47
+local BOSS = Config.get("BossMotion") -- E55
 local frame = 0
 
 local function register(m: Instance)
@@ -108,6 +125,21 @@ local function register(m: Instance)
 			fade = 1,
 			from = nil,
 			last = nil,
+			kit = Motion.kit(BOSS, m.Name, cfg),
+			-- the entrance only plays for a boss that has just been spawned, not for one that streams in later
+			bornT = if m:GetAttribute("Boss") and m:GetAttribute("State") ~= "Chase"
+				then os.clock()
+				else -100,
+			attacks = 0,
+			tele = nil,
+			teleT = -100,
+			strike = nil,
+			strikeT = -100,
+			stage = m:GetAttribute("Phase") or 1,
+			stageT = -100,
+			exposed = false,
+			exposedT = -100,
+			step = 0,
 		}
 	end)
 	if ok then
@@ -160,6 +192,93 @@ local function mix(a: Pose.Pose, b: Pose.Pose, k: number): Pose.Pose
 	}
 end
 
+-- a heavy boss puts its foot down: a deep thud, a ring of dust, and the ground shakes for players close by
+local function footfall(r: Rig, swing: number)
+	local s = BOSS.steps
+	local cam = Workspace.CurrentCamera
+	if r.scale < s.minScale or swing < 0.3 or not cam then
+		return
+	end
+	local d = (cam.CFrame.Position - r.root.Position).Magnitude
+	local near = 1 - d / s.range
+	if near <= 0 then
+		return
+	end
+	local size = r.scale / s.minScale
+	camera.addShake(s.shake * size * near * near)
+	audio.play(
+		Config.get("Audio").footsteps[s.sound],
+		r.root.Position,
+		s.volume,
+		s.pitch / math.sqrt(size),
+		"zombie"
+	)
+	local cf = r.root.CFrame
+	local side = if r.step % 2 == 0 then 0.6 else -0.6
+	bossFx.dust(cf * Vector3.new(side * r.scale, -3 * r.scale, -r.scale), s.dust * r.scale)
+end
+
+local function bossPose(
+	r: Rig,
+	kit: Motion.Kit,
+	state: string?,
+	tele: string?,
+	t: number
+): (Pose.Pose, string)
+	local m = r.model
+	if tele ~= r.tele then
+		if tele then
+			r.teleT = t
+		else
+			r.strike, r.strikeT = r.tele, t
+		end
+		r.tele = tele
+	end
+	local stage = m:GetAttribute("Phase") or 1
+	if stage ~= r.stage then
+		if stage > r.stage then
+			r.stageT = t
+		end
+		r.stage = stage
+	end
+	local exposed = m:GetAttribute("Exposed") == true
+	if exposed and not r.exposed then
+		r.exposedT = t
+	end
+	r.exposed = exposed
+	local step = math.floor(r.phase / math.pi - 0.5)
+	if step ~= r.step then
+		r.step = step
+		if state ~= "Dead" and not kit.style.hover then
+			footfall(r, r.swing)
+		end
+	end
+	return Motion.sample(kit, {
+		t = t,
+		phase = r.phase,
+		swing = r.swing,
+		seed = r.seed,
+		state = state,
+		telegraph = tele,
+		teleT = t - r.teleT,
+		strike = r.strike,
+		strikeT = t - r.strikeT,
+		attackT = t - r.lastAttack,
+		attacks = r.attacks,
+		bornT = t - r.bornT,
+		phaseT = t - r.stageT,
+		exposed = exposed,
+		exposedT = t - r.exposedT,
+		dead = r.deadT,
+		enraged = m:GetAttribute("Enraged") == true,
+		lookYaw = r.lookYaw,
+		lookPitch = r.lookPitch,
+		turn = r.turn,
+		hit = math.clamp(1 - (t - r.hitT) / MOVE.hitTime, 0, 1),
+		hitSide = r.hitSide,
+	})
+end
+
 local function pose(r: Rig, dt: number, t: number)
 	local m = r.model
 	local state = m:GetAttribute("State")
@@ -168,8 +287,16 @@ local function pose(r: Rig, dt: number, t: number)
 	local speed = v.Magnitude
 	-- E47: feet keep pace with the ground, and every change (speed, arms, turning, gaze) eases in
 	local ease = 1 - math.exp(-dt * MOVE.ease)
-	r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
-	r.swing += (Pose.swing(speed, r.scale) - r.swing) * ease
+	local kit = r.kit
+	if kit then
+		-- E55: the legs of a boss that turns on the spot step round instead of sliding
+		local pace = math.max(speed, math.abs(r.turn) * MOVE.turnStep * r.scale)
+		r.phase += dt * Motion.cadence(kit, pace, r.scale)
+		r.swing += (Pose.swing(pace, r.scale) - r.swing) * ease
+	else
+		r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
+		r.swing += (Pose.swing(speed, r.scale) - r.swing) * ease
+	end
 	local swing = r.swing
 	local face = r.root.CFrame.LookVector
 	local spin = math.asin(math.clamp(r.facing:Cross(face).Y, -1, 1)) / math.max(dt, 1 / 240)
@@ -197,31 +324,37 @@ local function pose(r: Rig, dt: number, t: number)
 	else
 		r.deadT = 0
 	end
-	local p = Pose.sample({
-		gait = r.gait,
-		state = state,
-		telegraph = tele,
-		t = t,
-		phase = r.phase,
-		swing = swing,
-		armRaise = r.arm,
-		lunge = lunge,
-		dead = r.deadT,
-		deathStyle = r.deathStyle,
-		enraged = m:GetAttribute("Enraged") == true,
-		seed = r.seed,
-		lookYaw = r.lookYaw,
-		lookPitch = r.lookPitch,
-		turn = r.turn,
-		hit = math.clamp(1 - (t - r.hitT) / MOVE.hitTime, 0, 1),
-		hitSide = r.hitSide,
-	})
+	local p: Pose.Pose
 	local mode = tostring(state) .. "/" .. tostring(tele)
+	-- E20 deaths of the world bosses (sink, burst, dissolve...) stay as they are
+	if kit and not (state == "Dead" and r.deathStyle) then
+		p, mode = bossPose(r, kit, state, tele, t)
+	else
+		p = Pose.sample({
+			gait = r.gait,
+			state = state,
+			telegraph = tele,
+			t = t,
+			phase = r.phase,
+			swing = swing,
+			armRaise = r.arm,
+			lunge = lunge,
+			dead = r.deadT,
+			deathStyle = r.deathStyle,
+			enraged = m:GetAttribute("Enraged") == true,
+			seed = r.seed,
+			lookYaw = r.lookYaw,
+			lookPitch = r.lookPitch,
+			turn = r.turn,
+			hit = math.clamp(1 - (t - r.hitT) / MOVE.hitTime, 0, 1),
+			hitSide = r.hitSide,
+		})
+	end
 	if mode ~= r.mode then
 		r.mode, r.from, r.fade = mode, r.last, 0
 	end
 	r.fade = math.min(1, r.fade + dt / MOVE.blend)
-	if r.from and r.fade < 1 and state ~= "Dead" then
+	if r.from and r.fade < 1 and (kit or state ~= "Dead") then
 		p = mix(r.from, p, r.fade)
 	end
 	r.last = p
@@ -235,7 +368,8 @@ local function pose(r: Rig, dt: number, t: number)
 	-- dug in: sink below the floor; airborne boss: climb out of sight
 	local goal = if m:GetAttribute("Burrowed") then -7 elseif m:GetAttribute("Airborne") then 45 else 0
 	r.lift += (goal - r.lift) * math.min(dt * (if goal == 0 then 14 else 5), 1)
-	local body = CFrame.new(0, 0, (p.lift + r.lift) * r.scale) * p.body
+	local body = CFrame.new(p.body.Position * r.scale + Vector3.new(0, 0, (p.lift + r.lift) * r.scale))
+		* p.body.Rotation
 	r.rootJoint.Transform = body
 	if r.veins then
 		local boost = m:GetAttribute("Coordinated") and 0.35 or 0
@@ -244,11 +378,11 @@ local function pose(r: Rig, dt: number, t: number)
 end
 
 function A:Init(all)
-	audio = all.AudioController
+	audio, camera, bossFx = all.AudioController, all.CameraController, all.BossFXController
 end
 
 function A:Start()
-	for _, tag in { "Zombie", "Human" } do
+	for _, tag in { "Zombie", "Human", "Walker" } do
 		for _, m in CollectionService:GetTagged(tag) do
 			task.spawn(register, m)
 		end
@@ -275,7 +409,8 @@ function A:Start()
 			end
 			-- Phase E12 LOD: farther zombies are posed less often with the accumulated dt (same motion speed)
 			r.lodDt += dt
-			local d = (r.root.Position - camPos).Magnitude
+			-- E55: a boss four times the size is still seen in motion four times as far away
+			local d = (r.root.Position - camPos).Magnitude / (if r.kit then math.max(r.scale, 1) else 1)
 			local every = d < LOD.near and 1
 				or d < LOD.mid and LOD.midEvery
 				or d < LOD.far and LOD.farEvery
@@ -294,6 +429,7 @@ function A:Start()
 			local r = rigs[m :: Model]
 			if r then
 				r.lastAttack = os.clock()
+				r.attacks += 1
 				local typeId = m:GetAttribute("ZombieType")
 				local set = type(typeId) == "string" and Config.get("Audio").zombies[typeId]
 				if set then

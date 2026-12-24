@@ -726,3 +726,16 @@
   film, and level, credits, skills, base upgrades, leaderboard stats and the earned ending were not applied on joining.
   Services that start late now hear of players who are already there (Util/ReplaySignal).
 - TEST panel: Manga tab. Admin: `cs manga_<film>`.
+
+## 2026-12-24: E55 boss animation
+- **Every boss moves in its own way** (Config/BossMotion, Logic/BossMotion): 42 bosses in 10 styles (titan, brute,
+  predator, soldier, machine, queen, reaper, serpent, wraith, winged), each with its own stance, walk, habits and versions
+  of the attacks. Mini bosses move by the kind they come from.
+- **Attacks have a wind-up and a real strike**: overhead smash, fist, stomp, body slam, sweep, scythe, throw, charge, leap,
+  scream and more. Close blows alternate hands; a chain of blows swings from side to side.
+- **Big moments**: a boss rises and roars when it appears, rages when it changes phase, goes down on one knee when it is
+  exhausted, and falls heavily when it dies.
+- Bosses bend at the waist with their feet on the ground. Heavy bosses are felt: a thud, dust and a small shake per step.
+- People you escort walk with their legs instead of gliding.
+- **Fixes**: infected that heard a shot while asleep stayed frozen for good; a boss could fall asleep in its own fight;
+  big bosses stopped moving beyond 90 studs; a message nobody read was sent to every player each second.
