@@ -347,3 +347,6 @@
 - 2026-12-24 (E59): The enemy does not follow into the Fort, horror places or caverns. It gives up after 25 s and returns.
 - 2026-12-24 (E59): What gets up again pays 40%, so killing twice is never better than a shot in the head.
 - 2026-12-24 (E59): The red moon is a glowing ball far away, not a sky picture: no asset had to be uploaded.
+- 2026-12-24 (E60): Crowd cost is measured in milliseconds of script per frame, not in fps: Studio in the background is
+  slowed down by Windows, so its fps says little.
+- 2026-12-24 (E60): Physics steps stay as they are. A coarser step would save time but change how the vehicles drive.

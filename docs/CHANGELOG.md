@@ -776,3 +776,9 @@
     Nearly every body on the ground pretends. Stay outside for most of the night and live: 500 credits and 400 XP.
   - Normal nights have moonlight now: outlines can be read without the lamp.
   - TEST panel, Ruins tab: "my enemy comes back", "Blood Moon on / off".
+- E60 Faster crowds:
+  - Only the 14 closest bodies are animated every frame; the others every second or third. What is out of the picture
+    keeps its rhythm at a tenth of the cost and catches up the moment you turn round.
+  - The knee and elbow maths is twice as fast (same result), and far bodies are not looked at every frame.
+  - Only the 16 closest bodies cast a shadow. The infected remember for a third of a second whether the way is free.
+  - Measured with 55 to 65 infected around the player in Studio: animation 7.4-8.3 ms per frame before, 3.5 ms after.

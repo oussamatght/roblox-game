@@ -1,4 +1,5 @@
 --!strict
+--!optimize 2
 -- Phase E55: boss animation as pure maths (Config/BossMotion has the clips and styles; no Instances here).
 -- A pose is a table of channels. The walk of the boss's style gives the base, a clip is laid over it, and `solve` turns
 -- the channels into the same joint transforms as Logic/CreaturePose: the body bends at the waist, the legs stay upright

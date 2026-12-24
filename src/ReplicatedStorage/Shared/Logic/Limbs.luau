@@ -1,4 +1,5 @@
 --!strict
+--!optimize 2
 -- Phase E57: joints in the middle of limbs, as pure maths (Config/Limbs has the numbers; no Instances here).
 -- CreaturePose and BossMotion pose stiff arms and legs. This module takes such a pose and
 --   * walks the feet on the ground: a foot stands still while the body passes over it, then lifts and swings through,
@@ -63,6 +64,7 @@ local ROOT = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
 local RIGHT = CFrame.new(0, 0, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0)
 local LEFT = CFrame.new(0, 0, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
 local DOWN = -Vector3.yAxis
+local ROOT_INV, RIGHT_INV, LEFT_INV = ROOT:Inverse(), RIGHT:Inverse(), LEFT:Inverse() -- E60: asked for in every pose
 
 local function mix(a: { number }, k: number): number
 	return a[1] + (a[2] - a[1]) * k
@@ -190,11 +192,7 @@ function L.ankle(leg: Leg, torso: CFrame, turn: CFrame, bend: number): Vector3
 end
 
 function L.torso(body: CFrame, lift: number): CFrame
-	return ROOT * CFrame.new(0, 0, lift) * body * ROOT:Inverse()
-end
-
-local function toJoint(turn: CFrame, hip: CFrame): CFrame
-	return hip:Inverse() * turn * hip
+	return ROOT * body * ROOT_INV + Vector3.new(0, lift, 0)
 end
 
 local function frac(x: number): number
@@ -280,8 +278,8 @@ function L.bend(cfg: any, p: Pose.Pose, i: Input, right: Leg, left: Leg): Bent
 	local pr, pl = 0, 0 -- wanted pitch of the feet
 	if i.boss then
 		-- where the pose put its stiff legs, a little shorter, with the stepping foot lifted
-		local dr = torso.Rotation * (RIGHT * p.rh * RIGHT:Inverse()) * DOWN
-		local dl = torso.Rotation * (LEFT * p.lh * LEFT:Inverse()) * DOWN
+		local dr = torso.Rotation * (RIGHT * p.rh * RIGHT_INV) * DOWN
+		local dl = torso.Rotation * (LEFT * p.lh * LEFT_INV) * DOWN
 		local reach = cfg.boss.bend * len
 		fr, fl = torso * right.hip + dr * reach, torso * left.hip + dl * reach
 		-- the pose stands on legs two studs long; how high that is above the floor is how high it jumped
@@ -333,10 +331,10 @@ function L.bend(cfg: any, p: Pose.Pose, i: Input, right: Leg, left: Leg): Bent
 			pr -= 0.7 -- on the toes of the kneeling leg
 		end
 	end
-	local at = L.torso(p.body, pose.lift)
+	local at = torso + Vector3.new(0, pose.lift, 0)
 	local tr, kr, sr = L.reach(right, at, fr)
 	local tl, kl, sl = L.reach(left, at, fl)
-	pose.rh, pose.lh = toJoint(tr, RIGHT), toJoint(tl, LEFT)
+	pose.rh, pose.lh = RIGHT_INV * tr * RIGHT, LEFT_INV * tl * LEFT
 	out.rk, out.lk = kr, kl
 	out.rf, out.lf = pr - sr, pl - sl
 	return out

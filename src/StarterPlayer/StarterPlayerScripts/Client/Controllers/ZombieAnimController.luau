@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Pose = require(ReplicatedStorage.Shared.Logic.CreaturePose)
 local Motion = require(ReplicatedStorage.Shared.Logic.BossMotion)
 local Limbs = require(ReplicatedStorage.Shared.Logic.Limbs)
+local AnimLod = require(ReplicatedStorage.Shared.Logic.AnimLod)
 
 local A = {}
 A.Deps = { "AudioController", "CameraController", "BossFXController", "LimbController" }
@@ -37,6 +38,9 @@ type Rig = {
 	lastAttack: number,
 	lodDt: number, -- Phase E12: time since this rig was last posed
 	lodSlot: number, -- spreads skipped frames across rigs
+	seen: boolean, -- E60: was it in the picture the last time?
+	shadows: { BasePart }?, -- E60: its parts that cast one
+	shaded: boolean,
 	gait: string, -- Phase E20: Logic/CreaturePose style of this kind
 	wingL: Motor6D?,
 	wingR: Motor6D?,
@@ -79,6 +83,7 @@ type Rig = {
 	move: Vector3,
 }
 local rigs: { [Model]: Rig } = {}
+local close: { [Model]: Rig } = {} -- the bodies worth a look every frame
 local LOD = Config.get("Perf").animLod -- Phase E12: replaces the fixed 90-stud ANIM_RANGE
 local MOVE = Config.get("Balance").zombieMotion -- E47
 local BOSS = Config.get("BossMotion") -- E55
@@ -115,7 +120,10 @@ local function register(m: Instance)
 			scale = m:GetAttribute("Scale") or 1,
 			lastAttack = 0,
 			lodDt = 0,
-			lodSlot = math.random(0, 5),
+			lodSlot = math.random(0, 9),
+			seen = false,
+			shadows = nil,
+			shaded = true,
 			gait = m:GetAttribute("Gait") or Pose.gait(cfg, m.Name), -- E51: armed people bring their own
 			wingL = torso:FindFirstChild("WingL") :: Motor6D?,
 			wingR = torso:FindFirstChild("WingR") :: Motor6D?,
@@ -164,7 +172,7 @@ local function register(m: Instance)
 			local root0 = held and held:IsA("Model") and held.PrimaryPart
 			rig.bends.grip = root0 and root0:FindFirstChild("Grip") :: Motor6D?
 		end
-		rigs[m] = rig
+		rigs[m], close[m] = rig, rig
 	end
 end
 
@@ -503,6 +511,55 @@ local function pose(r: Rig, dt: number, t: number, d: number)
 	end
 end
 
+-- E60: four times a second: how far does "every frame" reach, and who casts a shadow?
+local cut = LOD.near
+local packed = false
+local looked = 0
+local function lookRound(now: number, camPos: Vector3)
+	if now - looked < LOD.tick then
+		return
+	end
+	looked = now
+	local list = {}
+	table.clear(close)
+	for model, r in rigs do
+		if not model.Parent then
+			rigs[model] = nil
+			continue
+		end
+		local d = (r.root.Position - camPos).Magnitude
+		if d < (LOD.far + LOD.margin) * (if r.kit then math.max(r.scale, 1) else 1) then
+			close[model] = r
+			table.insert(list, d)
+		else
+			r.lodDt = 0
+		end
+	end
+	table.sort(list)
+	cut = AnimLod.cut(list, LOD)
+	packed = (list[LOD.crowd] or math.huge) < LOD.mid
+	local reach = math.min(list[LOD.shadow.count] or math.huge, LOD.shadow.range)
+	for model, r in close do
+		local want = r.kit ~= nil or (r.root.Position - camPos).Magnitude <= reach
+		if want ~= r.shaded then
+			r.shaded = want
+			local parts = r.shadows
+			if not parts then
+				parts = {}
+				for _, d in model:GetDescendants() do
+					if d:IsA("BasePart") and d.CastShadow and d.Transparency < 1 then
+						table.insert(parts, d)
+					end
+				end
+				r.shadows = parts
+			end
+			for _, p in parts :: { BasePart } do
+				p.CastShadow = want
+			end
+		end
+	end
+end
+
 function A:Init(all)
 	audio, camera, bossFx = all.AudioController, all.CameraController, all.BossFXController
 	limbs = all.LimbController
@@ -517,7 +574,7 @@ function A:Start()
 			task.spawn(register, m)
 		end)
 		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(m)
-			rigs[m :: Model] = nil
+			rigs[m :: Model], close[m :: Model] = nil, nil
 		end)
 	end
 	RunService.RenderStepped:Connect(Profile.wrap("C/ZombieAnim", function(dt)
@@ -537,9 +594,13 @@ function A:Start()
 		for _, plr in Players:GetPlayers() do
 			table.insert(skip, plr.Character)
 		end
-		for model, r in rigs do
+		lookRound(t, camPos)
+		local view = cam.ViewportSize
+		local half = AnimLod.half(cam.FieldOfView, view.X / math.max(view.Y, 1))
+		local look = cam.CFrame.LookVector
+		for model, r in close do
 			if not model.Parent then
-				rigs[model] = nil
+				rigs[model], close[model] = nil, nil
 				continue
 			end
 			-- Phase E12 LOD: farther zombies are posed less often with the accumulated dt (same motion speed)
@@ -553,12 +614,14 @@ function A:Start()
 				continue -- E57: it has fallen and lies still
 			end
 			-- E55: a boss four times the size is still seen in motion four times as far away
-			local d = (r.root.Position - camPos).Magnitude / (if r.kit then math.max(r.scale, 1) else 1)
-			local every = d < LOD.near and 1
-				or d < LOD.mid and LOD.midEvery
-				or d < LOD.far and LOD.farEvery
-				or 0
-			if every > 0 and (frame + r.lodSlot) % every == 0 and not model:GetAttribute("Asleep") then
+			local to = r.root.Position - camPos
+			local d = to.Magnitude / (if r.kit then math.max(r.scale, 1) else 1)
+			local seen = AnimLod.seen(look, to, half, LOD.size * math.max(r.scale, 1))
+			local every = AnimLod.every(LOD, d, if r.kit then LOD.near else cut, seen, r.kit ~= nil, packed)
+			-- it comes into the picture: catch up at once
+			local due = (frame + r.lodSlot) % math.max(every, 1) == 0 or (seen and not r.seen)
+			r.seen = seen
+			if every > 0 and due and not model:GetAttribute("Asleep") then
 				pose(r, r.lodDt, t, d)
 				r.lodDt = 0
 			elseif every == 0 then

@@ -188,7 +188,17 @@ end
 -- Moves toward `goal`: direct if clear line, else by path waypoints. Handles stuck zombies by jumping then giving up.
 local function moveTo(z: any, goal: Vector3, now: number)
 	local pos = z.root.Position
-	local direct = losClear(pos + Vector3.new(0, 2, 0), goal + Vector3.new(0, 2, 0))
+	-- E60: the way stays free (or blocked) for a moment; asking again at every thought was half the cost of a crowd
+	local way = z.extra.way
+	if not way or now >= way.till or (way.goal - goal).Magnitude > MOTION.wayGoal then
+		way = {
+			till = now + MOTION.wayHold,
+			goal = goal,
+			direct = losClear(pos + Vector3.new(0, 2, 0), goal + Vector3.new(0, 2, 0)),
+		}
+		z.extra.way = way
+	end
+	local direct = way.direct
 	if direct or (z.extra.pathFailed or 0) >= 3 then
 		z.waypoints = nil
 		z.hum:MoveTo(goal)

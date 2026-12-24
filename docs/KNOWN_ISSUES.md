@@ -421,3 +421,6 @@
 - Tried live with one player: a real death, the return, the reward, a red night with infected getting up. Not tried:
   two players with an enemy each, and an enemy loaded from a saved profile (Studio does not save here).
 - An enemy that carries a robe or odd shape grows by up to 32%: very narrow doors may stop it for a moment.
+
+## E60
+- The physics of 50 walking bodies costs 7 to 12 ms per server step in Studio. That part is unchanged.

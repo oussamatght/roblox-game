@@ -1,4 +1,5 @@
 --!strict
+--!optimize 2
 -- Phase E20: creature posing as pure maths (used by ZombieAnimController; no Instances). Each kind of infected moves in
 -- its own way: shamble, sprint, hulk, crawl, drift, beast, flyer. Joint axes follow the classic R6 rig: a shoulder or hip
 -- swings about its local Z (right: + = forward, left: - = forward); on the root and neck joints +X leans forward and
