@@ -405,3 +405,9 @@
   server and 86 ms on the client. The frame rate of a published game on phones was not measured.
 - Gamepad: the lamp button steps through lamp, goggles and off. A flare is thrown with the throw button once no other
   throwable is left. Not tried with a real gamepad.
+## E57
+- In a published game the joints need "Allow Mesh / Image APIs" (docs/MANUAL_STEPS.md); without it bodies are stiff.
+- The first body of a kind is stiff for a few seconds until its four limbs are read. 256 limbs were prepared in one
+  Studio session without a failure; not measured on a phone.
+- 45 attacking infected close by cost about 4 ms per frame in Studio on the development PC.
+- Fingers do not move; hands are part of the arm mesh.

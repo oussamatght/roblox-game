@@ -746,3 +746,12 @@
 - **Flares** (B, or FLARE on the phone): burn red for 45 seconds where they land and draw infected. Sold with the
   throwables (15 credits), found in world 2 and in military crates.
 - Developer overlay (F7, Studio): shows what each client system costs.
+## 2026-12-24 (E57) Knees, elbows and real steps
+- Infected, bosses, armed people and escorts have knees, ankles, elbows and wrists. `LimbController` adds two bones to
+  each limb mesh in memory on the player's machine; `Logic/Limbs` + `Config/Limbs` do the maths. No new parts, no uploads.
+- Feet: a standing foot stays where it is while the body passes over it, then lifts and swings through. Leg length is
+  measured from each mesh, people side-step sideways, feet find slopes and steps close to the camera.
+- Soldiers hold the gun at the shoulder with both hands and go down on one knee; the dead fall limp.
+- Held guns hang on a joint ("Grip") instead of a weld, so they follow the elbow.
+- Terrain grass is ankle-high (GrassLength 0.25) instead of waist-high. Ordinary corpses are not posed once they lie still.
+- F7 lists prepared limbs. New spec Limbs57 (8 tests).

@@ -34,3 +34,8 @@
   `python tools/audio/apply_ids.py`. Until then those lines play as subtitles only.
 - To voice future new lines the same way: `python tools/voice/gen_voices.py --append` (never the plain command once
   sheets are uploaded: it re-packs every sheet and shifts the offsets of the uploaded ones).
+## Let the joints work in the published game (E57)
+- Creator Dashboard → your experience → Settings → Security: switch on "Allow Mesh / Image APIs" (the account must be
+  ID-verified). Without it the game still runs, but arms and legs do not bend.
+- Optional: in Studio's Assistant permissions allow "Publish & manage assets" (asset:write). Then the meshes can be
+  uploaded with their bones and the setting above is not needed.

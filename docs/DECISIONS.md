@@ -336,3 +336,7 @@
 - 2026-12-24 (E55): The twelve bosses with a death of their own (Config/Ecosystems `death`) keep it.
 - 2026-12-24 (E56): Everyone has the goggles from the start, like the lamp. The horror places are too dark to sell sight.
 - 2026-12-24 (E56): The flare is on B, not V: older tests expect V to be free for the player's own bindings.
+- 2026-12-24 (E57): Joints are made at run time, not uploaded. Publishing meshes with bones needs the Studio permission
+  asset:write, which the owner has not given. If a mesh cannot be read the body stays stiff, as before.
+- 2026-12-24 (E57): Drowned Bride, Fallen Seraph and Night Shade stay stiff (robes and a statue); the Hollow Reaper keeps
+  straight arms because his scythe is part of the arm mesh.

@@ -25,7 +25,7 @@ return {
 		-- Phase E12 perf pass (measured with LibMP: 31 walkers cost ~2.2 ms/frame of client posing before LOD)
 		-- zombie limb posing: every frame up to `near` studs, every `midEvery` frames to `mid`, every `farEvery`
 		-- frames to `far`; beyond `far` zombies are not posed (the old fixed ANIM_RANGE)
-		animLod = { near = 45, mid = 70, far = 90, midEvery = 2, farEvery = 3 },
+		animLod = { near = 32, mid = 70, far = 90, midEvery = 2, farEvery = 3 },
 		-- firing-range targets only move while a player is this close to the Range (they replicated every frame)
 		rangeActiveRadius = 80, -- the Fort spawn is ~120 studs away, so idle players at the Fort do not wake it
 	},

@@ -465,3 +465,8 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 1. In a horror place: N for the goggles, F for the lamp, B for a flare. Which one do you want to use, and when?
 2. Throw a flare near a group of infected: they walk to it.
 3. On a phone: can you reach NV and FLARE without hitting LIGHT?
+## E57 quick check
+1. Let a Runner and a Walker come at you. Do the feet stay on the ground? Look at the knees and elbows.
+2. Watch a gang fight from the side: gun at the shoulder, one knee down behind cover.
+3. Walk an infected over a slope or a kerb: each foot finds its own height.
+4. Look at bodies on the ground: arms and legs lie bent, no two the same.

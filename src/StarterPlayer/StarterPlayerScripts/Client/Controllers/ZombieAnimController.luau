@@ -13,12 +13,14 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local Pose = require(ReplicatedStorage.Shared.Logic.CreaturePose)
 local Motion = require(ReplicatedStorage.Shared.Logic.BossMotion)
+local Limbs = require(ReplicatedStorage.Shared.Logic.Limbs)
 
 local A = {}
-A.Deps = { "AudioController", "CameraController", "BossFXController" }
+A.Deps = { "AudioController", "CameraController", "BossFXController", "LimbController" }
 local audio: any
 local camera: any
 local bossFx: any
+local limbs: any -- E57 LimbController
 
 type Rig = {
 	model: Model,
@@ -69,11 +71,17 @@ type Rig = {
 	exposed: boolean,
 	exposedT: number,
 	step: number,
+	-- E57: knees and elbows (nil = this body has no limb meshes)
+	bends: any?,
+	run: number,
+	move: Vector3,
 }
 local rigs: { [Model]: Rig } = {}
 local LOD = Config.get("Perf").animLod -- Phase E12: replaces the fixed 90-stud ANIM_RANGE
 local MOVE = Config.get("Balance").zombieMotion -- E47
 local BOSS = Config.get("BossMotion") -- E55
+local LIMBS = Config.get("Limbs") -- E57
+local skip: { Instance } = {} -- what the feet of a body never stand on: bodies
 local frame = 0
 
 local function register(m: Instance)
@@ -140,9 +148,17 @@ local function register(m: Instance)
 			exposed = false,
 			exposedT = -100,
 			step = 0,
+			bends = limbs.attach(m, torso, m:GetAttribute("Scale") or 1),
+			run = 0,
+			move = Vector3.new(0, 0, -1),
 		}
 	end)
 	if ok then
+		if rig.bends then
+			local held = m:FindFirstChild("HeldWeapon")
+			local root0 = held and held:IsA("Model") and held.PrimaryPart
+			rig.bends.grip = root0 and root0:FindFirstChild("Grip") :: Motor6D?
+		end
 		rigs[m] = rig
 	end
 end
@@ -279,7 +295,39 @@ local function bossPose(
 	})
 end
 
-local function pose(r: Rig, dt: number, t: number)
+-- E57: the pose with knees and elbows; nil while the limbs of this body are stiff
+local function bend(r: Rig, p: Pose.Pose, state: string?, tele: string?, lunge: number, dt: number, d: number): any?
+	local b = r.bends
+	if not b then
+		return nil
+	end
+	if d > LIMBS.near or not limbs.update(b) then
+		limbs.rest(b)
+		return nil
+	end
+	if state ~= "Dead" then
+		limbs.feel(b, r.root, dt, d, skip)
+	end
+	return Limbs.bend(LIMBS, p, {
+		gait = r.gait,
+		state = state,
+		telegraph = tele,
+		phase = r.phase,
+		swing = r.swing,
+		run = r.run,
+		seed = r.seed,
+		hunt = math.clamp((r.arm - 0.85) / 0.65, 0, 1),
+		lunge = lunge,
+		dead = r.deadT,
+		boss = r.kit ~= nil,
+		stiffArms = b.stiffArms,
+		move = r.move,
+		groundR = b.groundR,
+		groundL = b.groundL,
+	}, b.right, b.left)
+end
+
+local function pose(r: Rig, dt: number, t: number, d: number)
 	local m = r.model
 	local state = m:GetAttribute("State")
 	local tele = m:GetAttribute("Telegraph")
@@ -294,7 +342,19 @@ local function pose(r: Rig, dt: number, t: number)
 		r.phase += dt * Motion.cadence(kit, pace, r.scale)
 		r.swing += (Pose.swing(pace, r.scale) - r.swing) * ease
 	else
-		r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
+		local style = LIMBS.styles[r.gait]
+		if style and r.bends and r.bends.ready and d <= LIMBS.near then
+			-- E57: real legs take steps of their own length, along the way the body really goes (people side-step)
+			r.run += (Limbs.run(LIMBS, speed, r.scale) - r.run) * ease
+			local leg = r.bends.right
+			local stride = Limbs.stride(style, r.run, leg.upper + leg.lower)
+			r.phase += dt * Limbs.cadence(LIMBS, stride, speed, r.scale)
+			if speed > 0.6 then
+				r.move = r.move:Lerp(r.root.CFrame:VectorToObjectSpace(v).Unit, ease)
+			end
+		else
+			r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
+		end
 		r.swing += (Pose.swing(speed, r.scale) - r.swing) * ease
 	end
 	local swing = r.swing
@@ -358,6 +418,13 @@ local function pose(r: Rig, dt: number, t: number)
 		p = mix(r.from, p, r.fade)
 	end
 	r.last = p
+	-- E57: the bent limbs go on top of the finished pose, so blending and boss clips stay as they were
+	local strike = if kit then math.clamp(1 - (t - r.lastAttack) / 0.5, 0, 1) else lunge
+	local bent = bend(r, p, state, tele, strike, dt, d)
+	if bent then
+		p = bent.pose
+		limbs.pose(r.bends, bent)
+	end
 	r.rs.Transform, r.ls.Transform = p.rs, p.ls
 	r.rh.Transform, r.lh.Transform = p.rh, p.lh
 	r.neck.Transform = p.neck
@@ -379,6 +446,7 @@ end
 
 function A:Init(all)
 	audio, camera, bossFx = all.AudioController, all.CameraController, all.BossFXController
+	limbs = all.LimbController
 end
 
 function A:Start()
@@ -402,6 +470,14 @@ function A:Start()
 		local camPos = cam.CFrame.Position
 		frame += 1
 		refreshPrey()
+		limbs.frame()
+		table.clear(skip)
+		for _, name in { "Zombies", "Humans", "Allies" } do
+			table.insert(skip, Workspace:FindFirstChild(name))
+		end
+		for _, plr in Players:GetPlayers() do
+			table.insert(skip, plr.Character)
+		end
 		for model, r in rigs do
 			if not model.Parent then
 				rigs[model] = nil
@@ -409,6 +485,9 @@ function A:Start()
 			end
 			-- Phase E12 LOD: farther zombies are posed less often with the accumulated dt (same motion speed)
 			r.lodDt += dt
+			if r.deadT > LIMBS.still and not r.kit and not r.deathStyle and model:GetAttribute("State") == "Dead" then
+				continue -- E57: it has fallen and lies still
+			end
 			-- E55: a boss four times the size is still seen in motion four times as far away
 			local d = (r.root.Position - camPos).Magnitude / (if r.kit then math.max(r.scale, 1) else 1)
 			local every = d < LOD.near and 1
@@ -416,7 +495,7 @@ function A:Start()
 				or d < LOD.far and LOD.farEvery
 				or 0
 			if every > 0 and (frame + r.lodSlot) % every == 0 and not model:GetAttribute("Asleep") then
-				pose(r, r.lodDt, t)
+				pose(r, r.lodDt, t, d)
 				r.lodDt = 0
 			elseif every == 0 then
 				r.lodDt = 0

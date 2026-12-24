@@ -12,11 +12,11 @@ local Mix = require(ReplicatedStorage.Shared.Audio.Mix)
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 
 local D = {}
-D.Deps = { "InteriorLightController", "WindController" }
-local lights, wind: any
+D.Deps = { "InteriorLightController", "WindController", "LimbController" }
+local lights, wind, limbs: any
 
 function D:Init(all)
-	lights, wind = all.InteriorLightController, all.WindController
+	lights, wind, limbs = all.InteriorLightController, all.WindController, all.LimbController
 end
 
 -- Empty ids / total ids under a (nested) table of sound ids.
@@ -95,6 +95,12 @@ local function text(): string
 			wind.strength(),
 			tostring(Workspace:GetAttribute("GridPower") == true)
 		)
+	)
+	-- Phase E57: limb meshes that got knees and elbows on this machine
+	local ls = limbs.stats
+	table.insert(
+		lines,
+		string.format("Limbs %d ready, %d waiting, %d stiff %s", ls.ready, ls.waiting, ls.failed, ls.note)
 	)
 	costs(lines)
 	local wl = Workspace:FindFirstChild("Wildlife")

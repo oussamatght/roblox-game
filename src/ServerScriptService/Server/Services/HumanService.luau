@@ -175,7 +175,9 @@ local function arm(u: Unit)
 	-- the barrel follows the arm: an arm raised forward aims the gun, its top away from the elbow
 	local s = u.stats.scale
 	local along = between(-Vector3.yAxis, reach) * CFrame.Angles(math.rad(-90), 0, 0)
-	local w = Instance.new("Weld")
+	-- a joint, not a weld: the clients turn the gun with the elbow (E57)
+	local w = Instance.new("Motor6D")
+	w.Name = "Grip"
 	w.Part0, w.Part1 = hand, root
 	w.C0 = CFrame.new(grip) * along * CFrame.new(0, 0.28 * s, -0.25 * s)
 	w.Parent = root
