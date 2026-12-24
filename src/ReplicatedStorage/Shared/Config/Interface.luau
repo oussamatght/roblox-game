@@ -25,6 +25,8 @@ return {
 				{ action = "Ability", label = "touch.ability", x = 164, y = 150, size = 44 },
 				{ action = "Medkit", label = "touch.medkit", x = 170, y = 96, size = 44 },
 				{ action = "Flashlight", label = "touch.light", x = 220, y = 150, size = 42 },
+				{ action = "NightVision", label = "touch.nv", x = 268, y = 150, size = 42 },
+				{ action = "Flare", label = "touch.flare", x = 220, y = 102, size = 42 },
 				{ action = "DropWeapon", label = "touch.drop", x = 172, y = 26, size = 44 },
 			},
 			-- left thumb: from the bottom-LEFT corner (x = right edge of the button from the left)

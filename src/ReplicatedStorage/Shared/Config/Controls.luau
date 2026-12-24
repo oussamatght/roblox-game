@@ -55,6 +55,7 @@ return {
 			Aim = { key = "MouseButton2", pad = "ButtonL2", mode = "hold", category = "combat", touch = true },
 			Reload = { key = "R", pad = "ButtonX", mode = "press", category = "combat", touch = true },
 			Throw = { key = "G", pad = "ButtonR1", mode = "press", category = "combat", touch = true },
+			Flare = { key = "B", mode = "press", category = "combat", touch = true }, -- E56: throws a flare at once
 			Ability = { key = "Q", pad = "ButtonL1", mode = "press", category = "combat", touch = true },
 			Inspect = { key = "T", mode = "press", category = "combat" },
 			DropWeapon = { key = "X", mode = "press", category = "combat", touch = true }, -- E30; phone button E32; gamepad: Inventory > Weapons > Drop
@@ -75,6 +76,7 @@ return {
 			-- world
 			Interact = { key = "E", pad = "ButtonY", mode = "press", category = "world", prompt = true }, -- drives ProximityPrompt keys
 			Flashlight = { key = "F", pad = "DPadLeft", mode = "press", category = "world", touch = true },
+			NightVision = { key = "N", mode = "press", category = "world", touch = true }, -- E56
 			Medkit = { key = "H", pad = "DPadDown", mode = "press", category = "world", touch = true },
 			Ping = { key = "Z", pad = "DPadUp", mode = "press", category = "world" },
 			QuickChat = { key = "F1", pad = "ButtonR3", mode = "press", rebind = false, category = "world" }, -- F1-F6 send directly; R3 cycles + auto-sends
@@ -133,6 +135,7 @@ return {
 			"Aim",
 			"Reload",
 			"Throw",
+			"Flare",
 			"Ability",
 			"Inspect",
 			"DropWeapon",
@@ -146,6 +149,7 @@ return {
 			"PrevWeapon",
 			"Interact",
 			"Flashlight",
+			"NightVision",
 			"Medkit",
 			"Ping",
 			"QuickChat",

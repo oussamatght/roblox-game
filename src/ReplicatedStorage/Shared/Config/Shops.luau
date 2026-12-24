@@ -44,7 +44,7 @@ return {
 			"HAND_WARMER",
 		},
 		materials = { "CLOTH", "CHEMICALS", "PARTS" },
-		throwables = { "FRAG", "FLASH", "SMOKE", "DECOY", "SENTRY", "BARRICADE", "RADIO_BEACON" },
+		throwables = { "FRAG", "FLASH", "SMOKE", "DECOY", "FLARE", "SENTRY", "BARRICADE", "RADIO_BEACON" },
 		recipes = {
 			craft_ammo_medium = {
 				nameKey = "craft.ammo_medium",

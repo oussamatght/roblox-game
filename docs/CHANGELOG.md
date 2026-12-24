@@ -739,3 +739,10 @@
 - People you escort walk with their legs instead of gliding.
 - **Fixes**: infected that heard a shot while asleep stayed frozen for good; a boss could fall asleep in its own fight;
   big bosses stopped moving beyond 90 studs; a message nobody read was sent to every player each second.
+
+## 2026-12-24: E56 night vision and flares
+- **Night vision goggles** (N, or NV on the phone): endless, green, with a dark rim. The infected notice your lamp but not
+  the goggles. A flare close by dazzles you. Lighting the lamp takes them off.
+- **Flares** (B, or FLARE on the phone): burn red for 45 seconds where they land and draw infected. Sold with the
+  throwables (15 credits), found in world 2 and in military crates.
+- Developer overlay (F7, Studio): shows what each client system costs.

@@ -9,6 +9,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Mix = require(ReplicatedStorage.Shared.Audio.Mix)
+local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 
 local D = {}
 D.Deps = { "InteriorLightController", "WindController" }
@@ -34,6 +35,29 @@ function D.countEmpty(t: any): (number, number)
 		end
 	end
 	return empty, total
+end
+
+-- Phase E56: what each client system costs, in ms per second (Profile.wrap), dearest first
+local COSTS = 10
+local since = os.clock()
+local function costs(lines: { string })
+	local now = os.clock()
+	local span = math.max(now - since, 0.05)
+	since = now
+	local rows = {}
+	local sum = 0
+	for name, sec in Profile.take() do
+		local ms = sec * 1000 / span
+		sum += ms
+		table.insert(rows, { name = name, ms = ms })
+	end
+	table.sort(rows, function(a, b)
+		return a.ms > b.ms
+	end)
+	table.insert(lines, string.format("Client systems %.0f ms/s:", sum))
+	for i = 1, math.min(COSTS, #rows) do
+		table.insert(lines, string.format("  %s %.1f", rows[i].name, rows[i].ms))
+	end
 end
 
 local function text(): string
@@ -72,6 +96,7 @@ local function text(): string
 			tostring(Workspace:GetAttribute("GridPower") == true)
 		)
 	)
+	costs(lines)
 	local wl = Workspace:FindFirstChild("Wildlife")
 	local fp = Workspace:FindFirstChild("Footprints")
 	table.insert(
@@ -93,7 +118,7 @@ function D:Start()
 	gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "DebugOverlay", false, 50, false
 	local l = Instance.new("TextLabel")
 	l.AnchorPoint, l.Position, l.Size =
-		Vector2.new(1, 0), UDim2.new(1, -12, 0, 60), UDim2.fromOffset(380, 260)
+		Vector2.new(1, 0), UDim2.new(1, -12, 0, 60), UDim2.fromOffset(380, 480)
 	l.BackgroundColor3, l.BackgroundTransparency, l.BorderSizePixel = Color3.new(0, 0, 0), 0.35, 0
 	l.Font, l.TextSize, l.TextColor3 = Enum.Font.Code, 13, Color3.fromRGB(235, 200, 90)
 	l.TextXAlignment, l.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top -- rtl-ok: Studio-only English overlay

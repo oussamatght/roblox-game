@@ -102,6 +102,40 @@ local function detonate(player: Player, itemId: string, cfg: any, pos: Vector3)
 	end
 end
 
+-- Phase E56: a flare burns while it flies, bounces and lies there; its hiss draws the infected a few times
+local function burn(p: Part, cfg: any)
+	local color = Color3.fromRGB(cfg.light.color[1], cfg.light.color[2], cfg.light.color[3])
+	p.Name, p.Color, p.Material = "Flare", color, Enum.Material.Neon
+	-- a stick, not a ball: it stays about where it lands
+	p.Shape, p.Size = Enum.PartType.Block, Vector3.new(0.28, 0.28, 1.2)
+	p.CustomPhysicalProperties = PhysicalProperties.new(2, 1.6, 0.15, 10, 10)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Shadows = color, cfg.light.range, cfg.light.brightness, true
+	l.Parent = p
+	local pe = Instance.new("ParticleEmitter")
+	pe.Rate, pe.Lifetime, pe.Speed = 45, NumberRange.new(0.25, 0.7), NumberRange.new(5, 11)
+	pe.Size, pe.Transparency = NumberSequence.new(0.35, 0), NumberSequence.new(0, 1)
+	pe.Color, pe.LightEmission = ColorSequence.new(Color3.fromRGB(255, 220, 170), color), 1
+	pe.Acceleration, pe.SpreadAngle = Vector3.new(0, -14, 0), Vector2.new(50, 50)
+	pe.Parent = p
+	p:AddTag("Flare")
+	task.spawn(function()
+		for _ = 1, cfg.calls do
+			task.wait(cfg.callEvery / 4)
+			if not p.Parent then
+				return
+			end
+			noise.emit(p.Position, cfg.noise, p)
+			task.wait(cfg.callEvery * 3 / 4)
+		end
+	end)
+	task.delay(cfg.duration, function()
+		pe.Enabled, l.Enabled = false, false
+		task.wait(1)
+		p:Destroy()
+	end)
+end
+
 -- Thrown grenade: server physics body + fuse.
 local function throw(player: Player, itemId: string, dir: Vector3)
 	local cfg = Config.get("Items")[itemId]
@@ -116,6 +150,10 @@ local function throw(player: Player, itemId: string, dir: Vector3)
 	local p = sphere(head.Position + dir * 2.5, 0.8, Color3.fromRGB(75, 83, 32))
 	p.AssemblyLinearVelocity = dir * cfg.throwSpeed + Vector3.new(0, 14, 0)
 	p:SetNetworkOwner(nil)
+	if cfg.kind == "flare" then
+		burn(p, cfg)
+		return
+	end
 	task.delay(cfg.fuse, function()
 		if p.Parent then
 			local pos = p.Position
@@ -192,6 +230,7 @@ local function useItem(player: Player, itemId: string)
 		or kind == "stun"
 		or kind == "smoke"
 		or kind == "decoy"
+		or kind == "flare"
 		or kind == "selfrevive"
 		or kind == "material"
 	then

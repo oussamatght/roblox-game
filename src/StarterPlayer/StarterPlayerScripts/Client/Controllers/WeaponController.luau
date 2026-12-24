@@ -21,6 +21,7 @@ local Signal = require(Shared.Util.Signal)
 local W = {}
 W.Deps = { "InputController", "CameraController", "ViewmodelController", "VFXController", "AudioController" }
 W.Changed = Signal.new() -- HUD refresh
+W.NoFlare = Signal.new() -- E56: pressed Flare without one
 W.HitConfirmed = Signal.new() -- (damage, head, kill)
 W.Damaged = Signal.new() -- (worldDirection, damage)
 
@@ -218,7 +219,7 @@ local function startReload()
 	Net.fire("Reload")
 end
 
-local THROW_ORDER = { "FRAG", "FLASH", "SMOKE", "DECOY" }
+local THROW_ORDER = { "FRAG", "FLASH", "SMOKE", "DECOY", "FLARE" }
 
 function W:Start()
 	local Players_ = Players.LocalPlayer
@@ -314,6 +315,13 @@ function W:Start()
 					)
 					break
 				end
+			end
+		elseif a == "Flare" then
+			if (state.items.FLARE or 0) > 0 then
+				local look = (Workspace.CurrentCamera :: Camera).CFrame.LookVector
+				Net.fire("Throw", "FLARE", look, Workspace:GetServerTimeNow())
+			else
+				W.NoFlare:Fire()
 			end
 		elseif a == "Medkit" then
 			Net.fire("UseItem", "MEDKIT")

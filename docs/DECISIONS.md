@@ -334,3 +334,5 @@
 - 2026-12-24 (E55): Boss animation is computed on each client from the warning the server already sends. Uploaded animations
   would need one asset per boss and attack and could not follow the length of a warning.
 - 2026-12-24 (E55): The twelve bosses with a death of their own (Config/Ecosystems `death`) keep it.
+- 2026-12-24 (E56): Everyone has the goggles from the start, like the lamp. The horror places are too dark to sell sight.
+- 2026-12-24 (E56): The flare is on B, not V: older tests expect V to be free for the player's own bindings.

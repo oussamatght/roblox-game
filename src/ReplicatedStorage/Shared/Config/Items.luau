@@ -53,6 +53,21 @@ return {
 			throwSpeed = 60,
 			noise = 140,
 		},
+		-- E56: a burning flare: red light and sparks where it lands; the infected come to look at it
+		FLARE = {
+			nameKey = "item.flare",
+			kind = "flare",
+			price = 15,
+			weight = 0.2,
+			stack = 5,
+			throwSpeed = 48,
+			fuse = 0,
+			duration = 45,
+			noise = 45, -- heard this far away...
+			calls = 4, -- ...this many times
+			callEvery = 6,
+			light = { range = 46, brightness = 3.2, color = { 255, 70, 50 } },
+		},
 		SENTRY = {
 			nameKey = "item.sentry",
 			kind = "sentry",

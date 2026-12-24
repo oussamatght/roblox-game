@@ -40,6 +40,7 @@ return {
 		fireJitterSlack = "number",
 		reloadConfirmGrace = "number",
 		zombieMotion = "table",
+		nightVision = "table",
 	},
 	data = {
 		-- E16: a shot may arrive this fraction of a fire interval early (network bunching); the average fire rate is
@@ -47,6 +48,19 @@ return {
 		fireJitterSlack = 0.5,
 		-- E47: the client waits up to this long after its own reload timer for the server's new magazine (Logic/ReloadGate)
 		reloadConfirmGrace = 1.5,
+		-- E56 night vision goggles (NightVisionController): an invisible lamp at the eyes, a green picture with dark
+		-- edges and grain. The infected do not see it, unlike the lamp, but a flare or a lamp close by dazzles you.
+		nightVision = {
+			light = { range = 60, brightness = 1.7, color = { 190, 255, 200 } },
+			tint = { 120, 255, 130 },
+			brightness = 0.06,
+			contrast = 0.22,
+			saturation = -0.92,
+			fade = 0.22, -- seconds to come on
+			edge = 0.3, -- share of the screen the dark rim takes
+			dazzleRange = 26, -- a flare nearer than this in view washes the picture out
+			dazzle = 0.5,
+		},
 		-- StanceService; endless (E48) = no battery drain. lamp (E50) = the lantern in the left hand: warm light all
 		-- around (range / brightness); pos = where it hangs in first person (camera space), scale = its size there
 		flashlight = {

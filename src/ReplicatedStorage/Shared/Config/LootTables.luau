@@ -29,6 +29,7 @@ return {
 			{ kind = "ammo", id = "heavy", weight = 6, min = 8, max = 18 },
 			{ kind = "item", id = "FRAG", weight = 4, min = 1, max = 1 },
 			{ kind = "item", id = "SMOKE", weight = 3, min = 1, max = 1 },
+			{ kind = "item", id = "FLARE", weight = 5, min = 1, max = 3 },
 			{ kind = "unlock", id = "att_RED_DOT", weight = 1.5, min = 1, max = 1 },
 		},
 		C = {
@@ -172,6 +173,7 @@ return {
 			{ kind = "item", id = "FRAG", weight = 12, min = 1, max = 2 },
 			{ kind = "item", id = "MEDKIT", weight = 12, min = 1, max = 2 },
 			{ kind = "item", id = "SMOKE", weight = 6, min = 1, max = 1 },
+			{ kind = "item", id = "FLARE", weight = 8, min = 2, max = 4 },
 		},
 	},
 	validate = function(d: any): { string }

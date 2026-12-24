@@ -398,3 +398,9 @@
   Abomination was measured in a live fight. The other bosses are covered by the spec (feet on the ground, no broken pose).
 - Bodies have six parts, so knees, elbows and jaws do not bend.
 - Not tested: how the shaking steps feel by hand; Settings > camera shake turns them down.
+
+## E56
+- Measured in Studio on the development PC (82% busy with other programs, server and client in one process): 17 to 24
+  frames per second, about the same with 18 and with 48 infected. The game's own scripts cost 70 ms per second on the
+  server and 86 ms on the client. The frame rate of a published game on phones was not measured.
+- Night vision and flares have no gamepad button yet. Players can bind one under Settings > Controls.

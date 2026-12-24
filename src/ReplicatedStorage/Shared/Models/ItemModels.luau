@@ -206,6 +206,11 @@ BUILD.SMOKE = function(c)
 	cyl(c, 0.33, 0.25, at(0, 0.2, 0), COL.green)
 	cyl(c, 0.18, 0.25, at(0, 0.68, 0), COL.steel, MAT.Metal)
 end
+BUILD.FLARE = function(c)
+	cyl(c, 0.16, 1.3, CFrame.new(), COL.red)
+	cyl(c, 0.17, 0.2, at(0, -0.4, 0), COL.black)
+	cyl(c, 0.12, 0.16, at(0, 0.72, 0), rgb(255, 120, 80), MAT.Neon)
+end
 BUILD.DECOY = function(c)
 	box(c, Vector3.new(0.8, 0.5, 0.5), COL.dark)
 	cyl(c, 0.03, 0.8, at(0.25, 0.6, 0), COL.black)

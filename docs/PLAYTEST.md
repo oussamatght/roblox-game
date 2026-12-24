@@ -460,3 +460,8 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Stay still in front of a boss after a full round of attacks: it goes down on one knee. Shoot it then.
 3. Kill it and watch it fall.
 4. Escort the camp medic: does the walk look right on stairs and slopes?
+
+## E56 quick check
+1. In a horror place: N for the goggles, F for the lamp, B for a flare. Which one do you want to use, and when?
+2. Throw a flare near a group of infected: they walk to it.
+3. On a phone: can you reach NV and FLARE without hitting LIGHT?
