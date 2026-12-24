@@ -56,6 +56,8 @@ type Rig = {
 	health: number,
 	mode: string, -- state + warning of the last pose; a change cross-fades instead of snapping
 	fade: number,
+	fadeTime: number,
+	low: string?, -- E58: "crawl" or "lie" while its body is on the ground
 	from: Pose.Pose?,
 	last: Pose.Pose?,
 	-- E55: bosses and mini bosses move by Logic/BossMotion
@@ -81,6 +83,7 @@ local LOD = Config.get("Perf").animLod -- Phase E12: replaces the fixed 90-stud 
 local MOVE = Config.get("Balance").zombieMotion -- E47
 local BOSS = Config.get("BossMotion") -- E55
 local LIMBS = Config.get("Limbs") -- E57
+local WOUNDS = Config.get("Wounds") -- E58
 local skip: { Instance } = {} -- what the feet of a body never stand on: bodies
 local frame = 0
 
@@ -131,6 +134,8 @@ local function register(m: Instance)
 			health = m:GetAttribute("Health") or 1,
 			mode = "",
 			fade = 1,
+			fadeTime = MOVE.blend,
+			low = nil,
 			from = nil,
 			last = nil,
 			kit = Motion.kit(BOSS, m.Name, cfg),
@@ -296,7 +301,16 @@ local function bossPose(
 end
 
 -- E57: the pose with knees and elbows; nil while the limbs of this body are stiff
-local function bend(r: Rig, p: Pose.Pose, state: string?, tele: string?, lunge: number, dt: number, d: number): any?
+local function bend(
+	r: Rig,
+	p: Pose.Pose,
+	gait: string,
+	state: string?,
+	tele: string?,
+	lunge: number,
+	dt: number,
+	d: number
+): any?
 	local b = r.bends
 	if not b then
 		return nil
@@ -309,22 +323,50 @@ local function bend(r: Rig, p: Pose.Pose, state: string?, tele: string?, lunge: 
 		limbs.feel(b, r.root, dt, d, skip)
 	end
 	return Limbs.bend(LIMBS, p, {
-		gait = r.gait,
+		gait = gait,
 		state = state,
 		telegraph = tele,
+		dragging = r.model:GetAttribute("Wound") ~= nil,
 		phase = r.phase,
 		swing = r.swing,
 		run = r.run,
 		seed = r.seed,
 		hunt = math.clamp((r.arm - 0.85) / 0.65, 0, 1),
 		lunge = lunge,
-		dead = r.deadT,
+		dead = if r.low == "lie" then 9 else r.deadT,
 		boss = r.kit ~= nil,
 		stiffArms = b.stiffArms,
 		move = r.move,
 		groundR = b.groundR,
 		groundL = b.groundL,
 	}, b.right, b.left)
+end
+
+-- E58: a shot arm hangs, a pretender breathes a little and moves a finger now and then (look closely)
+local function hurtPose(r: Rig, p: Pose.Pose, playing: boolean, t: number): Pose.Pose
+	local m = r.model
+	local right, left = m:GetAttribute("ArmR"), m:GetAttribute("ArmL")
+	if not (right or left or playing) then
+		return p
+	end
+	p = table.clone(p)
+	if playing then
+		local every, len = WOUNDS.fallen.twitch[1], WOUNDS.fallen.twitch[2]
+		local at = (t + r.seed * 17) % (every * (0.7 + r.seed * 0.6))
+		local jerk = if at < len then math.sin(at / len * math.pi * 3) * 0.16 else 0
+		p.rs *= CFrame.Angles(0, 0, jerk)
+		p.neck *= CFrame.Angles(0, jerk * 0.5, 0)
+		p.lift += math.sin(t * 1.1 + r.seed * 6) * 0.012
+		return p
+	end
+	local s = math.sin(r.phase + 0.6) * r.swing
+	if right then
+		p.rs = CFrame.Angles(0, 0, 0.12 + 0.3 * s) * CFrame.Angles(0.05 * math.sin(t * 2), 0, 0)
+	end
+	if left then
+		p.ls = CFrame.Angles(0, 0, -0.12 + 0.3 * s) * CFrame.Angles(0.05 * math.sin(t * 2), 0, 0)
+	end
+	return p
 end
 
 local function pose(r: Rig, dt: number, t: number, d: number)
@@ -336,13 +378,17 @@ local function pose(r: Rig, dt: number, t: number, d: number)
 	-- E47: feet keep pace with the ground, and every change (speed, arms, turning, gaze) eases in
 	local ease = 1 - math.exp(-dt * MOVE.ease)
 	local kit = r.kit
+	-- E58: without its legs it crawls; a pretender lies like a corpse
+	local wound = m:GetAttribute("Wound")
+	local gait = if wound == "crawl" then "crawl" else r.gait
+	local playing = m:GetAttribute("Playing") == true
 	if kit then
 		-- E55: the legs of a boss that turns on the spot step round instead of sliding
 		local pace = math.max(speed, math.abs(r.turn) * MOVE.turnStep * r.scale)
 		r.phase += dt * Motion.cadence(kit, pace, r.scale)
 		r.swing += (Pose.swing(pace, r.scale) - r.swing) * ease
 	else
-		local style = LIMBS.styles[r.gait]
+		local style = LIMBS.styles[gait]
 		if style and r.bends and r.bends.ready and d <= LIMBS.near then
 			-- E57: real legs take steps of their own length, along the way the body really goes (people side-step)
 			r.run += (Limbs.run(LIMBS, speed, r.scale) - r.run) * ease
@@ -353,7 +399,7 @@ local function pose(r: Rig, dt: number, t: number, d: number)
 				r.move = r.move:Lerp(r.root.CFrame:VectorToObjectSpace(v).Unit, ease)
 			end
 		else
-			r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
+			r.phase += dt * Pose.cadence(gait, speed, r.scale)
 		end
 		r.swing += (Pose.swing(speed, r.scale) - r.swing) * ease
 	end
@@ -391,15 +437,15 @@ local function pose(r: Rig, dt: number, t: number, d: number)
 		p, mode = bossPose(r, kit, state, tele, t)
 	else
 		p = Pose.sample({
-			gait = r.gait,
-			state = state,
+			gait = gait,
+			state = if playing then "Dead" else state,
 			telegraph = tele,
 			t = t,
 			phase = r.phase,
 			swing = swing,
 			armRaise = r.arm,
 			lunge = lunge,
-			dead = r.deadT,
+			dead = if playing then 9 else r.deadT,
 			deathStyle = r.deathStyle,
 			enraged = m:GetAttribute("Enraged") == true,
 			seed = r.seed,
@@ -410,17 +456,30 @@ local function pose(r: Rig, dt: number, t: number, d: number)
 			hitSide = r.hitSide,
 		})
 	end
-	if mode ~= r.mode then
-		r.mode, r.from, r.fade = mode, r.last, 0
+	if not kit then
+		p = hurtPose(r, p, playing, t)
 	end
-	r.fade = math.min(1, r.fade + dt / MOVE.blend)
+	local low = if playing then "lie" elseif wound == "crawl" then "crawl" else nil
+	if mode ~= r.mode or low ~= r.low then
+		-- going down takes a moment, getting up takes longer
+		if low ~= r.low and r.last then
+			r.fadeTime = if r.low == "lie" then WOUNDS.fallen.rise elseif low == "crawl" then 0.45 else 0.01
+		elseif r.fade >= 1 then
+			r.fadeTime = MOVE.blend
+		end
+		if low ~= r.low or r.fadeTime == MOVE.blend then
+			r.from, r.fade = r.last, 0
+		end
+		r.mode, r.low = mode, low
+	end
+	r.fade = math.min(1, r.fade + dt / r.fadeTime)
 	if r.from and r.fade < 1 and (kit or state ~= "Dead") then
-		p = mix(r.from, p, r.fade)
+		p = mix(r.from, p, r.fade * r.fade * (3 - 2 * r.fade))
 	end
 	r.last = p
 	-- E57: the bent limbs go on top of the finished pose, so blending and boss clips stay as they were
 	local strike = if kit then math.clamp(1 - (t - r.lastAttack) / 0.5, 0, 1) else lunge
-	local bent = bend(r, p, state, tele, strike, dt, d)
+	local bent = bend(r, p, gait, if playing then "Dead" else state, tele, strike, dt, d)
 	if bent then
 		p = bent.pose
 		limbs.pose(r.bends, bent)
@@ -485,7 +544,12 @@ function A:Start()
 			end
 			-- Phase E12 LOD: farther zombies are posed less often with the accumulated dt (same motion speed)
 			r.lodDt += dt
-			if r.deadT > LIMBS.still and not r.kit and not r.deathStyle and model:GetAttribute("State") == "Dead" then
+			if
+				r.deadT > LIMBS.still
+				and not r.kit
+				and not r.deathStyle
+				and model:GetAttribute("State") == "Dead"
+			then
 				continue -- E57: it has fallen and lies still
 			end
 			-- E55: a boss four times the size is still seen in motion four times as far away

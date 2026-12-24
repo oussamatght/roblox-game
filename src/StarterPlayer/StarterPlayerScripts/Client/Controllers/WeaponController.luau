@@ -76,6 +76,7 @@ local function rayParams(): RaycastParams
 		end
 	end
 	p.FilterDescendantsInstances = ignore
+	p.CollisionGroup = "Shot" -- E58: bullets pass wire fences (CombatService)
 	return p
 end
 

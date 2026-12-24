@@ -506,6 +506,7 @@ builders.cemetery = function(parent, o, s, rng)
 			name = "IronBars",
 		})
 		bars.Transparency = 0.6
+		game:GetService("CollectionService"):AddTag(bars, "Wire") -- bullets pass (E58)
 		for i = 0, math.max(1, math.floor(len / 20)) do
 			B.part(
 				parent,

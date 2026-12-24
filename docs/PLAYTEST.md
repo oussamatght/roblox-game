@@ -470,3 +470,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Watch a gang fight from the side: gun at the shoulder, one knee down behind cover.
 3. Walk an infected over a slope or a kerb: each foot finds its own height.
 4. Look at bodies on the ground: arms and legs lie bent, no two the same.
+
+## E58 quick check
+1. Shoot a Walker in the legs: it limps, then crawls. Shoot another in one arm: the arm hangs.
+2. F8 > Ruins > bodies: four lie in front of you, two pretend. Can you tell which before they get up?
+3. Crouch to one and hold the search prompt.
+4. Shoot through a wire fence at the harbour or the biolab.

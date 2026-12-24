@@ -18,6 +18,7 @@ Admin.Deps = {
 	"SiegeService",
 	"RuinService",
 	"HumanService",
+	"FallenService",
 	"CinematicService",
 	"HorrorService",
 	"ZombieService",
@@ -507,6 +508,21 @@ commands.ruin = function(p, n, part)
 	c:PivotTo(CFrame.new(OpenGround.near(at + Vector3.new(0, 0, 44), 10) + Vector3.new(0, 4, 0)))
 	return "ok"
 end
+-- E58 fallen [go]: four bodies in front of you, two of them only pretend; go [dead] = stand next to the closest pretender
+-- (or real corpse)
+commands.fallen = function(p, where, dead)
+	if where == "go" then
+		local at = svc.FallenService.closest(p, dead ~= "dead")
+		local c = p.Character
+		if not at or not c then
+			return "none"
+		end
+		svc.AntiExploitService.exempt(p, 4)
+		c:PivotTo(CFrame.lookAt(at + Vector3.new(0, 3, 4.5), at + Vector3.new(0, 3, 0)))
+		return "ok"
+	end
+	return "bodies " .. svc.FallenService.test(p)
+end
 -- E48 nofilms: mark every story film as seen (test travel without films; Pause > Story still replays them)
 commands.nofilms = function(p)
 	svc.CinematicService.markAll(p)
@@ -771,13 +787,16 @@ commands.killnear = function(p, n, kind)
 		return "no character"
 	end
 	local list = {}
+	local function near(e: any): boolean -- E58: "near" once reached the final boss across the map
+		return (e.root.Position - root.Position).Magnitude < 220
+	end
 	for _, z in svc.ZombieService.all() do
-		if z.state ~= "Dead" then
+		if z.state ~= "Dead" and near(z) then
 			table.insert(list, z)
 		end
 	end
 	for _, u in svc.HumanService.units() do -- E51: armed enemies too
-		if u.entity and u.state ~= "Dead" then
+		if u.entity and u.state ~= "Dead" and near(u) then
 			table.insert(list, u)
 		end
 	end

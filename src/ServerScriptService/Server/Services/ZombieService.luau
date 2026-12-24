@@ -13,6 +13,9 @@ local Logger = require(Shared.Util.Logger)
 local Factory = require(ServerStorage.ModelFactory.Zombies)
 local Ecosystem = require(Shared.Logic.Ecosystem)
 local ZoneLogic = require(Shared.Logic.Zones)
+local Wounds = require(Shared.Logic.Wounds)
+local Pose = require(Shared.Logic.CreaturePose)
+local Net = require(Shared.Net.Server)
 
 local log = Logger.new("Zombies")
 local Zs = {}
@@ -138,6 +141,7 @@ local function kill(z: Zombie, info: any)
 	if z.state == "Dead" then
 		return
 	end
+	z.model:SetAttribute("Playing", nil) -- E58: a pretender that was shot is a corpse like any other
 	Zs.setState(z, "Dead")
 	z.hum.WalkSpeed = 0
 	z.root.Anchored = false
@@ -203,6 +207,55 @@ function Zs.teamNear(pos: Vector3): number
 		end
 	end
 	return math.max(1, near, biggest)
+end
+
+-- E58: a shot in the leg makes it limp, more of them bring it down (it crawls on); a shot arm hangs
+local tips: { [Player]: { n: number, at: number } } = {}
+local function tip(p: Player?, key: string)
+	if not p then
+		return
+	end
+	local t = Config.get("Wounds").tip
+	local seen = tips[p] or { n = 0, at = -math.huge }
+	tips[p] = seen
+	if seen.n < t.times and os.clock() - seen.at > t.gap then
+		seen.n += 1
+		seen.at = os.clock()
+		Net.fire(p, "Notify", key)
+	end
+end
+
+local function weaken(z: Zombie)
+	z.extra.woundSpeed, z.extra.woundDamage, z.extra.woundCd =
+		Wounds.effect(Config.get("Wounds"), z.extra.wounds)
+end
+
+function Zs.wound(z: Zombie, zone: string, share: number, player: Player?): string?
+	local cfg = Config.get("Wounds")
+	local gait = Pose.gait(z.cfg, z.type)
+	if z.state == "Dead" or not Wounds.canFall(cfg, z.cfg.tier, z.cfg.kin or z.type, gait, z.plates) then
+		return nil
+	end
+	local w = z.extra.wounds or Wounds.new()
+	z.extra.wounds = w
+	local broke = Wounds.hurt(cfg, w, zone :: any, share)
+	if not broke then
+		return nil
+	end
+	weaken(z)
+	if broke == "crawl" then
+		z.model:SetAttribute("Wound", "crawl")
+		z.entity.lying = true
+		z.busyUntil = os.clock() + 0.6 -- it goes down first
+		z.hum:MoveTo(z.root.Position)
+		tip(player, "wound.crawl")
+	elseif broke == "limp" then
+		z.model:SetAttribute("Wound", "limp")
+	else
+		z.model:SetAttribute(if broke == "armR" then "ArmR" else "ArmL", true)
+		tip(player, "wound.arm")
+	end
+	return broke
 end
 
 -- opts: exact = spawn this very type (otherwise a base archetype becomes the local creature of the same kind),
@@ -285,7 +338,21 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 	model:SetAttribute("ZombieType", typeId)
 	model:SetAttribute("Kin", cfg.kin or typeId)
 	for _, name in
-		{ "Telegraph", "Burrowed", "Enraged", "Morph", "Adapted", "Exposed", "Airborne", "Cocoon", "Asleep" }
+		{
+			"Telegraph",
+			"Burrowed",
+			"Enraged",
+			"Morph",
+			"Adapted",
+			"Exposed",
+			"Airborne",
+			"Cocoon",
+			"Asleep",
+			"Wound",
+			"ArmR",
+			"ArmL",
+			"Playing",
+		}
 	do
 		model:SetAttribute(name, nil) -- pooled bodies start clean
 	end
@@ -293,6 +360,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 	hum.Health, hum.MaxHealth = 100, 100
 	root.Anchored = false
 	root.CanCollide = true
+	local chest = model:FindFirstChild("Torso")
+	if chest and chest:IsA("BasePart") then
+		chest.CanCollide = true -- a pooled body may have been lying (E58)
+	end
 	model.Parent = folder
 	model:PivotTo(CFrame.new(position + Vector3.new(0, 3 * s, 0)))
 	root:SetNetworkOwner(nil)
@@ -303,6 +374,13 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 		radius = 1.2 * s,
 		height = 6 * s,
 		headY = 2.3 * s,
+		arms = Wounds.canFall(
+			Config.get("Wounds"),
+			cfg.tier,
+			cfg.kin or typeId,
+			Pose.gait(cfg, typeId),
+			cfg.plates or 0
+		),
 		armor = cfg.armor,
 		rewards = { xp = math.ceil(cfg.xp * pay), credits = math.ceil(cfg.credits * pay) },
 		alive = function()
@@ -347,6 +425,18 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 				kill(z, info)
 				return true
 			end
+			if info and info.ray and not info.headshot then
+				local zone = Wounds.zone(
+					Config.get("Wounds"),
+					info.ray.origin,
+					info.ray.dir,
+					root.CFrame,
+					z.entity.height / 6
+				)
+				Zs.wound(z, zone, dmg / z.maxHp, info.player)
+			elseif info and info.blast and dmg >= z.maxHp * Config.get("Wounds").blast then
+				Zs.wound(z, "legs", 1, info.player)
+			end
 			return false
 		end,
 		stun = function(seconds: number)
@@ -372,6 +462,9 @@ function Zs.stun(z: Zombie, seconds: number)
 end
 
 function Zs:Start()
+	Players.PlayerRemoving:Connect(function(p)
+		tips[p] = nil
+	end)
 	log:info("zombie service ready")
 end
 

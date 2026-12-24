@@ -1539,4 +1539,11 @@ return {
 	["mg.voss.burn"] = "Three jets, thirty seconds, one valley. Write my name on the list too.",
 	["mg.final.1"] = "It began long before AEGIS. It began here, with the first voice.",
 	["mg.voss.final"] = "Close the book. No more names today.",
+	-- E58
+	["wound.crawl"] = "Its legs are gone. It crawls now: aim low",
+	["wound.arm"] = "That arm hangs. It hits weaker and slower",
+	["body.name"] = "Body",
+	["body.search"] = "Search",
+	["body.grab"] = "It was not dead!",
+	["test.fallen"] = "Bodies in front of me (two pretend)",
 }

@@ -1539,4 +1539,11 @@ return {
 	["mg.voss.burn"] = "Trois avions, trente secondes, une vallée. Ajoutez mon nom à la liste.",
 	["mg.final.1"] = "Tout a commencé bien avant AEGIS. Ici, avec la première voix.",
 	["mg.voss.final"] = "Fermez le livre. Plus aucun nom aujourd'hui.",
+	-- E58
+	["wound.crawl"] = "Ses jambes ont lâché. Il rampe : visez bas",
+	["wound.arm"] = "Ce bras pend. Ses coups sont plus faibles et plus lents",
+	["body.name"] = "Corps",
+	["body.search"] = "Fouiller",
+	["body.grab"] = "Il n'était pas mort !",
+	["test.fallen"] = "Des corps devant moi (deux font semblant)",
 }

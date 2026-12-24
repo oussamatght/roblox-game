@@ -197,6 +197,7 @@ function K.fence(parent: Instance, cf: CFrame, length: number?)
 	local m = B.model(parent, "Fence", "PROP_FENCE")
 	local mesh =
 		B.part(m, V(len, 6, 0.2), at(cf, 0, 3.5, 0), { color = C.Steel, mat = M.Metal, transparency = 0.45 })
+	game:GetService("CollectionService"):AddTag(mesh, "Wire") -- bullets pass (E58)
 	for i = 0, math.floor(len / 6) do
 		B.part(m, V(0.4, 7, 0.4), at(cf, -len / 2 + i * 6, 3.5, 0), { color = C.DarkSteel, mat = M.Metal })
 	end

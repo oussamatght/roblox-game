@@ -40,6 +40,12 @@ local pathQueue: { { any } } = {}
 local cursor = 0
 local rayT = 0
 local rayParams: RaycastParams
+-- what they see and strike through: a wire fence stops them (it only lets bullets pass, E58)
+local function sightParams(): RaycastParams
+	local p = combat.rayParams()
+	p.CollisionGroup = "Default"
+	return p
+end
 local MAX_TICKS_PER_FRAME = 14
 local MAX_PATHS_PER_FRAME = 3
 
@@ -99,7 +105,7 @@ end
 
 -- `vehicle`: the hull around the target does not count as cover
 local function losClear(from: Vector3, to: Vector3, vehicle: any?): boolean
-	rayParams = rayParams or combat.rayParams()
+	rayParams = rayParams or sightParams()
 	local hit = Workspace:Raycast(from, to - from, rayParams)
 	return hit == nil or (vehicle ~= nil and hit.Instance:IsDescendantOf(vehicle.model))
 end
@@ -198,7 +204,7 @@ local function moveTo(z: any, goal: Vector3, now: number)
 			end
 			if wp then
 				z.hum:MoveTo(wp)
-				if wp.Y - pos.Y > 2.5 then
+				if wp.Y - pos.Y > 2.5 and not z.entity.lying then
 					z.hum.Jump = true
 				end
 			end
@@ -208,7 +214,7 @@ local function moveTo(z: any, goal: Vector3, now: number)
 	if now - z.lastPosT > 1.5 then
 		if (z.root.Position - z.lastPos).Magnitude < 1 and z.hum.WalkSpeed > 0 then
 			z.stuck += 1
-			z.hum.Jump = true
+			z.hum.Jump = not z.entity.lying
 			if z.stuck >= 3 then
 				z.waypoints = nil
 				z.extra.pathFailed = 3
@@ -228,7 +234,8 @@ end
 
 local function attack(z: any, p: any, now: number)
 	local mult = (now < z.buffUntil) and 1.2 or 1
-	z.attackReadyT = now + z.cfg.attackCd * (z.extra.cdMult or 1) / mult
+	z.attackReadyT = now + z.cfg.attackCd * (z.extra.cdMult or 1) * (z.extra.woundCd or 1) / mult
+	mult *= z.extra.woundDamage or 1 -- E58
 	z.model:SetAttribute("Attacking", now)
 	local toT = (p.root.Position - z.root.Position)
 	-- E26: face the target only when it is not right on top of us: lookAt toward a zero direction gives a NaN
@@ -296,6 +303,11 @@ local function tick(z: any, now: number)
 		z.model:SetAttribute("Asleep", nil)
 	end
 	z.nextTick = now + interval
+	-- E58 (FallenService): it lies there like a corpse and decides itself when to get up
+	if z.extra.feign then
+		z.extra.feign(z, now)
+		return
+	end
 	Specials.tickBuffs(z, now)
 	-- E16 golden runner (MayhemService): runs away from the nearest player instead of hunting
 	if z.extra.flee and nearest then
@@ -421,7 +433,7 @@ local function tick(z: any, now: number)
 	end
 	-- speed (coordinated buff) applies per tick
 	local speedMult = (now < z.buffUntil) and 1.2 or 1
-	speedMult *= z.extra.speedMult or 1
+	speedMult *= (z.extra.speedMult or 1) * (z.extra.woundSpeed or 1)
 	if cfg.special ~= "ambush" or z.state ~= "Chase" then
 		-- E47: own pace, and speed builds up from a standstill instead of jumping to full
 		local want = cfg.speed
@@ -473,7 +485,7 @@ local function tick(z: any, now: number)
 end
 
 function Service:Start()
-	rayParams = combat.rayParams()
+	rayParams = sightParams()
 	noise.Emitted:Connect(function(pos: Vector3, radius: number)
 		local now = os.clock()
 		for _, z in zs.all() do
@@ -510,7 +522,7 @@ function Service:Start()
 		-- rebuild ray filter occasionally (entities come and go)
 		if now - rayT > 3 then
 			rayT = now
-			rayParams = combat.rayParams()
+			rayParams = sightParams()
 		end
 		processPaths()
 		local list = {}

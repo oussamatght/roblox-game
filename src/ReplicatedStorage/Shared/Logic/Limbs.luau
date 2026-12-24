@@ -41,6 +41,7 @@ export type Input = {
 	dead: number,
 	boss: boolean?,
 	stiffArms: boolean?,
+	dragging: boolean?, -- E58: broken legs trail behind a crawling body
 	move: Vector3?, -- unit walking direction seen from the body (nil = forward)
 	groundR: number?, -- height of the real ground under each foot, 0 = level with the body
 	groundL: number?,
@@ -262,7 +263,8 @@ function L.bend(cfg: any, p: Pose.Pose, i: Input, right: Leg, left: Leg): Bent
 	if not style and not i.boss then
 		-- crawlers drag their legs, fliers and drifters let them trail
 		if i.gait == "crawl" then
-			out.rk, out.lk = 0.75 + 0.5 * s * i.swing, 0.75 - 0.5 * s * i.swing
+			local push = if i.dragging then 0.12 else 1
+			out.rk, out.lk = (0.75 + 0.5 * s * i.swing) * push, (0.75 - 0.5 * s * i.swing) * push
 		else
 			out.rk, out.lk = 0.55 + 0.1 * s, 0.35 - 0.1 * s
 			out.rf, out.lf = -0.5, -0.5

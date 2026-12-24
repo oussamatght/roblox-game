@@ -221,12 +221,13 @@ function ZoneF.build(parent: Instance, origin: Vector3)
 			{ -half, 0, 0.4, 2 * half },
 		}
 	do
-		B.part(
+		local fence = B.part(
 			zone,
 			Vector3.new(side[3], 10, side[4]),
 			o * CFrame.new(side[1], 5, side[2]),
 			{ name = "Fence", color = C.Steel, mat = Enum.Material.DiamondPlate, transparency = 0.3 }
 		)
+		game:GetService("CollectionService"):AddTag(fence, "Wire") -- bullets pass (E58)
 	end
 	Kits.sign(zone, o * CFrame.new(0, 0, -half - 6), "zone.F")
 	local under = Instance.new("Folder")

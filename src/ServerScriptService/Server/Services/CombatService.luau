@@ -2,6 +2,8 @@
 -- Damageable entity registry (zombies, range targets, bosses) with position history for lag compensation,
 -- plus server-side ray/area queries. All damage to entities flows through Combat.damage.
 local RunService = game:GetService("RunService")
+local PhysicsService = game:GetService("PhysicsService")
+local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -9,6 +11,7 @@ local Profile = require(Shared.Util.Profile)
 local Config = require(Shared.Config)
 local History = require(Shared.Logic.History)
 local HitScan = require(Shared.Logic.HitScan)
+local Wounds = require(Shared.Logic.Wounds)
 local Signal = require(Shared.Util.Signal)
 
 local Combat = {}
@@ -24,6 +27,8 @@ export type Entity = {
 	radius: number,
 	height: number,
 	headY: number,
+	lying: boolean?, -- E58
+	arms: boolean?, -- E58: its arms stick out of the body capsule and can be hit
 	armor: number,
 	history: any,
 	alive: () -> boolean,
@@ -37,8 +42,25 @@ local entities: { [number]: Entity } = {}
 local nextId = 0
 local zones: any
 
+-- E58: wire fences and iron bars stop bodies, not bullets
+local function wire(i: Instance)
+	if i:IsA("BasePart") then
+		i.CollisionGroup = "Wire"
+	end
+end
+
 function Combat:Init(all)
 	zones = all.ZoneService
+	for _, name in { "Wire", "Shot" } do
+		pcall(function()
+			PhysicsService:RegisterCollisionGroup(name)
+		end)
+	end
+	PhysicsService:CollisionGroupSetCollidable("Wire", "Shot", false)
+	CollectionService:GetInstanceAddedSignal("Wire"):Connect(wire)
+	for _, i in CollectionService:GetTagged("Wire") do
+		wire(i)
+	end
 end
 
 -- Registers an entity; returns it. `def` must provide model/root/kind/alive/takeDamage.
@@ -60,6 +82,7 @@ function Combat.register(def: any): Entity
 		immuneInSafe = def.immuneInSafe ~= false and def.kind ~= "target",
 		rewards = def.rewards,
 		stun = def.stun,
+		arms = def.arms,
 	}
 	e.history:push(Workspace:GetServerTimeNow(), def.root.Position)
 	entities[e.id] = e
@@ -112,6 +135,7 @@ end
 -- Radial damage with linear falloff to 40% at the edge. Needs line of sight unless info.ignoreLos.
 function Combat.area(origin: Vector3, radius: number, damage: number, info: any): number
 	local hit = 0
+	info.blast = true -- E58: explosions can take the legs of what they do not kill
 	for _, e in Combat.nearby(origin, radius) do
 		local d = (e.root.Position - origin).Magnitude
 		local dmg = damage * (1 - 0.6 * math.clamp(d / radius, 0, 1))
@@ -144,6 +168,7 @@ function Combat.rayParams(ignore: { Instance }?): RaycastParams
 	end
 	p.FilterDescendantsInstances = list
 	p.IgnoreWater = true
+	p.CollisionGroup = "Shot"
 	return p
 end
 
@@ -169,9 +194,24 @@ function Combat.rayEntities(
 			if to.Magnitude <= maxDist + 8 then
 				local feet = pos - Vector3.new(0, e.height / 2 - e.radius, 0)
 				local top = pos + Vector3.new(0, e.height / 2 - e.radius * 2.2, 0)
+				local headAt = pos + Vector3.new(0, e.headY, 0)
+				if e.lying then
+					-- E58: crawling, or on the ground
+					feet, top, headAt =
+						Wounds.lying(Config.get("Wounds"), e.root.CFrame.Rotation + pos, e.height / 6)
+				end
 				local bodyT = HitScan.rayCapsule(origin, dir, feet, top, e.radius + (pad or 0))
-				local headT =
-					HitScan.raySphere(origin, dir, pos + Vector3.new(0, e.headY, 0), e.radius * 0.62)
+				if e.arms and not e.lying then
+					local body = e.root.CFrame.Rotation + pos
+					for side = -1, 1, 2 do
+						local a, b, r = Wounds.arm(Config.get("Wounds"), body, e.height / 6, side)
+						local armT = HitScan.rayCapsule(origin, dir, a, b, r)
+						if armT and (not bodyT or armT < bodyT) then
+							bodyT = armT
+						end
+					end
+				end
+				local headT = HitScan.raySphere(origin, dir, headAt, e.radius * 0.62)
 				local t = bodyT
 				local isHead = false
 				if headT and (not bodyT or headT <= bodyT + 0.25) then

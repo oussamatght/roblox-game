@@ -755,3 +755,14 @@
 - Held guns hang on a joint ("Grip") instead of a weld, so they follow the elbow.
 - Terrain grass is ankle-high (GrassLength 0.25) instead of waist-high. Ordinary corpses are not posed once they lie still.
 - F7 lists prepared limbs. New spec Limbs57 (8 tests).
+- E58 Shot limbs, bodies that pretend:
+  - Legs: enough damage to the legs makes an infected limp, more makes it fall and crawl (a third of its speed, still
+    bites). An explosion that does not kill can take the legs too. Bosses, mini bosses and creatures without legs do not.
+  - Arms: a shot arm hangs. The infected hits weaker and slower, and only reaches with the other arm.
+  - Arms can be hit now. The hit shape was narrower than the body you see, so a shot at an arm went through.
+  - Bodies lie around the wrecked places. Hold the prompt to search one. Some only pretend: they get up when you stand
+    close, sooner if you run, later if you crouch, and grab whoever searches them. Watch for a twitching hand, or shoot.
+  - Bullets pass wire fences and iron bars. The infected still cannot see or strike through them.
+  - TEST panel, Ruins tab: "bodies". Test command `killnear` now stops at 220 studs (it used to kill the final boss
+    across the map and open the ending screen).
+  - Shorter grass, so what lies in it can be seen.

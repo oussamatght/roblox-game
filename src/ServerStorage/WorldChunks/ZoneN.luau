@@ -63,6 +63,7 @@ function ZoneN.build(parent: Instance, origin: Vector3)
 					{ name = "FenceMesh", color = C.Steel, mat = Enum.Material.DiamondPlate }
 				)
 				mesh.Transparency = 0.55
+				game:GetService("CollectionService"):AddTag(mesh, "Wire") -- bullets pass (E58)
 			end
 		end
 	end

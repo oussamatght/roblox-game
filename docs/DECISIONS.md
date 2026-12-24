@@ -340,3 +340,6 @@
   asset:write, which the owner has not given. If a mesh cannot be read the body stays stiff, as before.
 - 2026-12-24 (E57): Drowned Bride, Fallen Seraph and Night Shade stay stiff (robes and a statue); the Hollow Reaper keeps
   straight arms because his scythe is part of the arm mesh.
+- 2026-12-24 (E58): Limb damage counts on top of normal damage and never replaces it, so no gun became weaker.
+- 2026-12-24 (E58): A pretender gives 0.7 s before it gets up and 1.25 s while it does: enough to step back or shoot.
+- 2026-12-24 (E58): Wire lets bullets through, but not sight or claws, so nobody is hit through a fence.

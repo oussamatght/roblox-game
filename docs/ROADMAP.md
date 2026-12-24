@@ -24,6 +24,7 @@
 | E55 | Boss animation: own style, wind-up, strike, rage, exhaustion, death; escorts walk | done; hand test pending |
 | E56 | Night vision, flares, client cost overlay | done; hand test pending |
 | E57 | Knees, elbows, planted feet, gun at the shoulder | done; hand test pending |
+| E58 | Shot legs and arms, bodies that pretend, bullets through wire | done; hand test pending |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

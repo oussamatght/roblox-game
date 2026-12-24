@@ -49,7 +49,7 @@ function A:Start()
 		local best, bestAng = nil, math.rad(7)
 		for _, m in CollectionService:GetTagged("Zombie") do
 			local root = (m :: Model).PrimaryPart
-			if root and m:GetAttribute("State") ~= "Dead" then
+			if root and m:GetAttribute("State") ~= "Dead" and not m:GetAttribute("Playing") then
 				local to = (root.Position + Vector3.new(0, 1, 0)) - cam.CFrame.Position
 				if to.Magnitude < 120 then
 					local ang = math.acos(math.clamp(cam.CFrame.LookVector:Dot(to.Unit), -1, 1))

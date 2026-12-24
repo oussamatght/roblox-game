@@ -411,3 +411,8 @@
   Studio session without a failure; not measured on a phone.
 - 45 attacking infected close by cost about 4 ms per frame in Studio on the development PC.
 - Fingers do not move; hands are part of the arm mesh.
+
+## E58
+- Limbs are judged by where the shot passes the standing body, not by the moving mesh. A raised arm counts at its side.
+- Tried live in Studio with one player: leg shots to limp and crawl, an arm shot, searching a corpse and a pretender.
+  Not tried: two players shooting the same infected, and a phone.
