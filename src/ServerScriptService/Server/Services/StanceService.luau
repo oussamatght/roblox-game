@@ -4,6 +4,7 @@
 -- SpotLight on the head, so squadmates see the beam; zombies at night notice lit players, and lights reveal the Stalker).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Net = require(ReplicatedStorage.Shared.Net.Server)
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -37,6 +38,43 @@ local function lightOf(player: Player, create: boolean): SpotLight?
 	return l
 end
 
+-- E50: the lantern in the left hand, for everybody to see; its warm light reaches all around the player
+local function lampOf(player: Player, on: boolean)
+	local char = player.Character
+	if not char then
+		return
+	end
+	local old = char:FindFirstChild("HandLamp")
+	if old then
+		old:Destroy()
+	end
+	local hand = (char:FindFirstChild("LeftHand") or char:FindFirstChild("Left Arm")) :: BasePart?
+	local src = ReplicatedStorage:FindFirstChild("HandLampModel") :: BasePart?
+	if not on or not hand or not src then
+		return
+	end
+	local cfg = Config.get("Balance").flashlight.lamp
+	local lamp = src:Clone()
+	lamp.Name = "HandLamp"
+	lamp.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - lamp.Size.Y * 0.42, 0)
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness = cfg.range, cfg.brightness
+	light.Color = Color3.fromRGB(cfg.color[1], cfg.color[2], cfg.color[3])
+	light.Parent = lamp
+	local flame = Instance.new("Part")
+	flame.Name, flame.Shape, flame.Material = "Flame", Enum.PartType.Ball, Enum.Material.Neon
+	flame.Color, flame.Size = light.Color, Vector3.one * lamp.Size.Y * 0.2
+	flame.CFrame = lamp.CFrame * CFrame.new(0, -lamp.Size.Y * 0.12, 0)
+	flame.CanCollide, flame.CanQuery, flame.CanTouch, flame.Massless = false, false, false, true
+	local fw = Instance.new("WeldConstraint")
+	fw.Part0, fw.Part1, fw.Parent = lamp, flame, flame
+	flame.Parent = lamp
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1, w.Parent = hand, lamp, lamp
+	lamp.Anchored = false
+	lamp.Parent = char
+end
+
 function Stance.setCrouch(player: Player, on: boolean)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if on and (player:GetAttribute("Downed") or (hum and hum.SeatPart ~= nil)) then
@@ -57,10 +95,21 @@ function Stance.setFlashlight(player: Player, on: boolean)
 	if l then
 		l.Enabled = on
 	end
+	lampOf(player, on and l ~= nil)
 	player:SetAttribute("FlashlightOn", (on and l ~= nil) or nil)
 end
 
 function Stance:Start()
+	-- clients need the lantern too (first person), and ServerStorage is not theirs to read
+	local props = ServerStorage:FindFirstChild("ArtLibrary")
+		and ServerStorage.ArtLibrary:FindFirstChild("Props")
+	local art = props and props:FindFirstChild("Lamp") and props.Lamp:FindFirstChildWhichIsA("MeshPart")
+	if art then
+		local m = art:Clone()
+		m.Name, m.Massless, m.CastShadow = "HandLampModel", true, false
+		m.CanCollide, m.CanQuery, m.CanTouch = false, false, false
+		m.Parent = ReplicatedStorage
+	end
 	Net.on("Crouch", function(player: Player, on: boolean)
 		Stance.setCrouch(player, on)
 	end)

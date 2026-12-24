@@ -47,7 +47,22 @@ return {
 		fireJitterSlack = 0.5,
 		-- E47: the client waits up to this long after its own reload timer for the server's new magazine (Logic/ReloadGate)
 		reloadConfirmGrace = 1.5,
-		flashlight = { range = 60, angle = 62, brightness = 4, endless = true }, -- StanceService; endless (E48) = no battery drain
+		-- StanceService; endless (E48) = no battery drain. lamp (E50) = the lantern in the left hand: warm light all
+		-- around (range / brightness); pos = where it hangs in first person (camera space), scale = its size there
+		flashlight = {
+			range = 60,
+			angle = 62,
+			brightness = 4,
+			endless = true,
+			lamp = {
+				range = 26,
+				brightness = 1.3,
+				color = { 255, 196, 120 },
+				pos = { -0.72, 0.1, -1.45 },
+				scale = 0.36,
+				lowered = -1.1,
+			},
+		},
 		-- bleeding / battery / trading (SurvivalService, Logic.Survival)
 		survival = {
 			bleedBase = 0.12, -- chance per infected hit ...

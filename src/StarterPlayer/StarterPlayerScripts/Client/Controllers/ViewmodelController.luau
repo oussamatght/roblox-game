@@ -18,6 +18,8 @@ local VM = {}
 VM.Deps = { "CameraController" }
 local camera: any = nil
 
+local lampW, leftGone = 0, 0 -- E50 hand lamp
+
 function VM:Init(all)
 	camera = all.CameraController
 end
@@ -242,9 +244,18 @@ local function clips(): any
 end
 
 -- rpm = the weapon's fire rate (picks the pump / bolt action); keepAnim = a re-pose, not a new weapon
+-- E50: the hand lamp (LampController) needs the same uniform arm
+VM.buildArm = arm
+
+-- E50: 1 while the support hand holds the lamp up instead of the gun; reloading and aiming take the hand back
+function VM.lampAmount(): number
+	return lampW
+end
+
 function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 	current = prefab
 	fireRpm = rpm or fireRpm
+	leftGone = 0
 	table.clear(leftParts)
 	table.clear(leftRel)
 	magPart = nil
@@ -533,6 +544,20 @@ function VM:Start()
 				local sp = VA.sprint[animSet] or VA.sprint.rifle
 				sample =
 					VMAnim.add(sample, VMAnim.sample({ { t = 0, pos = sp.pos, rot = sp.rot } }, 0), sprintW)
+			end
+			local lampUp = Players.LocalPlayer:GetAttribute("FlashlightOn") == true
+				and aim < 0.3
+				and mainClip == nil
+				and actionClip == nil
+			lampW += ((if lampUp then 1 else 0) - lampW) * math.min(1, 9 * dt)
+			local gone = if lampW > 0.5 then 1 else 0
+			if gone ~= leftGone then
+				leftGone = gone
+				for _, p in leftParts do
+					if p ~= magPart then
+						p.Transparency = gone
+					end
+				end
 			end
 			local dip = VMAnim.gunCFrame(sample)
 			local offset = hipRoot:Lerp(adsRoot, aim)

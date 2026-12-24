@@ -30,6 +30,7 @@ HS.Deps = {
 	"EconomyService",
 	"SquadService",
 	"ZombieAIService",
+	"StanceService",
 }
 
 type Site = {
@@ -43,7 +44,7 @@ type Site = {
 }
 
 local TICK = 0.4
-local zs, missions, under, vitals, combat, economy, squad: any
+local zs, missions, under, vitals, combat, economy, squad, stance: any
 local sites: { [string]: Site } = {}
 local conns: { RBXScriptConnection } = {}
 local running = false
@@ -52,7 +53,7 @@ local rng = Random.new()
 function HS:Init(all)
 	zs, missions, under, vitals =
 		all.ZombieService, all.MissionService, all.UnderworldService, all.VitalsService
-	combat, economy, squad = all.CombatService, all.EconomyService, all.SquadService
+	combat, economy, squad, stance = all.CombatService, all.EconomyService, all.SquadService, all.StanceService
 end
 
 local function cfg(): any
@@ -516,6 +517,7 @@ local function step()
 		if p:GetAttribute("HorrorSite") ~= id then
 			p:SetAttribute("HorrorSite", id)
 			if id then
+				stance.setFlashlight(p, true) -- E50: nobody arrives in the dark
 				begin(p, sites[id])
 			end
 			if not id and p:GetAttribute("HorrorBoss") then
