@@ -94,4 +94,28 @@ function AI.flankOffset(zombieId: number, toTarget: Vector3, distance: number): 
 	return perp * side * math.min(14, distance * 0.3)
 end
 
+-- E47: a body's own walking pace (mean 1, so the balance does not move)
+function AI.pace(zombieId: number, spread: number): number
+	return 1 + ((zombieId * 0.618034) % 1 * 2 - 1) * spread
+end
+
+-- E47: the dead do not walk ruler-straight lines: a slow side-to-side drift off the path that fades out near the prey
+function AI.weave(zombieId: number, toTarget: Vector3, distance: number, now: number, cfg: any): Vector3
+	local flat = Vector3.new(toTarget.X, 0, toTarget.Z)
+	if distance <= cfg.weaveMin or flat.Magnitude < 1 then
+		return Vector3.zero
+	end
+	local perp = Vector3.new(-flat.Z, 0, flat.X).Unit
+	local fade = math.min(1, (distance - cfg.weaveMin) / cfg.weaveMin)
+	return perp * math.sin(now * cfg.weaveSpeed + zombieId * 2.4) * cfg.weave * fade
+end
+
+-- E47: speed after `dt` seconds of walking: a body starts at part of its pace and builds up
+function AI.buildUp(current: number, want: number, dt: number, cfg: any): number
+	if want <= current then
+		return want
+	end
+	return math.min(want, math.max(current, want * cfg.startFrac) + want * cfg.accel * dt)
+end
+
 return AI

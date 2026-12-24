@@ -2,9 +2,11 @@
 -- Modular kit pieces. Every function: (parent, cf, opts?) -> Model, with PrimaryPart set and part count <= 40.
 local Palette = require(script.Parent.Palette)
 local B = require(script.Parent.Build)
+local Art = require(script.Parent.PropArt)
 local C, M = Palette.Color, Palette.Mat
 
 local K = {}
+local LEAF_TINT = Vector3.new(0.5, 0.5, 0.26) -- E47: the leaf texture is minty; a dry, dusty green fits the ruins
 
 local function V(x: number, y: number, z: number)
 	return Vector3.new(x, y, z)
@@ -178,6 +180,7 @@ function K.tree(parent: Instance, cf: CFrame, scale: number?)
 		at(cf, 2 * s, 14 * s, 1 * s),
 		{ color = C.Grass, mat = M.Grass, canCollide = false }
 	)
+	Art.dress(m, "Pine", cf, 12 * s, { trunk }, LEAF_TINT)
 	return B.finish(m, trunk, { "Prop", "Foliage" })
 end
 
@@ -230,7 +233,7 @@ end
 function K.vehicleWreck(parent: Instance, cf: CFrame, color: Color3?)
 	local m = B.model(parent, "CarWreck", "PROP_CAR")
 	local body = B.part(m, V(5.5, 1.8, 11), at(cf, 0, 1.6, 0), { color = color or C.Rust, mat = M.Metal })
-	B.part(m, V(5, 1.6, 5.5), at(cf, 0, 3.2, -0.5), { color = color or C.Rust, mat = M.Metal })
+	local cabin = B.part(m, V(5, 1.6, 5.5), at(cf, 0, 3.2, -0.5), { color = color or C.Rust, mat = M.Metal })
 	B.part(m, V(4.6, 1.2, 0.2), at(cf, 0, 3.3, 2.3), { color = C.Black, mat = M.Plastic, transparency = 0.3 })
 	for _, w in { { -2.8, -3.6 }, { 2.8, -3.6 }, { -2.8, 3.6 }, { 2.8, 3.6 } } do
 		B.cylinder(
@@ -241,6 +244,9 @@ function K.vehicleWreck(parent: Instance, cf: CFrame, color: Color3?)
 			{ color = C.Black, mat = M.Plastic }
 		)
 	end
+	-- E47: a rusted 3D car; the paint colour washes over the rust
+	local tint = color and Vector3.new(color.R, color.G, color.B) * 0.9 + Vector3.one * 0.45
+	Art.dress(m, "BurntCar", cf, 12.4, { body, cabin }, tint)
 	return B.finish(m, body, { "Prop", "Wreck" })
 end
 
@@ -338,6 +344,7 @@ function K.dumpster(parent: Instance, cf: CFrame)
 	local m = B.model(parent, "Dumpster", "PROP_DUMPSTER")
 	local b = B.part(m, V(6, 3.5, 3), at(cf, 0, 1.75, 0), { color = C.DarkOlive, mat = M.Metal })
 	B.part(m, V(6.2, 0.3, 3.2), at(cf, 0, 3.6, 0), { color = C.DarkSteel, mat = M.Metal })
+	Art.dress(m, "Dumpster", cf, 6.2, { b })
 	return B.finish(m, b, { "Prop" })
 end
 

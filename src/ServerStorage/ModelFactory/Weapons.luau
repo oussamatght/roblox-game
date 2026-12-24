@@ -2,6 +2,7 @@
 -- Procedural weapon models. Build(id, cfg) -> Model. Forward (muzzle) = -Z, origin at the grip.
 -- If cfg.meshId is set, a MeshPart is used instead (art swap without code changes).
 local ServerStorage = game:GetService("ServerStorage")
+local MeshTint = require(game:GetService("ReplicatedStorage").Shared.Util.MeshTint)
 local Palette = require(script.Parent.Palette)
 local B = require(script.Parent.Build)
 local C, M = Palette.Color, Palette.Mat
@@ -449,6 +450,16 @@ local ART: { [string]: string } = {
 	KODIAK = "AntiMateriel",
 }
 
+-- E47: melee meshes are modelled upright (tip up, flat side facing Z). `roll` turns them in their own plane until the
+-- blade is straight, then they are laid down (tip = -Z); `length` = studs from butt to tip, `grip` = where the hand is
+-- (0 butt .. 1 tip); `flip` puts the cutting edge down.
+local MELEE_ART: { [string]: { art: string, roll: number, length: number, grip: number, flip: boolean } } = {
+	knife = { art = "Knife", roll = 40, length = 2.3, grip = 0.2, flip = false },
+	axe = { art = "Axe", roll = 0, length = 3.4, grip = 0.15, flip = false },
+	machete = { art = "Machete", roll = -40.6, length = 3.2, grip = 0.15, flip = true },
+	baton = { art = "Baton", roll = 0, length = 2.8, grip = 0.17, flip = false },
+}
+
 -- Phase E15: weapons without their own entry use their silhouette family's mesh
 local ART_BY_MODEL: { [string]: string } = {
 	rifle = "AR",
@@ -462,10 +473,15 @@ local ART_BY_MODEL: { [string]: string } = {
 	shotgun = "Pump",
 	autoshotgun = "AutoShotgun",
 	lmg = "LMG",
+	-- E47: the special weapons had no mesh at all
+	launcher = "Launcher",
+	flare = "Flare",
+	projector = "Projector",
+	coil = "Coil",
 }
 
--- Phase E15: weapon finishes (Config.Weapons[id].finish): the generated textures are one grey, so a finish replaces
--- the texture with a solid colour; this is what tells the 40 weapons apart at a glance
+-- Phase E15: weapon finishes (Config.Weapons[id].finish): the generated textures are one grey, so a finish
+-- tints it; this is what tells the 40 weapons apart at a glance. E47: tinted, not replaced (the detail stays)
 local FINISH: { [string]: Color3 } = {
 	tan = Color3.fromRGB(150, 128, 92),
 	olive = Color3.fromRGB(76, 84, 56),
@@ -473,6 +489,11 @@ local FINISH: { [string]: Color3 } = {
 	arctic = Color3.fromRGB(196, 202, 206),
 }
 W.FINISH = FINISH
+local GUNMETAL = Color3.fromRGB(76, 79, 85) -- a gun without its own finish
+local ART_GREY = Color3.fromRGB(150, 152, 156) -- average colour of the grey gun textures
+local TINT_MAX = 2.2
+-- meshes textured in their real colours: never tinted by default
+local TRUE_COLOUR = { Pistol = true, Launcher = true, Flare = true, Projector = true, Coil = true }
 
 -- Phase E27: which ArtLibrary mesh a weapon uses (nil = procedural only); used by Weapons27.spec
 function W.artKey(id: string, cfg: any): string?
@@ -519,6 +540,36 @@ local function applyArt(m: Model, art: Model)
 	end
 	clone:Destroy()
 	m:SetAttribute("ArtSource", art.Name)
+end
+
+-- E47: lay an upright melee mesh along the handle (tip = -Z, hand at the origin)
+local function applyMeleeArt(m: Model, kind: string): boolean
+	local def = MELEE_ART[kind]
+	local lib = ServerStorage:FindFirstChild("ArtLibrary")
+	local folder = lib and lib:FindFirstChild("Weapons")
+	local art = def and folder and folder:FindFirstChild(def.art)
+	local src = art and art:FindFirstChildWhichIsA("MeshPart")
+	if not def or not src then
+		return false
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = 1
+		end
+	end
+	local p = src:Clone()
+	-- a turned blade spans the mesh box's diagonal
+	local span = if def.roll == 0 then src.Size.Y else math.sqrt(src.Size.X ^ 2 + src.Size.Y ^ 2)
+	p.Size = src.Size * (def.length / span)
+	p.Name = "ArtMesh"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = true, false, false, false, true
+	p.CFrame = CFrame.new(0, 0, -def.length * (0.5 - def.grip))
+		* CFrame.Angles(math.rad(-90), 0, 0) -- up -> -Z
+		* CFrame.Angles(0, math.rad(if def.flip then -90 else 90), 0) -- flat side sideways, edge down
+		* CFrame.Angles(0, 0, math.rad(def.roll))
+	p.Parent = m
+	m:SetAttribute("ArtSource", def.art)
+	return true
 end
 
 local RARITY_ACCENT = {
@@ -574,6 +625,11 @@ function W.build(id: string, cfg: any): Model
 	local primary: BasePart
 	if cfg.kind == "melee" then
 		primary = melee(m, string.lower(cfg.model))
+		if applyMeleeArt(m, string.lower(cfg.model)) then
+			m:SetAttribute("Category", cfg.category)
+			m:SetAttribute("Rarity", cfg.rarity)
+			return B.finish(m, primary, { "WeaponModel" })
+		end
 	else
 		local ctx: Ctx = { m = m, accent = RARITY_ACCENT[cfg.rarity] or C.Steel }
 		local fn = BY_ID[id] or BY_MODEL[cfg.model]
@@ -593,13 +649,14 @@ function W.build(id: string, cfg: any): Model
 		m.PrimaryPart = primary
 		applyArt(m, art)
 		local finish = FINISH[cfg.finish or ""]
-		if finish then
+		if finish or not TRUE_COLOUR[art.Name] then
 			for _, d in m:GetChildren() do
 				if d.Name == "ArtMesh" and d:IsA("MeshPart") then
-					d.TextureID = ""
-					d.Color, d.Material = finish, M.Metal
+					MeshTint.set(d, MeshTint.ratio(finish or GUNMETAL, ART_GREY, TINT_MAX))
 				end
 			end
+		end
+		if finish then
 			m:SetAttribute("Finish", cfg.finish)
 		end
 	else

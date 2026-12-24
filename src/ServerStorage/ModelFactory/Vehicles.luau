@@ -5,6 +5,7 @@
 -- Budget: < 400 parts per vehicle (Titan ≈ 95).
 local Palette = require(script.Parent.Palette)
 local B = require(script.Parent.Build)
+local Art = require(script.Parent.VehicleArt)
 local C, M = Palette.Color, Palette.Mat
 
 local V = {}
@@ -64,6 +65,7 @@ local function skids(ctx: Ctx, cfg: any, groundY: number)
 			{ name = "RestSkid", transparency = 1, canCollide = true, anchored = false }
 		)
 		p.Massless = true
+		p.CollisionGroup = "Vehicle"
 		p.CustomPhysicalProperties = PhysicalProperties.new(0.1, 0, 0, 100, 1)
 		B.weld(ctx.chassis, p)
 	end
@@ -1140,6 +1142,15 @@ function V.build(parent: Instance?, id: string, cfg: any, cf: CFrame): Model
 		end
 	end
 	m:SetAttribute("VehicleType", id)
+	-- E47: textured 3D body when the art library has one (the part-built look is the fallback)
+	local art = Art.find(id)
+	if art then
+		if cfg.class ~= "heli" and cfg.class ~= "plane" and not m:FindFirstChild("RestSkid") then
+			-- parked, it rests on its wheels instead of sinking to the hull
+			skids(ctx, cfg, -(sy * 0.25 + cfg.ride))
+		end
+		Art.apply(m, chassis, id, art)
+	end
 	B.artSwap(m, cfg)
 	return B.finish(m, chassis, { "Vehicle" })
 end
@@ -1147,12 +1158,24 @@ end
 -- Phase E5 paint jobs: recolour every body panel (Paint attribute); nil restores each vehicle's factory colour.
 function V.paint(m: Model, cfg: any, color: Color3?)
 	local c = color or C[cfg.color] or C.Olive
+	if m:GetAttribute("ArtSource") then
+		Art.paint(m, m:GetAttribute("VehicleType"), color)
+		m:SetAttribute("PaintColor", c)
+		return
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("Paint") then
 			d.Color = c
 		end
 	end
 	m:SetAttribute("PaintColor", c)
+end
+
+-- E47: scorched look of a destroyed vehicle
+function V.burn(m: Model)
+	if m:GetAttribute("ArtSource") then
+		Art.burn(m)
+	end
 end
 
 return V

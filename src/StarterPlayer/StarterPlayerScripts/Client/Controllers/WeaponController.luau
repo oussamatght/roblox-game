@@ -12,6 +12,8 @@ local Stats = require(Shared.Logic.Stats)
 local AttachmentModels = require(Shared.Models.AttachmentModels)
 local Recoil = require(Shared.Logic.Recoil)
 local CombatLogic = require(Shared.Logic.Combat)
+local Perks = require(Shared.Logic.Perks)
+local ReloadGate = require(Shared.Logic.ReloadGate)
 local Net = require(Shared.Net.Client)
 local Signal = require(Shared.Util.Signal)
 
@@ -32,7 +34,7 @@ local state = {
 }
 W.state = state
 local lastShot, shotIndex, heat = 0, 0, 0
-local reloadingUntil = 0
+local reloadGate: ReloadGate.Gate? = nil -- E47: closed until the server confirms the new magazine
 local aimAmount = 0
 local burstLeft = 0
 
@@ -128,7 +130,7 @@ local function fireOnce()
 	if (role and role ~= "Passenger") or me:GetAttribute("UIOpen") or me:GetAttribute("Carrying") then
 		return false -- E41: carrying a supply crate
 	end
-	if now < reloadingUntil or now - lastShot < CombatLogic.interval(cfg.rpm) * 0.98 then
+	if ReloadGate.closed(reloadGate, now) or now - lastShot < CombatLogic.interval(cfg.rpm) * 0.98 then
 		return false
 	end
 	local cam = Workspace.CurrentCamera
@@ -193,11 +195,23 @@ end
 
 local function startReload()
 	local cfg = W.cfg()
-	if cfg.kind == "melee" or state.reserve <= 0 or state.mag >= cfg.mag or os.clock() < reloadingUntil then
+	if
+		cfg.kind == "melee"
+		or state.reserve <= 0
+		or state.mag >= cfg.mag
+		or ReloadGate.closed(reloadGate, os.clock())
+	then
 		return
 	end
-	local dur = state.mag == 0 and cfg.reloadEmpty or cfg.reload
-	reloadingUntil = os.clock() + dur
+	local role = Players.LocalPlayer:GetAttribute("VehicleRole")
+	if role and role ~= "Passenger" then
+		return -- E47: in a crew seat, R belongs to the vehicle; the gun in the bag does not reload as well
+	end
+	-- same perk multiplier as the server, so the animation ends when the magazine is really in
+	local dur = (state.mag == 0 and cfg.reloadEmpty or cfg.reload)
+		* Perks.mult(Players.LocalPlayer, "ReloadMult")
+	reloadGate =
+		ReloadGate.start(W.weaponId(), state.mag, dur, Config.get("Balance").reloadConfirmGrace, os.clock())
 	vm.playReload(dur, state.mag == 0)
 	audio.weapon(W.weaponId(), "reload")
 	Net.fire("Reload")
@@ -211,12 +225,18 @@ function W:Start()
 		local changed = l.slots[l.equipped] ~= W.weaponId()
 		state.slots, state.equipped, state.attachments, state.items =
 			l.slots, l.equipped, l.attachments, l.items
+		if changed then
+			reloadGate = nil -- the server drops a running reload when the weapon changes
+		end
 		if changed or not vm.hasWeapon() or fittedKey() ~= shownKey then
 			equipVisual()
 		end
 		W.Changed:Fire()
 	end)
 	Net.on("AmmoUpdate", function(weaponId, mag, reserve)
+		if ReloadGate.confirms(reloadGate, weaponId, mag) then
+			reloadGate = nil
+		end
 		if weaponId == W.weaponId() then
 			state.mag, state.reserve = mag, reserve
 			W.Changed:Fire()

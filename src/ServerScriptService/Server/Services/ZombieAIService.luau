@@ -50,6 +50,8 @@ function Service:Init(all)
 	Specials.init({ vitals = vitals, noise = noise, combat = combat, zombies = zs })
 end
 
+local MOTION = Config.get("Balance").zombieMotion -- E47
+
 local function refreshPlayers(now: number)
 	if now - playersT < 0.2 then
 		return
@@ -402,7 +404,16 @@ local function tick(z: any, now: number)
 	local speedMult = (now < z.buffUntil) and 1.2 or 1
 	speedMult *= z.extra.speedMult or 1
 	if cfg.special ~= "ambush" or z.state ~= "Chase" then
-		z.hum.WalkSpeed = cfg.speed * speedMult * (z.state == "Wander" and 0.4 or 1)
+		-- E47: own pace, and speed builds up from a standstill instead of jumping to full
+		local want = cfg.speed
+			* speedMult
+			* (z.state == "Wander" and 0.4 or 1)
+			* AI.pace(z.id, if cfg.tier == "boss" then 0 else MOTION.paceSpread)
+		local still = z.state == "Idle" or z.state == "Stunned" or z.state == "Alert"
+		z.extra.pace =
+			AI.buildUp(if still then 0 else z.extra.pace or 0, want, now - (z.extra.paceT or now), MOTION)
+		z.extra.paceT = now
+		z.hum.WalkSpeed = z.extra.pace
 	end
 
 	local s = z.state
@@ -427,6 +438,8 @@ local function tick(z: any, now: number)
 		local goal = z.targetPos
 		if cfg.special == "flank" and target then
 			goal += AI.flankOffset(z.id, z.targetPos - z.root.Position, dist)
+		elseif cfg.tier ~= "boss" and s == "Chase" then
+			goal += AI.weave(z.id, z.targetPos - z.root.Position, dist, now, MOTION)
 		end
 		moveTo(z, goal, now)
 	elseif s == "Attack" and target then

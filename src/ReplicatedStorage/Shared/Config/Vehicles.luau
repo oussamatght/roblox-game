@@ -85,6 +85,7 @@ local data = {
 			ride = 2.5,
 			trunk = 12,
 			parking = true,
+			openSeats = { 3, 4 }, -- E47: riders in these seats are seen, the others are inside
 			seats = {
 				{ role = "Driver", offset = { -1.4, -0.3, -1.6 } },
 				{ role = "Passenger", offset = { 1.4, -0.3, -1.6 } },
@@ -116,6 +117,7 @@ local data = {
 			color = "DarkOlive",
 			ride = 2.2,
 			parking = true,
+			openSeats = { 1, 2 }, -- E47: riders in these seats are seen, the others are inside
 			seats = {
 				{ role = "Driver", offset = { 0, 2.2, 0.6 } },
 				{ role = "Passenger", offset = { 0, 2.4, 2.2 } },
@@ -145,6 +147,7 @@ local data = {
 			color = "Olive",
 			ride = 2.6,
 			trunk = 4,
+			openSeats = { 2 }, -- E47: riders in these seats are seen, the others are inside
 			seats = {
 				{ role = "Driver", offset = { -1.6, 3.2, -1.5 } },
 				{ role = "Gunner", offset = { 0, 5.4, 1.5 } },
@@ -221,6 +224,7 @@ local data = {
 			size = { 10, 7, 22 },
 			color = "DarkOlive",
 			ride = 2.6,
+			openSeats = { 2 }, -- E47: riders in these seats are seen, the others are inside
 			seats = {
 				{ role = "Driver", offset = { -2, 4.5, -7 } },
 				{ role = "Gunner", offset = { 0, 7.6, -1 } },
@@ -455,6 +459,7 @@ local data = {
 			color = "DarkOlive",
 			ride = 0,
 			winch = { range = 14, depth = 70, seconds = 6 },
+			openSeats = { 2 }, -- E47: riders in these seats are seen, the others are inside
 			seats = {
 				{ role = "Driver", offset = { -1.4, 3, -9 } },
 				{ role = "Winch", offset = { 3, 3, -1 } },
@@ -670,6 +675,9 @@ local data = {
 	-- Reserves are counted in magazines; empty guns are rearmed for credits at the Garage, a bay, a pad or an outpost
 	-- (price per round by ammo type), or from the player's own ammo with "resupply".
 	gunnery = {
+		-- E48 (owner: "make the ammo infinite in everything I can drive"): the reserve never runs down; magazines still
+		-- reload
+		endless = true,
 		aimCone = 10,
 		hitPad = { mg = 0.9, cannon = 1.6 },
 		-- E31 (owner: "tanks and helis are OP, make them need ammo and buy fuel when it runs out"): smaller reserves,
@@ -751,6 +759,23 @@ local data = {
 		airReturnSpeed = 4,
 		cooldown = 15, -- seconds between free spawns per player
 	},
+	-- E47 ground handling (Logic/DriveHold) and the server's parking brake: an empty vehicle on the ground slower than
+	-- parkSpeed for parkAfter seconds is locked in place until someone takes the driver's seat
+	drive = {
+		inputDead = 0.12,
+		driveGain = 2.2,
+		grip = 6,
+		holdGain = 9,
+		coastGain = 0.9,
+		holdSpeed = 7,
+		maxHold = 0.5,
+		handbrakeGrip = 0.35,
+		parkSpeed = 2,
+		parkAfter = 0.5,
+		parkBrake = 0.75, -- share of its speed an empty rolling vehicle keeps per server step (0.2 s)
+		steerMax = 0.55, -- E47: most the front wheels visibly turn (radians)
+		steerFrom = 2, -- ... only while rolling faster than this (studs/s)
+	},
 	crushCooldown = 0.8,
 	speedTolerance = 1.3, -- server allows this × maxSpeed before reclaiming ownership
 	abandonSeconds = 600,
@@ -759,6 +784,7 @@ local data = {
 		stallSink = 38,
 		bellySlideDrag = 1.6,
 		gearHeight = 2.2,
+		groundGap = 1.2, -- a helicopter this close to the ground (studs under the hull) counts as landed
 		crashDamagePerStud = 25,
 		fastRopeMaxHeight = 50,
 		fastRopeMaxSpeed = 12,
@@ -778,6 +804,7 @@ return {
 		crewBonus = "table",
 		repair = "table",
 		crushCooldown = "number",
+		drive = "table",
 		speedTolerance = "number",
 		abandonSeconds = "number",
 		air = "table",

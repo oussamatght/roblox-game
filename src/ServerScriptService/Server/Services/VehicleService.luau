@@ -68,6 +68,9 @@ export type Vehicle = {
 	aimPitch: number,
 	nextShot: number,
 	reloadUntil: number,
+	loading: number?, -- E47: number of the reload in progress (nil = none)
+	loadNo: number,
+	stillFor: number, -- E47 parking brake: seconds an empty vehicle has been standing on the ground
 	crushT: { [number]: number },
 	lastPos: Vector3,
 	lastT: number,
@@ -166,6 +169,44 @@ end
 
 -- Phase E23: world access (WorldProgressionService) puts a vehicle back where it was legally, and travel unseats
 Vehicles.occupiedBy = Vehicles.of
+
+-- E47 parking brake: an empty vehicle at rest is anchored, so slopes, bumps and players can't make it creep away
+local function release(v: Vehicle)
+	v.stillFor = 0
+	if v.chassis.Anchored then
+		v.chassis.Anchored = false
+	end
+end
+
+local function park(v: Vehicle, hasDriver: boolean, step: number)
+	if hasDriver or v.slung or v.model:GetAttribute("Slung") then
+		release(v)
+		return
+	end
+	if v.chassis.Anchored then
+		return
+	end
+	local d = vcfg().drive
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { v.model }
+	local reach = v.cfg.size[2] * 0.25 + v.cfg.ride + 1.5
+	if not Workspace:Raycast(v.chassis.Position, Vector3.new(0, -reach, 0), params) then
+		v.stillFor = 0 -- still in the air
+		return
+	end
+	local vel = v.chassis.AssemblyLinearVelocity
+	if vel.Magnitude > d.parkSpeed then
+		v.stillFor = 0
+		v.chassis.AssemblyLinearVelocity = Vector3.new(vel.X * d.parkBrake, vel.Y, vel.Z * d.parkBrake)
+		return
+	end
+	v.stillFor += step
+	if v.stillFor >= d.parkAfter and v.chassis.CFrame.UpVector.Y > 0.5 then
+		v.chassis.Anchored = true
+	end
+end
+
 function Vehicles.relocate(v: Vehicle, cf: CFrame)
 	if v.dead then
 		return
@@ -174,6 +215,7 @@ function Vehicles.relocate(v: Vehicle, cf: CFrame)
 	pcall(function()
 		v.chassis:SetNetworkOwner(nil)
 	end)
+	release(v)
 	v.chassis.AssemblyLinearVelocity = Vector3.zero
 	v.chassis.AssemblyAngularVelocity = Vector3.zero
 	v.model:PivotTo(cf)
@@ -255,14 +297,21 @@ local function reloadTime(v: Vehicle): number
 end
 
 local function startReload(v: Vehicle)
-	if v.reserve <= 0 or v.mag >= v.cfg.turret.mag then
+	-- E47: one reload at a time. The timer and the delayed refill can end a frame apart; a shot fired in that gap used
+	-- to start a second full reload (the cannon "charged" twice).
+	if v.loading or v.reserve <= 0 or v.mag >= v.cfg.turret.mag then
 		return
 	end
-	v.reloadUntil = os.clock() + reloadTime(v)
-	task.delay(reloadTime(v), function()
-		if v.dead then
+	local seconds = reloadTime(v)
+	v.loadNo += 1
+	local no = v.loadNo
+	v.loading = no
+	v.reloadUntil = os.clock() + seconds
+	task.delay(seconds, function()
+		if v.dead or v.loading ~= no then
 			return
 		end
+		v.loading = nil
 		local take = math.min(v.cfg.turret.mag - v.mag, v.reserve)
 		v.mag += take
 		v.reserve -= take
@@ -277,6 +326,10 @@ local function destroyVehicle(v: Vehicle, cause: string)
 	if v.sling then
 		v.sling:Destroy()
 		v.sling = nil
+		if v.slung then
+			v.slung.model:SetAttribute("Slung", nil)
+			v.slung = nil
+		end
 	end
 	local pos = v.chassis.Position
 	for _, p in occupants(v) do
@@ -289,6 +342,7 @@ local function destroyVehicle(v: Vehicle, cause: string)
 	combat.area(pos, 14, 300, { weapon = "vehicle_explosion", ignoreLos = false })
 	noise.emit(pos, 220, v.model)
 	Net.fireAll("VehicleFx", "destroyed", pos)
+	release(v)
 	v.chassis:SetNetworkOwner(nil)
 	for _, d in v.model:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -297,6 +351,7 @@ local function destroyVehicle(v: Vehicle, cause: string)
 			d.Disabled = true
 		end
 	end
+	Factory.burn(v.model)
 	local fire = Instance.new("Fire")
 	fire.Size, fire.Heat = 12, 10
 	fire.Parent = v.chassis
@@ -396,6 +451,7 @@ local function onSeatChanged(v: Vehicle, seat: Seat, last: { [Seat]: Player? })
 		p:SetAttribute("VehicleRole", seat:GetAttribute("Role"))
 		p:SetAttribute("VehicleSeat", seat:GetAttribute("SeatIndex"))
 		if seat:GetAttribute("Role") == "Driver" then
+			release(v)
 			v.lastPos, v.lastT, v.goodCF = v.chassis.Position, os.clock(), v.chassis.CFrame
 			pcall(function()
 				v.chassis:SetNetworkOwner(p)
@@ -681,6 +737,9 @@ function Vehicles.spawn(id: string, cf: CFrame, owner: Player?): Vehicle?
 		aimPitch = 0,
 		nextShot = 0,
 		reloadUntil = 0,
+		loading = nil,
+		loadNo = 0,
+		stillFor = 0,
 		crushT = {},
 		struck = {},
 		threatT = 0,
@@ -934,6 +993,9 @@ local function pilotFire(v: Vehicle, player: Player, kind: string, target: Vecto
 	if now < st.nextShot or now < st.reloadUntil then
 		return
 	end
+	if gn.endless then
+		st.reserve = w.mag * gn.pilotReserveMags -- E48
+	end
 	if st.mag <= 0 then
 		-- E22: reloads come out of a finite reserve; when it is gone the gun stays empty until rearmed
 		if st.reserve <= 0 then
@@ -1012,6 +1074,9 @@ local function fire(v: Vehicle, gunner: Player, target: Vector3?)
 	local now = os.clock()
 	if not t or v.dead or now < v.nextShot or now < v.reloadUntil then
 		return
+	end
+	if vcfg().gunnery.endless then
+		v.reserve = t.mag * vcfg().gunnery.turretReserveMags -- E48: never runs dry
 	end
 	if v.mag <= 0 then
 		if v.reserve <= 0 and now >= (v.emptyWarned or 0) then
@@ -1842,6 +1907,7 @@ function Vehicles:Start()
 			-- switching shell type unloads the breech
 			v.reserve += v.mag
 			v.mag = 0
+			v.loading = nil -- E47: a new shell type restarts a reload that was under way
 			startReload(v)
 		end
 	end)
@@ -2140,6 +2206,7 @@ function Vehicles:Start()
 			local slung = v.slung
 			v.slung = nil
 			if slung and not slung.dead then
+				slung.model:SetAttribute("Slung", nil)
 				local d = crew(slung).Driver
 				pcall(function()
 					slung.chassis:SetNetworkOwner(d)
@@ -2168,6 +2235,8 @@ function Vehicles:Start()
 				rope.Attachment0, rope.Attachment1, rope.Length, rope.Visible = hookAtt, att, sl.length, true
 				rope.Parent = v.chassis
 				v.sling, v.slung = rope, o
+				o.model:SetAttribute("Slung", true)
+				release(o)
 				pcall(function()
 					o.chassis:SetNetworkOwner(player)
 				end)
@@ -2261,6 +2330,7 @@ function Vehicles:Start()
 			if v.dead then
 				continue
 			end
+			park(v, hasDriver, step)
 			crushTick(v)
 			validate(v, step)
 			publishFlags(v)

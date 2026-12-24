@@ -38,12 +38,16 @@ return {
 		tutorialEnabled = "boolean",
 		staminaEnabled = "boolean",
 		fireJitterSlack = "number",
+		reloadConfirmGrace = "number",
+		zombieMotion = "table",
 	},
 	data = {
 		-- E16: a shot may arrive this fraction of a fire interval early (network bunching); the average fire rate is
 		-- still capped because each admitted shot moves the schedule a full interval forward (WeaponService)
 		fireJitterSlack = 0.5,
-		flashlight = { range = 40, angle = 50, brightness = 3 }, -- helmet SpotLight (StanceService)
+		-- E47: the client waits up to this long after its own reload timer for the server's new magazine (Logic/ReloadGate)
+		reloadConfirmGrace = 1.5,
+		flashlight = { range = 60, angle = 62, brightness = 4, endless = true }, -- StanceService; endless (E48) = no battery drain
 		-- bleeding / battery / trading (SurvivalService, Logic.Survival)
 		survival = {
 			bleedBase = 0.12, -- chance per infected hit ...
@@ -78,6 +82,25 @@ return {
 		-- Phase E13: profile size guard (Roblox caps one DataStore value at 4,194,304 characters)
 		dataSoftBytes = 3000000, -- log a warning above this
 		dataHardBytes = 3900000, -- refuse to write above this (the previous save is kept)
+		-- E47 (owner: "fix zombie movement, make it real"). Client look: `ease` = how fast speed / arms / gaze settle,
+		-- `blend` = seconds to change from one action to the next, `turnFull` = turning speed (rad/s) of the full lean.
+		-- Server walk: each infected keeps its own pace (+- paceSpread), weaves up to `weave` studs off the straight
+		-- line until `weaveMin` studs from its prey, and builds up speed (startFrac of it at once, then accel per s).
+		zombieMotion = {
+			ease = 9,
+			blend = 0.18,
+			turnFull = 4,
+			lookRange = 70,
+			lookBehind = 1.9,
+			lungeTime = 0.45,
+			hitTime = 0.32,
+			paceSpread = 0.12,
+			weave = 3,
+			weaveSpeed = 0.8,
+			weaveMin = 14,
+			startFrac = 0.5,
+			accel = 1.6,
+		},
 		adminIds = {}, -- add your Roblox UserId here to use the admin console outside Studio
 		maxRemoteViolations = 25,
 		reviveSeconds = 5, -- E40: hold time to revive a downed teammate (Medic class / perks shorten it)

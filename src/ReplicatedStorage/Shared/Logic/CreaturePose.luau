@@ -17,6 +17,13 @@ export type Input = {
 	dead: number, -- seconds since death
 	deathStyle: string?,
 	enraged: boolean,
+	-- E47 (all optional, 0 / nil = the plain pose)
+	seed: number?, -- 0..1, fixed per body: which leg drags, how the arms hang, which way it falls
+	lookYaw: number?, -- head turn toward the prey (radians, + = left)
+	lookPitch: number?, -- + = down
+	turn: number?, -- turning rate -1..1 (+ = left): the body leans into the turn
+	hit: number?, -- 1 just shot .. 0 recovered
+	hitSide: number?, -- which shoulder took it, -1..1
 }
 export type Pose = {
 	body: CFrame,
@@ -61,11 +68,46 @@ local function rx(a: number): CFrame
 	return CFrame.Angles(a, 0, 0)
 end
 
+-- roll about the walking direction (+ = leans to its left)
+local function ry(a: number): CFrame
+	return CFrame.Angles(0, a, 0)
+end
+
+local LEG = 2 -- hip to floor in studs at scale 1
+-- how far a leg swings at full `swing` (radians), and how much of the hit flinch shows
+local HIP: { [string]: number } = { shamble = 0.62, sprint = 1.05, hulk = 0.6, crawl = 0.5, beast = 1.1 }
+local FLINCH: { [string]: number } = { hulk = 0.3, drift = 0.6, crawl = 0.5 }
+
+-- leg swing 0..1 for a ground speed: slow walkers still lift their feet
+function P.swing(speed: number, scale: number): number
+	if speed < 0.6 then
+		return 0
+	end
+	return math.clamp(0.4 + speed / (16 * scale), 0.4, 1)
+end
+
+-- E47: phase speed (radians/s) at which the feet cover exactly the ground the body moves over, so they do not slide.
+-- One full cycle is two steps, each 2 * LEG * sin(hip angle) long.
+function P.cadence(gait: string, speed: number, scale: number): number
+	local amp = HIP[gait]
+	if not amp then
+		return 2 + speed * 0.55 -- fliers and drifters do not step
+	end
+	local stride = 4 * LEG * scale * math.sin(amp * math.max(P.swing(speed, scale), 0.4))
+	return math.clamp(speed * 2 * math.pi / stride, 0, 22)
+end
+
 local function deadPose(i: Input): Pose
 	local k = math.clamp(i.dead / 0.45, 0, 1)
 	k = k * k * (3 - 2 * k)
 	local style = i.deathStyle
+	local seed = i.seed
 	local body, lift = rx(math.rad(-90) * k), -2.2 * k
+	if seed and not style then
+		-- E47: some drop on their back, some pitch forward, all twisted a little to one side
+		local forward = if seed > 0.45 then 1 else -1
+		body = rx(math.rad(90) * forward * k) * rz((seed * 7 % 1 - 0.5) * 1.1 * k)
+	end
 	if style == "sink" then
 		-- stays upright and goes under
 		body, lift = rx(math.rad(20) * k), -math.min(i.dead * 2.2, 8)
@@ -87,9 +129,9 @@ local function deadPose(i: Input): Pose
 		lift = lift,
 		rs = rz(0.3 + (if style == "dissolve" then 1.2 * k else 0)),
 		ls = rz(-0.3 - (if style == "dissolve" then 1.2 * k else 0)),
-		rh = rz(if style == "collapse" then -1.1 * k else 0),
-		lh = rz(if style == "collapse" then 1.1 * k else 0),
-		neck = rx(math.rad(20) * k),
+		rh = rz(if style == "collapse" then -1.1 * k elseif seed then (seed - 0.3) * 0.7 * k else 0),
+		lh = rz(if style == "collapse" then 1.1 * k elseif seed then (seed - 0.8) * 0.7 * k else 0),
+		neck = rx(math.rad(20) * k) * rz(if seed then (seed - 0.5) * 1.4 * k else 0),
 		wing = if style == "fall" then 0.9 * k else 0,
 	}
 end
@@ -110,7 +152,35 @@ function P.sample(i: Input): Pose
 	local neck = rx(if i.state == "Idle" then math.sin(i.t * 0.7 + i.phase) * 0.15 else 0)
 		* rz(math.sin(i.phase * 0.5) * 0.12)
 	local wing = 0
-	if i.gait == "sprint" then
+	local seed = i.seed
+	if i.gait == "shamble" and seed then
+		-- E47: a limping walk. One leg swings, the other drags stiffly; the hips drop and the shoulders tip over the bad
+		-- leg, one arm reaches while the other hangs, and the head lolls and jerks now and then.
+		local bad = if seed > 0.5 then 1 else -1 -- +1 = right leg
+		local limp = 0.35 + 0.5 * (seed * 13 % 1)
+		local hip = HIP.shamble
+		local good, drag = -hip * 1.15 * s * swing, -hip * (1 - 0.6 * limp) * s * swing
+		rh, lh = if bad > 0 then drag else good, if bad > 0 then good else drag
+		local onBad = math.max(0, math.cos(i.phase) * bad) -- weight on the bad leg
+		body = rx(
+			math.rad(if idle then 7 else 13) + math.sin(i.t * 1.1 + seed * 6) * 0.03 + 0.07 * onBad * swing
+		) * ry(-bad * (0.05 + 0.2 * limp * onBad) * swing + math.sin(i.t * 0.8 + seed * 9) * 0.035) * rz(
+			s * 0.12 * swing
+		)
+		lift = -0.22 * limp * onBad * swing
+		local reach = 0.75 + 0.25 * math.sin(i.t * 1.7 + seed * 20)
+		local hang = 0.35 + 0.35 * (seed * 29 % 1)
+		local raiseR = if bad > 0 then a * hang else a * reach
+		local raiseL = if bad > 0 then a * reach else a * hang
+		if i.lunge > 0 then
+			raiseR, raiseL = math.max(raiseR, a), math.max(raiseL, a)
+		end
+		rs, ls = raiseR + 0.22 * s * swing, -raiseL + 0.22 * s * swing
+		local jerk = math.max(0, math.sin(i.t * 0.9 + seed * 40)) ^ 30
+		neck = rx(0.1 * math.sin(i.t * 0.7 + seed * 5))
+			* ry((seed - 0.5) * 0.5 + jerk * 0.4 * bad + 0.08 * s * swing)
+			* rz(math.sin(i.phase * 0.5) * 0.1)
+	elseif i.gait == "sprint" then
 		-- leans in, arms pump
 		body = rx(math.rad(if idle then 4 else 22)) * rz(s * 0.1 * swing)
 		rs, ls = 0.5 + 1.1 * s * swing + i.lunge * 1.4, -0.5 + 1.1 * s * swing - i.lunge * 1.4
@@ -144,6 +214,26 @@ function P.sample(i: Input): Pose
 		rs, ls = 0.4 + i.lunge * 1.5, -0.4 - i.lunge * 1.5
 		rh, lh = -0.5 * swing, 0.5 * swing
 		wing = math.sin(i.t * (if idle then 3 else 11)) * (if idle then 0.18 else 0.6)
+	end
+	-- E47: legs are stiff, so the hips sink as the feet spread (feet stay on the ground instead of floating)
+	local walk = if i.gait == "crawl" then nil else HIP[i.gait]
+	if walk then
+		lift -= LEG * (1 - math.cos(math.min(walk * math.abs(s) * swing, 1.2))) * 0.8
+	end
+	if i.turn then
+		body *= ry(math.clamp(i.turn, -1, 1) * 0.2 * math.max(swing, 0.2))
+	end
+	if i.lookYaw then
+		neck = rz(math.clamp(i.lookYaw, -1, 1)) * rx(math.clamp(i.lookPitch or 0, -0.6, 0.6)) * neck
+	end
+	local hit = i.hit or 0
+	if hit > 0 and not tele then
+		-- knocked back by the round: chest snaps away, the struck shoulder turns, arms fling
+		local k = hit * hit * (FLINCH[i.gait] or 1)
+		local side = i.hitSide or 0
+		body *= rx(-0.42 * k) * rz(0.5 * side * k)
+		rs, ls = rs + 0.5 * k, ls - 0.5 * k
+		neck *= rx(-0.4 * k)
 	end
 	-- warnings: every wind-up reads at a distance
 	if tele == "pounce" or tele == "charge" then

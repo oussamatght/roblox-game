@@ -154,7 +154,8 @@ function Survival:Start()
 				end
 				local lit = p:GetAttribute("FlashlightOn") == true
 				if lit then
-					local charge = Logic.batteryAfter(c, p:GetAttribute("Battery") or 100, TICK, true)
+					local drains = not Config.get("Balance").flashlight.endless -- E48: endless battery
+					local charge = Logic.batteryAfter(c, p:GetAttribute("Battery") or 100, TICK, drains)
 					p:SetAttribute("Battery", charge)
 					if charge <= 0 then
 						stance.setFlashlight(p, false)

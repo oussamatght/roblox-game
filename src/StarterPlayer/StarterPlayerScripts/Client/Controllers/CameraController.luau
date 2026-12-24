@@ -163,6 +163,18 @@ function Cam.yaw(): number
 	return yaw
 end
 
+-- E47: point the view (used when taking a crew seat: helicopters and planes turn toward the camera, so a camera that
+-- still faced where the player walked from made them swing round by themselves)
+function Cam.setLook(newYaw: number, newPitch: number)
+	yaw, pitch = newYaw, newPitch
+end
+
+-- E47: the player sits inside a closed vehicle: their body is not drawn through the roof (outside camera)
+local bodyHidden = false
+function Cam.setBodyHidden(on: boolean)
+	bodyHidden = on
+end
+
 function Cam:Start()
 	local player = Players.LocalPlayer
 	local characterTransparency: { [BasePart]: number } = {}
@@ -261,7 +273,10 @@ function Cam:Start()
 
 	local function bindGamepadStick(actionName: string, keyCode: Enum.KeyCode, stick: "move" | "look")
 		ContextActionService:BindActionAtPriority(actionName, function(_, state, input)
-			local position = state == Enum.UserInputState.End and Vector3.zero or input.Position
+			local position = if state == Enum.UserInputState.End
+					or state == Enum.UserInputState.Cancel
+				then Vector3.zero -- E47: a cancelled stick (menu opened, pad unplugged) kept its last push
+				else input.Position
 			if stick == "move" then
 				gamepadMove = position
 			else
@@ -286,7 +301,7 @@ function Cam:Start()
 				return
 			end
 			cam.CameraType = Enum.CameraType.Scriptable
-			setCharacterFirstPersonVisible(char, provider == nil)
+			setCharacterFirstPersonVisible(char, provider == nil or bodyHidden)
 			local fovScale = (cam.FieldOfView / BASE_FOV)
 			if uiOpen then
 				-- keep the cursor free and visible every frame while a page is open (Roblox's own scripts can

@@ -12,3 +12,7 @@ Base eight from the original design plus new types (all with distinct silhouette
   - *Choir Chamber Guardian* (AEGIS Sublevel 4): multiple Conductors; sonic pulses; interrupt mechanic.
   - *The Prototype / Lena* (Sublevel 5): 3 phases; phase 1 speed/agility, phase 2 Choir-summons and sound weapon, phase 3 the radio voice SIGNAL helps players; the ending vote follows.
 - **Difficulty scaling:** dynamic director ("Echo Director"): adapts spawn pressure to team strength, time since last combat, ammo status, and mission stage to keep tension cycles (build-up, peak, relief). Difficulty modes: Recruit, Operator, Veteran, Nightmare (rewards scale).
+
+## Movement (E47)
+- Look: `Shared/Logic/CreaturePose` (pure) posed by ZombieAnimController. Server walk: `AI.pace`, `AI.weave`,
+  `AI.buildUp` in Shared/Logic/ZombieAI. All values: Config/Balance `zombieMotion`.

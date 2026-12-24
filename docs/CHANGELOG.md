@@ -630,3 +630,21 @@
   not used for looking: Config/Interface.touch.lookStartX; the mouse delta is ignored on touch).
 - Server boot fix: on a slow server the boot ran past Roblox's script timeout and 23 of 71 services never started
   (zombie AI, shop, weapons, loot...). Lifecycle now pauses one frame after every 0.5 s of boot work.
+
+## 2026-12-24 (E47, real 3D models, vehicles that stay put, one reload, living worlds, better zombie walk)
+- **Vehicles are real 3D models**: all 15 (cars, bike, trucks, tanks, helicopters, planes) have textured meshes with
+  turning wheels, steering front wheels, and turrets and barrels that aim. 5-21 parts each. Garage paint tints the
+  texture, a destroyed vehicle turns to scorched metal, riders inside closed cabins are not drawn.
+- **Weapons**: new meshes for launcher, flare gun, projector, arc coil, knife, axe, machete and baton, and a new dark
+  pistol. Guns keep their texture in first person, tinted gunmetal or by their finish (it was one flat colour).
+- **Vehicles no longer move by themselves.** Main cause: forces are set once per frame, so after a slow frame the
+  springs over-pushed and the car bounced, tipped and slid (25 studs/s measured with no key pressed). Springs and
+  brakes are now stable at any frame rate. Also: tilt push cancelled without throttle, landed helicopters do not turn
+  toward the camera, empty vehicles get a parking brake.
+- **One reload, not two**: with Fire held, the gun started a second reload before the server's ammo arrived. The same
+  race in the tank cannon is fixed.
+- **Zombies**: feet match the ground speed, walkers limp and drag a leg, heads follow the nearest player, bodies lean
+  into turns, flinch when hit, fall in different ways, and actions blend instead of snapping. On the server each one
+  has its own pace (+-12%, same average), weaves a little and speeds up from a standstill.
+- **Worlds**: 54 large set pieces (buses, tankers, army tents, sandbag posts, barricades), about 160 trees, 3D wrecks
+  and dumpsters everywhere, some wrecks smoking or burning. About 49,000 world parts (warning level 60,000).

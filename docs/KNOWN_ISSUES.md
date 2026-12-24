@@ -343,3 +343,14 @@
 - The phone camera fix (thumbstick no longer turns the camera) is not yet re-checked in the Device Simulator or on a
   real phone.
 - The button still reads "TEST (F8)" on phones, where there is no F8 key.
+
+## E47
+- Not tried: phone / gamepad, two players (how others see seated riders), flying the helicopters and planes with the
+  new bodies, the tank cannon reload, sitting in every seat. Checked by hand: SEDAN, COBRA, KESTREL, TITAN, BASTION.
+- Meshes are AI-generated: small lettering and details are approximate, and a few look slightly toy-like (SEDAN).
+- Planes: the mesh also has wheels moulded in, so with the gear up the moulded ones may still show. Not yet checked in
+  flight.
+- The Output window shows "No asset content representation found" for some new meshes; they were drawn correctly.
+- After publishing under a different account or group, the meshes may need permission (Creator Hub > asset > access).
+- The Studio playtest logged server frames of about 29 ms (budget 22) on the owner's laptop; not compared with E46.
+- Older warning, not from E47: the client does not listen to the remote `DirectorState` ("queue exhausted").

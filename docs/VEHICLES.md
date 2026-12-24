@@ -17,3 +17,8 @@
 - **Controls:** PC (WASD/Space/Ctrl/mouse, remappable), gamepad, mobile (dual virtual sticks + altitude slider). Flight assist levels: Beginner/Normal/Expert.
 - **Air missions:** rooftop rescues, ammo airdrop, recon horde tracking, VIP extraction, convoy overwatch, boss-arena insertion.
 - **Rule:** no instant kill-from-the-sky; air support has limited ammo and a cooldown so ground play stays valuable.
+
+## 3D bodies (E47)
+- `ServerStorage/ArtLibrary/Vehicles/<ID>.rbxmx`, fitted by `ModelFactory/VehicleArt`. Piece names decide the job: Body,
+  Track (fixed), Wheel (spins; front ones steer), Turret, Gun (aims), Hub (rotor). Positions are relative to the chassis.
+- `openSeats` in Config/Vehicles lists the seats whose riders are visible; `drive` holds the ground handling values.

@@ -79,3 +79,10 @@
   Margaret) and Weapons. The vehicle request seated the player in TITAN_1; the weapon request answered
   "KODIAK in hand". The server cooldown path was not exercised (Studio players always pass the admin check).
   Clicking the on-screen TEST button with a locked first-person mouse fires the gun instead; F8 works on PC.
+
+## E47 (2026-12-24)
+- Unit tests in Studio: 293 passed, 0 failed (new Fixes47.spec). tools/validate.ps1 gates pass.
+- Seated, no keys, 3-4 s (studs moved): SEDAN 0.04, COBRA 0.00, KESTREL 0.00, TITAN 0.00, BASTION 0.04.
+  Before the spring fix SEDAN reached 25 studs/s. COBRA with W held: 34 studs/s; 0.08 studs moved after release.
+- Fire held on the HORNET: 32 -> 0, one reload (reserve 96 -> 64), 32 -> 0, one reload (64 -> 32).
+- World 1: walkers, runners and crawlers go Alert -> Chase -> Attack and speed up gradually; no script errors.

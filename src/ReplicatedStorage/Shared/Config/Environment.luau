@@ -24,8 +24,20 @@ return {
 				road = 160,
 				wreck = 12,
 				prop = 40,
+				scene = 7, -- E47: buses, tankers, camps, sandbag posts, barricades
+				tree = 26, -- E47
 			},
-			clearance = { grass = 1.5, rock = 4, patch = 6, puddle = 4, litter = 2, wreck = 4.5, prop = 3 },
+			clearance = {
+				grass = 1.5,
+				rock = 4,
+				patch = 6,
+				puddle = 4,
+				litter = 2,
+				wreck = 4.5,
+				prop = 3,
+				scene = 13,
+				tree = 6,
+			},
 			solidHeight = 1, -- non-colliding parts thinner than this (road paint) never block placement
 			-- where each kind may go: soft ground and/or paved street-level surfaces
 			surfaces = {
@@ -37,7 +49,51 @@ return {
 				road = { "paved" },
 				wreck = { "paved" },
 				prop = { "paved", "soft" },
+				scene = { "soft" }, -- never on a road or a runway
+				tree = { "soft" },
 			},
+			-- E47 set pieces: art = ArtLibrary/Props mesh, length = longest side in studs; colliders are fractions of the
+			-- mesh box (x, z centre; w, h, d size); burns = may smoulder
+			scenes = {
+				{
+					art = "Bus",
+					length = 19,
+					mat = "Metal",
+					burns = true,
+					colliders = { { x = 0, z = 0, w = 0.9, h = 0.95, d = 0.97 } },
+				},
+				{
+					art = "Tanker",
+					length = 23,
+					mat = "Metal",
+					burns = true,
+					colliders = { { x = 0, z = 0, w = 0.85, h = 0.92, d = 0.97 } },
+				},
+				{
+					art = "ArmyTent",
+					length = 19,
+					mat = "Fabric",
+					colliders = { { x = 0, z = 0, w = 0.72, h = 0.8, d = 0.8 } },
+				},
+				{
+					art = "Bunker",
+					length = 13,
+					mat = "Fabric",
+					colliders = { { x = 0, z = 0, w = 0.9, h = 0.55, d = 0.85 } },
+				},
+				{
+					art = "Barricade",
+					length = 17,
+					mat = "Metal",
+					colliders = { { x = 0, z = 0, w = 0.92, h = 0.6, d = 0.8 } },
+				},
+			},
+			treeScale = { 0.8, 1.5 },
+			smokeChance = 0.22,
+			fireShare = 0.4,
+			smokeRate = 5,
+			smokeColor = { 38, 36, 34 },
+			fireColor = { 255, 140, 60 },
 			wreckTipChance = 0.15,
 			wreckColors = {
 				{ 120, 60, 40 },
@@ -63,9 +119,9 @@ return {
 				Q = "industrial",
 			},
 			styleMult = {
-				snow = { grass = 0.35, puddle = 0.6, litter = 0.5, wreck = 0.5 },
-				quarry = { grass = 0.4, rock = 2.5, puddle = 0.5 },
-				industrial = { litter = 1.6, puddle = 1.4, grass = 0.7 },
+				snow = { tree = 0.5, grass = 0.35, puddle = 0.6, litter = 0.5, wreck = 0.5 },
+				quarry = { tree = 0.2, grass = 0.4, rock = 2.5, puddle = 0.5 },
+				industrial = { tree = 0.35, scene = 1.3, litter = 1.6, puddle = 1.4, grass = 0.7 },
 			},
 			grassBlades = 2,
 			grassHeight = { 1.2, 2.6 },

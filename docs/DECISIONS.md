@@ -291,3 +291,14 @@
   stay admin / Studio. To close it again: Config/PublicTest.enabled = false.
 - 2026-12-23 (E46): Phone look: touches that start on the left 40% of the screen (the Roblox thumbstick side) never
   turn the camera (Interface.touch.lookStartX = 0.4).
+- 2026-12-24 (E47): "real 3D models" = meshes made with Studio's generate_mesh (owned by the Studio account). The part
+  vehicle stays underneath as the working machine (seats, joints, physics), so handling and balance are unchanged.
+- 2026-12-24 (E47): "double charge from the gun" was read as the gun reloading twice.
+- 2026-12-24 (E47): Tint is done with SpecialMesh.VertexColor (Shared/Util/MeshTint), not SurfaceAppearance (E20 rate
+  limits). Model:ScaleTo does not scale it: call MeshTint.refit afterwards.
+- 2026-12-24 (E47): Planes keep the part-built folding gear and the ATLAS its four spinning propellers on top of the
+  mesh, so Vehicles.spec stays exactly as it was (owner: never remove or loosen a test). Large set pieces are only
+  placed on open ground, never on roads or runways.
+- 2026-12-24 (E48): Vehicle ammo and the flashlight battery are endless through switches (Config/Vehicles.gunnery.endless,
+  Config/Balance.flashlight.endless). Magazines still reload; the rearm service and battery rules stay for when the
+  switches are off.

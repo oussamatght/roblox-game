@@ -34,7 +34,7 @@ local function vehicleClass(seat: Instance): string?
 		m = m:FindFirstAncestorWhichIsA("Model")
 	end
 	local id = m and m:GetAttribute("VehicleType")
-	local v = type(id) == "string" and Config.get("Vehicles")[id]
+	local v = type(id) == "string" and Config.get("Vehicles").vehicles[id] -- E47: was read from the wrong table
 	return v and v.class or nil
 end
 

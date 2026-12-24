@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage.Shared
 local Profile = require(Shared.Util.Profile)
 local Config = require(Shared.Config)
 local MapData = require(Shared.Logic.MapData)
+local DriveHold = require(Shared.Logic.DriveHold)
 local Loc = require(Shared.Localization)
 local Rtl = require(Shared.UI.Rtl)
 local Net = require(Shared.Net.Client)
@@ -23,9 +24,8 @@ VC.Deps = { "CameraController", "InputController" }
 local camera, input: any
 
 local SUSPENSION_REST = 0.45 -- studs of compression at rest
+local TIP_SHARE = 2
 local DAMPING_RATIO = 0.55
-local GRIP = 6
-local DRIVE_GAIN = 2.2
 local UPRIGHT_SECONDS = 2.5
 local HELI_LIFT_MARGIN = 2.2 -- lift force headroom over weight at full rotor RPM
 local AUTOLAND_SPEED = 6
@@ -88,10 +88,8 @@ local function moveVector(): Vector3
 	end
 	-- Phase E15b: the default control module only knows W A S D; with other walk keys (AZERTY) its keyboard
 	-- vector would steer from the wrong keys, so it is only used for touch (virtual stick)
-	if
-		camera.moveKey("f") ~= Enum.KeyCode.W
-		and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
-	then
+	-- E47: touch only for everyone; on a PC the module could still report a key that was held when the player sat down
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Touch or camera.uiOpen() then
 		return own
 	end
 	if not controls then
@@ -189,6 +187,19 @@ local function heliPhysics(dt: number)
 	end
 	-- heading follows the look direction (mouse / right stick / touch drag); expert turns slower and keeps momentum
 	local want = camera.yaw()
+	-- E47: skids on the ground and no climb input = the helicopter stays exactly where it is (it used to turn toward
+	-- the camera and slide on the pad as soon as the rotor had power)
+	planeRay.FilterType = Enum.RaycastFilterType.Exclude
+	planeRay.FilterDescendantsInstances = { m, Players.LocalPlayer.Character :: Instance }
+	local rest = c.size[2] * 0.25 + Config.get("Vehicles").air.groundGap
+	if coll <= 0 and Workspace:Raycast(ch.Position, Vector3.new(0, -rest, 0), planeRay) then
+		local _, y = ch.CFrame:ToEulerAnglesYXZ()
+		h.heading, h.vel, h.landing = y, Vector3.zero, false
+		h.lv.VectorVelocity = Vector3.zero
+		h.lv.MaxForce = mass * Workspace.Gravity * 0.5 -- holds it still, too weak to lift
+		h.ao.MaxTorque = 0
+		return
+	end
 	h.heading += ((want - h.heading + math.pi) % (2 * math.pi) - math.pi) * math.min(
 		1,
 		c.turn * dt * (a.hold and 1.5 or 0.8)
@@ -416,7 +427,9 @@ local function buildRig(ch: BasePart, c: any)
 	rig = r
 end
 
+local worstDt = 1 / 60
 local function physics(dt: number)
+	worstDt = DriveHold.frame(worstDt, dt)
 	local ch, c, r = chassis, cfg, rig
 	if not ch or not c or not r or not model then
 		return
@@ -432,6 +445,7 @@ local function physics(dt: number)
 		{ model, Players.LocalPlayer.Character :: Instance, Workspace:FindFirstChild("Zombies") :: Instance }
 	local up = ch.CFrame.UpVector
 	local grounded = 0
+	local push = Vector3.new(0, -mass * g, 0)
 	for i, a in r.atts do
 		local origin = a.WorldPosition
 		local hit = Workspace:Raycast(origin, -up * (restLen + SUSPENSION_REST * 2), params)
@@ -439,14 +453,19 @@ local function physics(dt: number)
 			grounded += 1
 			local compression = (restLen + SUSPENSION_REST) - hit.Distance
 			local v = ch:GetVelocityAtPosition(origin):Dot(up)
-			local f = math.max(0, k * compression - damp * v)
+			-- tipping moves less mass per corner than bouncing does: plan for the lighter case
+			local share = mass / (#r.forces * TIP_SHARE)
+			local off = compression - SUSPENSION_REST
+			local f = DriveHold.spring(k, damp, k * SUSPENSION_REST, off, v, share, worstDt)
 			r.forces[i].Force = up * f
+			push += up * f
 		else
 			r.forces[i].Force = Vector3.zero
 		end
 	end
 	local mv = moveVector()
-	local throttle, steer = -mv.Z, mv.X
+	local tune = Config.get("Vehicles").drive
+	local throttle, steer = DriveHold.input(-mv.Z, tune.inputDead), DriveHold.input(mv.X, tune.inputDead)
 	if model:GetAttribute("NoFuel") then
 		throttle = 0
 	end
@@ -455,16 +474,14 @@ local function physics(dt: number)
 	local right = ch.CFrame.RightVector
 	local vel = ch.AssemblyLinearVelocity
 	local fwd = vel:Dot(look)
-	local lat = vel:Dot(right)
 	if grounded > 0 then
 		local handbrake = input.isDown("Sprint") and c.class ~= "tracked"
-		local target = throttle >= 0 and throttle * c.maxSpeed * mobility or throttle * c.reverse * mobility
-		if handbrake then
-			target = 0
+		local target: number? = nil -- no throttle: coast, then hold still (Logic/DriveHold)
+		if throttle ~= 0 and not handbrake then
+			target = throttle * (throttle > 0 and c.maxSpeed or c.reverse) * mobility
 		end
-		local driveF = math.clamp((target - fwd) * DRIVE_GAIN, -c.accel * 1.5, c.accel) * mass
-		local gripF = -lat * GRIP * (handbrake and 0.35 or 1) * mass
-		r.drive.Force = look * driveF + right * gripF
+		r.drive.Force =
+			DriveHold.force(tune, mass, g, push, look, right, vel, target, c.accel, handbrake, worstDt)
 		-- steering: tracked vehicles pivot in place, wheeled need rolling speed
 		local roll = c.class == "tracked" and 1 or math.clamp(math.abs(fwd) / 8, 0, 1)
 		local dir = fwd < -1 and -1 or 1
@@ -880,6 +897,9 @@ local function refresh()
 	cfg = Config.get("Vehicles").vehicles[m:GetAttribute("VehicleType")]
 	role = newRole
 	if first then
+		-- E47: look along the vehicle when getting in (it is what the chase camera and aircraft steering follow)
+		local _, y = (chassis :: BasePart).CFrame:ToEulerAnglesYXZ()
+		camera.setLook(y, math.rad(-8))
 		bindCrewActions()
 	end
 	if role == "Driver" and (cfg.class == "heli" or cfg.class == "plane") then
@@ -966,7 +986,7 @@ function VC:Start()
 	-- E38 fix: also in unarmed vehicles (cars, transport helicopters, the cargo plane), which only need fuel; before,
 	-- R did nothing in them, so they could never be refuelled.
 	input.ActionBegan:Connect(function(action: string)
-		if action == "Reload" and model and cfg then
+		if action == "Reload" and model and cfg and role ~= "Passenger" then -- E47: a passenger's R is their own gun
 			task.spawn(Net.invoke, "VehicleService", "rearm")
 		end
 	end)

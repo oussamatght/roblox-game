@@ -8,7 +8,7 @@ E46: every other player (live servers too) gets the TEST button with only the **
 ## 0. Start
 1. Run `rojo serve default.project.json` in the project folder, then press **Connect** in the Rojo plugin in Studio.
 2. Press **Play** (F5). Wait for the main menu, then click **Deploy**.
-3. In the Output window, look for `[Boot] unit tests: 162 passed, 0 failed`. Any failure is a bug: send the line.
+3. In the Output window, look for `[Boot] unit tests: 293 passed, 0 failed`. Any failure is a bug: send the line.
 
 ## 1. The test tools
 | How | What |
@@ -412,3 +412,11 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Settings → Interface → Objective beam: off hides the beam only.
 3. Map (M): ✖ marks mini-boss lairs (two per world). Walk close: "A mini-boss wakes"; kill it for credits.
 4. Underground: the jungle cavern and the Deep Mines grotto each hide a lair. Is it clear to see down there now?
+
+## E47 quick check (5 minutes)
+1. F8 > Vehicles > Marlow Sedan. Press nothing for 10 seconds: it must stay still. Drive, let go: it stops and holds.
+2. Same with the Kestrel helicopter (Space = climb) and the Cobra.
+3. Hold Fire until the magazine is empty and keep holding: one reload only.
+4. F8 > Weapons: look at the knife, axe, launcher and flare gun.
+5. Walk into the city: watch the infected limp, turn their heads and flinch when shot. Visit the airfield and the farm
+   for the buses, tents and smoking wrecks.

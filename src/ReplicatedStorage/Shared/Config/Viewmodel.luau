@@ -80,10 +80,9 @@ return {
 			-- coyote-tan gloves: black gloves vanished against the dark gun
 			glove = { 122, 102, 72 },
 			gloveKnuckle = { 98, 82, 58 },
-			-- first-person finish for generated gun meshes: Roblox ignores Color on a textured MeshPart, and the
-			-- generated textures are light grey (a toy look), so the viewmodel drops the texture for dark gunmetal.
-			-- Set gunFinish = "texture" to keep the generated texture.
-			gunFinish = "metal",
+			-- first-person finish for the gun meshes. "texture" (E47) = the detailed texture, darkened to gunmetal or
+			-- tinted by the weapon's finish (Shared/Util/MeshTint); "metal" = one flat colour, no texture (E14b look).
+			gunFinish = "texture",
 			gunTint = { 46, 48, 52 },
 		},
 	},

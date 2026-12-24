@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Profile = require(ReplicatedStorage.Shared.Util.Profile)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Config = require(ReplicatedStorage.Shared.Config)
+local MeshTint = require(ReplicatedStorage.Shared.Util.MeshTint)
 local VMAnim = require(ReplicatedStorage.Shared.Logic.VMAnim)
 
 local VM = {}
@@ -266,6 +267,7 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 				and LOOK.gunFinish == "metal"
 				and d.TextureID ~= ""
 			then
+				MeshTint.set(d, nil)
 				d.TextureID = ""
 				d.Color, d.Material = tint, Enum.Material.Metal
 			end
@@ -280,6 +282,7 @@ function VM.setWeapon(prefab: Model?, rpm: number?, keepAnim: boolean?)
 	local cls = CLASSES[category] or CLASSES.default
 	local factor = if isMelee then MELEE.scale else cls.length / math.max(boxSize.Z, 0.05)
 	m:ScaleTo(m:GetScale() * factor)
+	MeshTint.refit(m) -- tinted meshes do not follow ScaleTo by themselves
 	boxCF, boxSize = visibleBox(m, root)
 	local c, sz = boxCF.Position, boxSize
 	local cam = Workspace.CurrentCamera

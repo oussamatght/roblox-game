@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local B = require(script.Parent.Parent.ModelFactory.Build)
 local K = require(script.Parent.Parent.ModelFactory.Kits)
+local Art = require(script.Parent.Parent.ModelFactory.PropArt)
 
 local D = {}
 
@@ -264,6 +265,34 @@ local function roadWear(parent: Instance, rng: Random, pos: Vector3, top: number
 	end
 end
 
+-- E47: a wreck that still smoulders (thin dark smoke column; some with small flames and a warm glow)
+local function burning(on: BasePart, flames: boolean, cfg: any)
+	local at = Instance.new("Attachment")
+	at.Name, at.Position = "Smoulder", Vector3.new(0, on.Size.Y / 2, -on.Size.Z * 0.3)
+	at.Parent = on
+	local smoke = Instance.new("ParticleEmitter")
+	smoke.Rate, smoke.Lifetime = cfg.smokeRate, NumberRange.new(4, 7)
+	smoke.Speed, smoke.SpreadAngle = NumberRange.new(3, 5), Vector2.new(8, 8)
+	smoke.Size = NumberSequence.new(1.2, 6)
+	smoke.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	smoke.Color = ColorSequence.new(rgb(cfg.smokeColor))
+	smoke.Acceleration = Vector3.new(0.6, 0.4, 0)
+	smoke.RotSpeed = NumberRange.new(-20, 20)
+	smoke.Parent = at
+	if flames then
+		local fire = Instance.new("Fire")
+		fire.Size, fire.Heat = 4, 6
+		fire.Parent = at
+		local glow = Instance.new("PointLight")
+		glow.Color, glow.Range, glow.Brightness = rgb(cfg.fireColor), 18, 1.4
+		glow.Parent = at
+	end
+end
+
 -- abandoned car: kit wreck, random paint, parked at an angle, sometimes tipped on its side
 local function wreck(parent: Instance, rng: Random, pos: Vector3, cfg: any)
 	local tip = rng:NextNumber() < cfg.wreckTipChance
@@ -271,7 +300,42 @@ local function wreck(parent: Instance, rng: Random, pos: Vector3, cfg: any)
 	if tip then
 		cf *= CFrame.new(0, 2.8, 0) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.new(0, -2.8, 0)
 	end
-	K.vehicleWreck(parent, cf, rgb(pick(rng, cfg.wreckColors)))
+	local m = K.vehicleWreck(parent, cf, rgb(pick(rng, cfg.wreckColors)))
+	if not tip and rng:NextNumber() < cfg.smokeChance then
+		burning(m.PrimaryPart :: BasePart, rng:NextNumber() < cfg.fireShare, cfg)
+	end
+end
+
+-- E47: large set pieces on open ground: a bus or tanker that left the road, an army camp tent, a sandbagged post, an
+-- improvised barricade. One mesh plus box colliders each.
+local function scene(parent: Instance, rng: Random, pos: Vector3, cfg: any)
+	local def = pick(rng, cfg.scenes) :: any
+	local size = Art.size(def.art, def.length)
+	if not size then
+		return
+	end
+	local cf = CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+	local m = B.model(parent, "Scene_" .. def.art, "PROP_SCENE")
+	local body: BasePart? = nil
+	for _, c in def.colliders do
+		-- fractions of the mesh box: x, z = centre, w, h, d = size, standing on the ground
+		local s = Vector3.new(size.X * c.w, size.Y * c.h, size.Z * c.d)
+		local p = B.part(
+			m,
+			s,
+			cf * CFrame.new(size.X * c.x, s.Y / 2, size.Z * c.z),
+			{ name = "Collider", transparency = 1, mat = (Enum.Material :: any)[def.mat] }
+		)
+		p.CastShadow = false
+		body = body or p
+	end
+	Art.add(m, def.art, cf, def.length)
+	if body then
+		if def.burns and rng:NextNumber() < cfg.smokeChance then
+			burning(body, rng:NextNumber() < cfg.fireShare, cfg)
+		end
+		B.finish(m, body, { "Prop" })
+	end
 end
 
 -- street clutter from the kit (never explosive: those belong to designed fights)
@@ -391,6 +455,14 @@ function D.build(root: Instance): number
 					roadWear(zoneFolder, rng, pos, pos.Y, cfg, layer)
 				elseif kind == "wreck" then
 					wreck(zoneFolder, rng, pos, cfg)
+				elseif kind == "scene" then
+					scene(zoneFolder, rng, pos, cfg)
+				elseif kind == "tree" then
+					K.tree(
+						zoneFolder,
+						CFrame.new(pos) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0),
+						rng:NextNumber(cfg.treeScale[1], cfg.treeScale[2])
+					)
 				elseif kind == "prop" then
 					streetProp(zoneFolder, rng, pos, cfg)
 				end

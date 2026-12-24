@@ -339,3 +339,86 @@ user uploads (many labelled as ripped from commercial games), so none were used.
 ## Mini-boss lairs (E44)
 - No new models: each lair spawns that world's existing mini-boss creature (Config/Ecosystems art, procedural rig
   when missing) and ordinary infected. Map glyph ✖ is text. No asset ids.
+
+## Real 3D meshes (E47, 2026-12-24)
+- Made in Studio with `generate_mesh`; the assets belong to the Roblox account signed in to Studio. Files:
+  `src/ServerStorage/ArtLibrary/{Vehicles,Weapons,Props}/<Key>.rbxmx`. Loaded by `ModelFactory/VehicleArt`, `Weapons`,
+  `PropArt`; when a file is missing the part-built model is shown.
+- `Pistol` replaces the light-grey E15 pistol (mesh 102104620260928, texture 96867490539408; still in git history).
+- Rubble and DeadTree are in the library but not placed (their look does not fit yet).
+
+| Key | Piece | MeshId | TextureId | Status |
+|---|---|---|---|---|
+| Vehicles/ALBATROSS | body | 100523057685508 | 84371859107575 | generated |
+| Vehicles/ALBATROSS | tail fin | 112959729556702 | 128565701184468 | generated |
+| Vehicles/ATLAS | body | 136172409256216 | 99533605416362 | generated |
+| Vehicles/BASTION | body | 126682080628921 | 107697135446000 | generated |
+| Vehicles/BASTION | left wheels | 118722189155885 | 129840791964662 | generated |
+| Vehicles/BASTION | right wheels | 122114780184502 | 100747782306947 | generated |
+| Vehicles/COBRA | hull | 115022861196005 | 77754420239772 | generated |
+| Vehicles/COBRA | turret | 74255086524854 | 111561208273181 | generated |
+| Vehicles/COBRA | gun barrel | 135037911629285 | 84166239940170 | generated |
+| Vehicles/COBRA | left track | 118795553078619 | 124187889734467 | generated |
+| Vehicles/COBRA | right track | 115347272229086 | 129243495429893 | generated |
+| Vehicles/GUARDIAN | body | 116495125895329 | 95631886795753 | generated |
+| Vehicles/GUARDIAN | tail fin | 99613289227715 | 93179717305194 | generated |
+| Vehicles/HORNET_H | body | 78997187665331 | 107324362897333 | generated |
+| Vehicles/HORNET_H | tail fin | 108967688857662 | 109165935813134 | generated |
+| Vehicles/KESTREL | body | 128130567063395 | 96279271818008 | generated |
+| Vehicles/KESTREL | main rotor | 116231350120391 | 96511314248775 | generated |
+| Vehicles/KESTREL | tail rotor | 129846406462085 | 97051569962274 | generated |
+| Vehicles/MARGARET | hull | 115518096540912 | 122784001805264 | generated |
+| Vehicles/MARGARET | turret | 114500362012815 | 114307617266968 | generated |
+| Vehicles/MARGARET | gun barrel | 79544702844258 | 95524888060962 | generated |
+| Vehicles/MARGARET | left track | 103998007872366 | 117975436057837 | generated |
+| Vehicles/MARGARET | right track | 112144885216647 | 110307831974064 | generated |
+| Vehicles/MULE | body | 79995786389166 | 127102345182317 | generated |
+| Vehicles/MULE | front left wheel | 123222065040640 | 131788527033837 | generated |
+| Vehicles/MULE | front right wheel | 86732919489225 | 105870550038055 | generated |
+| Vehicles/MULE | middle left wheel | 84553251974395 | 92623017656251 | generated |
+| Vehicles/MULE | middle right wheel | 135457059477644 | 120935167222550 | generated |
+| Vehicles/MULE | rear left wheel | 83685280658530 | 118189492680983 | generated |
+| Vehicles/MULE | rear right wheel | 127695888438923 | 100100201409114 | generated |
+| Vehicles/PICKUP | body | 73566424240208 | 133981925219162 | generated |
+| Vehicles/PICKUP | front left wheel | 118537662230871 | 132175480823869 | generated |
+| Vehicles/PICKUP | front right wheel | 82236391733277 | 87613395579825 | generated |
+| Vehicles/PICKUP | rear left wheel | 90936618504673 | 99126191217737 | generated |
+| Vehicles/PICKUP | rear right wheel | 137573731746800 | 70453127517079 | generated |
+| Props/ArmyTent | body | 89545298377082 | 132281785349111 | generated |
+| Props/Barricade | body | 133769123608604 | 132005333438485 | generated |
+| Props/Bunker | body | 102485003243086 | 98476382636386 | generated |
+| Props/BurntCar | body | 136229271284118 | 120353174241939 | generated |
+| Props/Bus | body | 104367860316418 | 102931107252836 | generated |
+| Props/DeadTree | body | 92336762216792 | 98332036686805 | generated, not placed |
+| Props/Dumpster | body | 137796029657272 | 78674861115060 | generated |
+| Props/Pine | body | 74932194543817 | 108732074704066 | generated |
+| Props/Rubble | body | 90166804592334 | 79208164287216 | generated, not placed |
+| Props/Tanker | body | 104831720571288 | 109182841277775 | generated |
+| Vehicles/SCOUT | body | 104578809016292 | 79011461573311 | generated |
+| Vehicles/SCOUT | front wheel | 122942605863705 | 133047791243404 | generated |
+| Vehicles/SCOUT | rear wheel | 72978352223816 | 127018075425279 | generated |
+| Vehicles/SEDAN | body | 103583201282472 | 89903276837908 | generated |
+| Vehicles/SEDAN | front left wheel | 113848557116285 | 90157457933980 | generated |
+| Vehicles/SEDAN | front right wheel | 88873564379620 | 83725349135407 | generated |
+| Vehicles/SEDAN | rear left wheel | 76769209646251 | 99937342286164 | generated |
+| Vehicles/SEDAN | rear right wheel | 118292485945405 | 81240813681117 | generated |
+| Vehicles/SPARROW | body | 105227473233576 | 127550015239262 | generated |
+| Vehicles/TITAN | hull | 102277824935666 | 122598764294839 | generated |
+| Vehicles/TITAN | turret | 117622242411056 | 89285535637192 | generated |
+| Vehicles/TITAN | gun barrel | 76492983224393 | 122492497198007 | generated |
+| Vehicles/TITAN | left track | 125130168760649 | 77507521692575 | generated |
+| Vehicles/TITAN | right track | 104106654109993 | 72529033196925 | generated |
+| Vehicles/WOLFHOUND | body | 126621056543435 | 137338075095098 | generated |
+| Vehicles/WOLFHOUND | front left wheel | 132232817221491 | 133749734332839 | generated |
+| Vehicles/WOLFHOUND | front right wheel | 71584749099366 | 95433689115235 | generated |
+| Vehicles/WOLFHOUND | rear left wheel | 139745999758830 | 123463727953719 | generated |
+| Vehicles/WOLFHOUND | rear right wheel | 100293561937265 | 76851122096538 | generated |
+| Weapons/Axe | body | 132109206967633 | 78259665817788 | generated |
+| Weapons/Baton | body | 115328360970169 | 81755325202882 | generated |
+| Weapons/Coil | body | 104944965045631 | 106000077670952 | generated |
+| Weapons/Flare | body | 88987477790564 | 78788911262345 | generated |
+| Weapons/Knife | body | 104723976441247 | 105876249925805 | generated |
+| Weapons/Launcher | body | 72680722692999 | 84346782711167 | generated |
+| Weapons/Machete | body | 140150877370493 | 75286326586381 | generated |
+| Weapons/Pistol | body | 92427127482723 | 70664398937524 | generated |
+| Weapons/Projector | body | 100443812270830 | 85590981700226 | generated |

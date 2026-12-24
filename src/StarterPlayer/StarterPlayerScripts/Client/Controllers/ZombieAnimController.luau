@@ -2,6 +2,7 @@
 -- Procedural infected animation (Motor6D.Transform) on the client, only for zombies near the camera.
 -- Server only moves the rig; this keeps server cost flat. Also draws Mimic "survivor" cries as map pings.
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,9 +38,25 @@ type Rig = {
 	deathStyle: string?,
 	deadT: number,
 	lift: number, -- smoothed body offset (burrowed / airborne)
+	-- E47 smoothing and reactions
+	seed: number,
+	swing: number,
+	arm: number,
+	turn: number,
+	lookYaw: number,
+	lookPitch: number,
+	facing: Vector3,
+	hitT: number,
+	hitSide: number,
+	health: number,
+	mode: string, -- state + warning of the last pose; a change cross-fades instead of snapping
+	fade: number,
+	from: Pose.Pose?,
+	last: Pose.Pose?,
 }
 local rigs: { [Model]: Rig } = {}
 local LOD = Config.get("Perf").animLod -- Phase E12: replaces the fixed 90-stud ANIM_RANGE
+local MOVE = Config.get("Balance").zombieMotion -- E47
 local frame = 0
 
 local function register(m: Instance)
@@ -77,11 +94,70 @@ local function register(m: Instance)
 			deathStyle = cfg and cfg.deathStyle,
 			deadT = 0,
 			lift = 0,
+			seed = math.random(),
+			swing = 0,
+			arm = 0.85,
+			turn = 0,
+			lookYaw = 0,
+			lookPitch = 0,
+			facing = root.CFrame.LookVector,
+			hitT = -10,
+			hitSide = 0,
+			health = m:GetAttribute("Health") or 1,
+			mode = "",
+			fade = 1,
+			from = nil,
+			last = nil,
 		}
 	end)
 	if ok then
 		rigs[m] = rig
 	end
+end
+
+-- the heads of nearby players, refreshed once per frame: infected keep their eyes on the closest one
+local prey: { Vector3 } = {}
+local function refreshPrey()
+	table.clear(prey)
+	for _, p in Players:GetPlayers() do
+		local head = p.Character and p.Character:FindFirstChild("Head")
+		if head and head:IsA("BasePart") then
+			table.insert(prey, head.Position)
+		end
+	end
+end
+
+local function lookGoal(r: Rig): (number, number)
+	local eyes = r.root.Position + Vector3.new(0, 1.5 * r.scale, 0)
+	local best, bestD = nil :: Vector3?, MOVE.lookRange
+	for _, pos in prey do
+		local d = (pos - eyes).Magnitude
+		if d < bestD then
+			best, bestD = pos, d
+		end
+	end
+	if not best then
+		return 0, 0
+	end
+	local l = r.root.CFrame:VectorToObjectSpace(best - eyes)
+	local yaw = math.atan2(-l.X, -l.Z)
+	if math.abs(yaw) > MOVE.lookBehind then
+		return 0, 0 -- behind it: no owl necks
+	end
+	return yaw, math.atan2(-l.Y, math.max(Vector2.new(l.X, l.Z).Magnitude, 0.1))
+end
+
+local function mix(a: Pose.Pose, b: Pose.Pose, k: number): Pose.Pose
+	return {
+		body = a.body:Lerp(b.body, k),
+		lift = a.lift + (b.lift - a.lift) * k,
+		rs = a.rs:Lerp(b.rs, k),
+		ls = a.ls:Lerp(b.ls, k),
+		rh = a.rh:Lerp(b.rh, k),
+		lh = a.lh:Lerp(b.lh, k),
+		neck = a.neck:Lerp(b.neck, k),
+		wing = a.wing + (b.wing - a.wing) * k,
+	}
 end
 
 local function pose(r: Rig, dt: number, t: number)
@@ -90,11 +166,32 @@ local function pose(r: Rig, dt: number, t: number)
 	local tele = m:GetAttribute("Telegraph")
 	local v = r.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 	local speed = v.Magnitude
-	r.phase += dt * (2 + speed * 0.55)
-	local moving = speed > 1
-	local swing = moving and math.min(speed / 10, 1) or 0
-	local armRaise = (state == "Chase" or state == "Attack" or state == "Alert") and 1.5 or 0.85
-	local lunge = (os.clock() - r.lastAttack) < 0.4 and 1 or 0
+	-- E47: feet keep pace with the ground, and every change (speed, arms, turning, gaze) eases in
+	local ease = 1 - math.exp(-dt * MOVE.ease)
+	r.phase += dt * Pose.cadence(r.gait, speed, r.scale)
+	r.swing += (Pose.swing(speed, r.scale) - r.swing) * ease
+	local swing = r.swing
+	local face = r.root.CFrame.LookVector
+	local spin = math.asin(math.clamp(r.facing:Cross(face).Y, -1, 1)) / math.max(dt, 1 / 240)
+	r.facing = face
+	r.turn += (math.clamp(spin / MOVE.turnFull, -1, 1) - r.turn) * ease
+	local hunting = state == "Chase" or state == "Attack" or state == "Alert"
+	local wantYaw, wantPitch = 0, 0
+	if hunting then
+		wantYaw, wantPitch = lookGoal(r)
+	end
+	r.lookYaw += (wantYaw - r.lookYaw) * ease
+	r.lookPitch += (wantPitch - r.lookPitch) * ease
+	local health = m:GetAttribute("Health") or 1
+	if health < r.health - 0.001 then
+		r.hitT, r.hitSide = t, math.random() * 2 - 1
+	end
+	r.health = health
+	local armGoal = (state == "Chase" or state == "Attack" or state == "Alert") and 1.5 or 0.85
+	r.arm += (armGoal - r.arm) * ease
+	-- the strike: a fast swing that eases out
+	local since = (t - r.lastAttack) / MOVE.lungeTime
+	local lunge = if since < 1 then math.sin(math.pi * math.sqrt(math.max(since, 0))) else 0
 	if state == "Dead" then
 		r.deadT += dt
 	else
@@ -107,12 +204,27 @@ local function pose(r: Rig, dt: number, t: number)
 		t = t,
 		phase = r.phase,
 		swing = swing,
-		armRaise = armRaise,
+		armRaise = r.arm,
 		lunge = lunge,
 		dead = r.deadT,
 		deathStyle = r.deathStyle,
 		enraged = m:GetAttribute("Enraged") == true,
+		seed = r.seed,
+		lookYaw = r.lookYaw,
+		lookPitch = r.lookPitch,
+		turn = r.turn,
+		hit = math.clamp(1 - (t - r.hitT) / MOVE.hitTime, 0, 1),
+		hitSide = r.hitSide,
 	})
+	local mode = tostring(state) .. "/" .. tostring(tele)
+	if mode ~= r.mode then
+		r.mode, r.from, r.fade = mode, r.last, 0
+	end
+	r.fade = math.min(1, r.fade + dt / MOVE.blend)
+	if r.from and r.fade < 1 and state ~= "Dead" then
+		p = mix(r.from, p, r.fade)
+	end
+	r.last = p
 	r.rs.Transform, r.ls.Transform = p.rs, p.ls
 	r.rh.Transform, r.lh.Transform = p.rh, p.lh
 	r.neck.Transform = p.neck
@@ -153,6 +265,7 @@ function A:Start()
 		local t = os.clock()
 		local camPos = cam.CFrame.Position
 		frame += 1
+		refreshPrey()
 		for model, r in rigs do
 			if not model.Parent then
 				rigs[model] = nil

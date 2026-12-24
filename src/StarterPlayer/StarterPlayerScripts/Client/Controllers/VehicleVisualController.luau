@@ -1,6 +1,7 @@
 --!strict
 -- Cosmetics for every vehicle on every client: turret yaw/pitch (from replicated attributes, interpolated), wheel /
 -- road-wheel spin by speed, exhaust smoke by throttle, damage smoke/fire, gun VFX, horn, commander-spotted highlights.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local CollectionService = game:GetService("CollectionService")
@@ -13,15 +14,18 @@ local Theme = require(Shared.UI.Theme)
 local Mix = require(Shared.Audio.Mix)
 
 local VV = {}
-VV.Deps = { "VFXController", "AudioController" }
-local vfx, audio: any
+VV.Deps = { "VFXController", "AudioController", "CameraController" }
+local vfx, audio, camera: any
+local STEER = Config.get("Vehicles").drive
 
+type Wheel = { motor: Motor6D, radius: number, spin: number, front: boolean }
 type Visual = {
 	model: Model,
 	yaw: number,
 	pitch: number,
-	spin: number,
-	wheels: { Motor6D },
+	wheels: { Wheel },
+	steer: number,
+	wheelbase: number,
 	yawM: Motor6D?,
 	pitchM: Motor6D?,
 	smoke: Smoke?,
@@ -42,6 +46,7 @@ local highlights: { [Model]: Highlight } = {}
 
 function VV:Init(all)
 	vfx, audio = all.VFXController, all.AudioController
+	camera = all.CameraController
 end
 
 -- Phase E5 rear lamps: off = dark red plastic, headlights on = glowing, braking = bright with a small red light
@@ -87,8 +92,9 @@ local function track(m: Instance)
 		model = m,
 		yaw = 0,
 		pitch = 0,
-		spin = 0,
 		wheels = {},
+		steer = 0,
+		wheelbase = 0,
 		rotorAngle = 0,
 		props = {},
 		gear = {},
@@ -108,7 +114,14 @@ local function track(m: Instance)
 			elseif string.sub(d.Name, 1, 4) == "Prop" then
 				table.insert(v.props, d)
 			elseif string.sub(d.Name, 1, 5) == "Wheel" then
-				table.insert(v.wheels, d)
+				local p = d.Part1
+				table.insert(v.wheels, {
+					motor = d,
+					radius = math.max(p and p:GetAttribute("Art") and p.Size.Y / 2 or 1.6, 0.4),
+					spin = 0,
+					front = d.C0.Position.Z < 0 and p ~= nil and p:GetAttribute("Art") == true,
+				})
+				v.wheelbase = math.max(v.wheelbase, math.abs(d.C0.Position.Z) * 2)
 			end
 		elseif d:IsA("BasePart") and d:GetAttribute("GearPart") then
 			table.insert(v.gear, d)
@@ -184,6 +197,51 @@ local function boom(pos: Vector3, size: number)
 	e.Parent = Workspace
 end
 
+-- E47: people inside a closed body (config `openSeats` = the seats that are out in the open) are not drawn: a seated
+-- avatar is bigger than the cabins and stuck out through the roofs
+local ridersT = 0
+local hidden: { [Model]: { [BasePart | Decal]: boolean } } = {}
+local function hideRiders()
+	local inside: { [Model]: boolean } = {}
+	local me = Players.LocalPlayer.Character
+	local list = Config.get("Vehicles").vehicles
+	for m, v in visuals do
+		local cfg = m:GetAttribute("ArtSource") and list[m:GetAttribute("VehicleType")]
+		if not cfg then
+			continue
+		end
+		for _, seat in v.seats do
+			local char = seat.Occupant and seat.Occupant.Parent
+			local index = seat:GetAttribute("SeatIndex")
+			if char and char:IsA("Model") and not table.find(cfg.openSeats or {}, index) then
+				inside[char] = true
+			end
+		end
+	end
+	camera.setBodyHidden(me ~= nil and inside[me] == true)
+	for char in inside do
+		if char == me then
+			continue
+		end
+		local parts = hidden[char] or {}
+		hidden[char] = parts
+		for _, d in char:GetDescendants() do
+			if (d:IsA("BasePart") or d:IsA("Decal")) and not parts[d] then
+				parts[d] = true
+				d.LocalTransparencyModifier = 1
+			end
+		end
+	end
+	for char, parts in hidden do
+		if not inside[char] then
+			for d in parts do
+				d.LocalTransparencyModifier = 0
+			end
+			hidden[char] = nil
+		end
+	end
+end
+
 function VV:Start()
 	local function watch(folder: Instance)
 		for _, m in folder:GetChildren() do
@@ -256,6 +314,11 @@ function VV:Start()
 		end
 	end)
 	RunService.RenderStepped:Connect(Profile.wrap("C/VehicleVisual", function(dt)
+		ridersT += dt
+		if ridersT > 0.2 then
+			ridersT = 0
+			hideRiders()
+		end
 		local now = Workspace:GetServerTimeNow()
 		for m, v in visuals do
 			local ch = m.PrimaryPart
@@ -306,9 +369,17 @@ function VV:Start()
 				end
 			end
 			local speed = ch.AssemblyLinearVelocity:Dot(ch.CFrame.LookVector)
-			v.spin -= speed * dt / 1.6
+			-- E47: every wheel rolls at its own size, and the front ones steer into the turn (from the hull's real yaw)
+			local steer = 0
+			if math.abs(speed) > STEER.steerFrom then
+				local yawRate = ch.CFrame:VectorToObjectSpace(ch.AssemblyAngularVelocity).Y
+				steer = math.clamp(math.atan(yawRate * v.wheelbase / speed), -STEER.steerMax, STEER.steerMax)
+			end
+			v.steer += (steer - v.steer) * math.min(1, 8 * dt)
 			for _, w in v.wheels do
-				w.Transform = CFrame.Angles(v.spin, 0, 0)
+				w.spin -= speed * dt / w.radius
+				w.motor.Transform = CFrame.Angles(0, if w.front then v.steer else 0, 0)
+					* CFrame.Angles(w.spin, 0, 0)
 			end
 			if v.exhaust then
 				v.exhaust.Rate = 4 + math.abs(speed) * 0.6
