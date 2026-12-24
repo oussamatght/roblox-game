@@ -14,6 +14,7 @@ local Logger = require(Shared.Util.Logger)
 local log = Logger.new("Admin")
 local Admin = {}
 Admin.Deps = {
+	"SiegeService",
 	"CinematicService",
 	"HorrorService",
 	"ZombieService",
@@ -468,6 +469,22 @@ commands.uwgo = function(p, id)
 		p:RequestStreamAroundAsync(at, 4)
 	end)
 	c:PivotTo(CFrame.new(at + Vector3.new(4, 3.5, 0)))
+	return "ok"
+end
+-- E49 siege <world> [Tank | Field]: stand at that world's armoured giant or its tank
+commands.siege = function(p, n, part)
+	local world = tonumber(n)
+	local at = world and svc.SiegeService.spot(world, if part == "Field" then "Field" else "Tank")
+	local c = p.Character
+	if not world or not at or not c then
+		return "unknown"
+	end
+	commands.worlds(p)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
+	c:PivotTo(CFrame.new(at + Vector3.new(14, 5, 0)))
 	return "ok"
 end
 -- E48 nofilms: mark every story film as seen (test travel without films; Pause > Story still replays them)

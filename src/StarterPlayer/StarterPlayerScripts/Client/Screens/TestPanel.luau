@@ -325,6 +325,26 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase E49: the armoured giant of every world and its tank
+			label = Loc.t("test.tab.siege"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.siegeHint"), 1)
+				for i, s in Config.get("Siege").sites do
+					heading(list, s.world .. " · " .. Loc.t("zombie." .. s.mob), 10 + i * 2)
+					local g = grid(list, 11 + i * 2, 190)
+					button(g, Loc.t("veh." .. s.tank.id), 1, function()
+						admin("siege", tostring(s.world), "Tank")
+						ctx.close()
+					end)
+					button(g, Loc.t("test.horrorMission"), 2, function()
+						admin("mission", "siege_" .. s.world)
+						ctx.close()
+					end, Theme.Color.Amber)
+				end
+			end,
+		},
+		{
 			label = Loc.t("test.tab.help"),
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })

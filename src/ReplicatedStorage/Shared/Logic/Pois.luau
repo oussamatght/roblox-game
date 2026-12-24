@@ -2,6 +2,7 @@
 -- World positions of named points of interest, derived from Config (Fort facilities + Greywood buildings). Pure.
 local Config = require(script.Parent.Parent.Config)
 local Underworld = require(script.Parent.Underworld)
+local Siege = require(script.Parent.Siege)
 local P = {}
 
 local cache: { [string]: Vector3 }? = nil
@@ -86,6 +87,11 @@ local function build(): { [string]: Vector3 }
 				keys[e.id] = "hr.gate"
 			end
 		end
+	end
+	-- Phase E49: the fields and tanks of the armoured giants (Config/Siege)
+	for id, at in Siege.places(Config.get("Siege"), zones) do
+		out[id] = at
+		keys[id] = if string.sub(id, -4) == "Tank" then "siege.tank" else "siege.field"
 	end
 	for id, z in zones do
 		out["zone_" .. id] = Vector3.new(z.center[1], z.altitude or 0, z.center[2])

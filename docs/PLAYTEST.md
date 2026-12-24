@@ -428,3 +428,7 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 4. Listen: is the music right for dread / chase / boss, and is anything too loud?
 5. Pause > Story: replay a film. Every line should be spoken. Switch the language to Arabic and French and repeat.
 6. With a friend: both go down; both must see the boss bar, and both get the escape bonus.
+
+## E49 quick check
+1. F8 > Giants > world 1 > the tank. Shoot the giant with your rifle: "Your shots bounce off". Climb in, kill it.
+2. F8 > Vehicles: drive the Tiger H1, Tiger II, Panther, TAM and Leopard. Do they feel different?

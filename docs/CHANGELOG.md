@@ -667,3 +667,13 @@
 - TEST panel: Horror tab (gate / inside / lair / mission of each world), "Skip all story films". Admin: `horror`,
   `nofilms`.
 - Language files split in two: `ar.luau` was over Studio's 200,000 character limit, so live sync could not update it.
+
+## 2026-12-24: E49 tanks and armoured giants
+- **Five new tanks** with their own 3D bodies: Tiger H1, Tiger II, Panther, TAM, Leopard (20 vehicles in all). Cannon,
+  hull gun, endless shells. The Tiger II's long gun hits harder; the TAM is the fast one.
+- **Armoured giants** (Slag Titan, Frost Colossus, Iron Colossus), one in every world except the sky islands: 20 studs
+  tall, bullets bounce off (3% damage, with a message), shells and helicopter rockets do full damage.
+- A free tank waits next to each giant and comes back when lost, so the fight never depends on owning one.
+- Side mission "Tank Hunt" per world (reach the tank, climb in, kill the giant, clean up), marked on the map.
+- TEST panel: Giants tab. Admin: `siege <world> [Tank | Field]`.
+- Fix: the objective text was hidden behind the minimap on every screen; it now sits below it on a dark plate.

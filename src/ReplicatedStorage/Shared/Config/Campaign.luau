@@ -78,6 +78,10 @@ local worlds = {
 for _, s in require(script.Parent.Horror).data.sites do
 	table.insert((worlds :: any)[s.world].side, "horror_" .. s.world)
 end
+-- Phase E49: and so is its tank hunt
+for _, s in require(script.Parent.Siege).data.sites do
+	table.insert((worlds :: any)[s.world].side, "siege_" .. s.world)
+end
 
 -- Attachments by world (the brief: world 2 improved magazines, world 3 suppressor + improved optics, world 4 red dot...)
 local attachmentWorld: { [string]: number } = {

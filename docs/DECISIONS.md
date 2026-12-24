@@ -310,3 +310,6 @@
 - 2026-12-24 (E48): Voices: the engine's speech fills in for missing recordings. Limit: 1 + 6 x players lines a minute
   per server; past it a line is subtitle-only.
 - 2026-12-24 (E48): "Devils" are original designs (imps, shades, a red devil), without religious text or symbols.
+- 2026-12-24 (E49): "bosses have tank to kill them" was read as bosses that need a tank to be killed.
+- 2026-12-24 (E49): Tank names are historic, as the owner asked; every number is fictional.
+- 2026-12-24 (E49): World 14 floats in the sky and has no ground for tanks, so it has no giant.

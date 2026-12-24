@@ -1303,4 +1303,6 @@ local def = {
 }
 -- Phase E48: the horror mission of every world (Config/Horror)
 require(script.Parent.Parent.Logic.Horror).missions(require(script.Parent.Horror).data, def.data :: any)
+-- Phase E49: the tank hunts (Config/Siege)
+require(script.Parent.Parent.Logic.Siege).missions(require(script.Parent.Siege).data, def.data :: any)
 return def

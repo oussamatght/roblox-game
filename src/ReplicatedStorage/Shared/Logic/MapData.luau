@@ -268,6 +268,16 @@ function M.extras(): { Marker }
 			end
 		end
 	end
+	-- E49: the giants that need a tank
+	for _, sg in Config.get("Siege").sites do
+		local at = Pois.get(sg.id .. "Field")
+		if at then
+			table.insert(
+				out,
+				{ id = "sg_" .. sg.id, kind = "siege", x = at.X, z = at.Z, locKey = "zombie." .. sg.mob }
+			)
+		end
+	end
 	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
 	for _, l in Config.get("MiniBosses").lairs do
 		local p = Pois.get(l.poi)

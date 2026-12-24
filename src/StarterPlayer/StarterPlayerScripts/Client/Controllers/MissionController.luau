@@ -233,7 +233,7 @@ end
 
 function MC.bossStage(): boolean
 	if mission then
-		return mission.kind == "boss" or mission.kind == "slay"
+		return mission.kind == "boss" or mission.kind == "slay" or mission.kind == "hunt"
 	end
 	local n = nextStep
 	if not n then

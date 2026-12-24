@@ -315,6 +315,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 			if Zs.WeakFilter then
 				amount = Zs.WeakFilter(z, amount, info)
 			end
+			-- E49: armoured giants (Config/Siege): only shells and rockets get through
+			if Zs.ArmorFilter then
+				amount = Zs.ArmorFilter(z, amount, info)
+			end
 			local dmg = amount * ((cfg.weakTo and info and info.weapon and cfg.weakTo[info.weapon]) or 1)
 			if z.plates > 0 then
 				-- plates soak damage in sequence; real HP only takes a trickle until the last plate breaks

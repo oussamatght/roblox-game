@@ -361,3 +361,8 @@
 - Not tested: two players inside, phone, gamepad, loudness and mood of the music (nobody has listened).
 - About 62,000 world parts on the server (warning level 60,000); a client holds 9,000 to 23,000 through streaming.
 - On a very small window the mission text sits on top of the minimap.
+
+## E49
+- Tested by script with real mouse clicks: the world 1 giant dies to tank shells (17 hits with the Cobra) and the
+  mission moves on. World 5 was visited. The other 15 fields use the same code but were not fought.
+- Not tested: driving the five new tanks by hand, two players in one tank, the giants against helicopters.

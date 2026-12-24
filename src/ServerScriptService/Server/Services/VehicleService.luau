@@ -560,6 +560,16 @@ local function onParkingBay(v: Vehicle): boolean
 end
 
 -- TEST FLEET (Config.Vehicles.testFleet): free test drives, Studio only unless the config says otherwise
+-- takes an empty vehicle out of the world (no wreck, no blast)
+function Vehicles.remove(v: Vehicle)
+	if v.dead then
+		return
+	end
+	v.dead = true
+	vehicles[v.uid] = nil
+	v.model:Destroy()
+end
+
 function Vehicles.testFleet(): { string }?
 	local tf = vcfg().testFleet
 	if tf and tf.enabled and (RunService:IsStudio() or not tf.studioOnly) then
@@ -1060,6 +1070,7 @@ local function pilotFire(v: Vehicle, player: Player, kind: string, target: Vecto
 		noise.emit(origin, 160, v.model)
 		Net.fireAll("VehicleFx", "mg", origin, hitPos, e ~= nil)
 	else
+		(info :: any).explosive = true -- E49: rockets go through a giant's plates
 		if e then
 			confirmHit(player, e, w.damage, info, false)
 		end
@@ -1148,7 +1159,7 @@ local function fire(v: Vehicle, gunner: Player, target: Vector3?)
 			end)
 		else
 			if e then
-				confirmHit(gunner, e, shell.damage, {
+				confirmHit(gunner, e, shell.damage * (t.power or 1), {
 					player = gunner,
 					weapon = "veh_" .. v.id,
 					explosive = true,
@@ -1156,7 +1167,7 @@ local function fire(v: Vehicle, gunner: Player, target: Vector3?)
 					pos = origin,
 				}, false)
 			end
-			combat.area(point, shell.radius, shell.damage * 0.6, {
+			combat.area(point, shell.radius, shell.damage * 0.6 * (t.power or 1), {
 				player = gunner,
 				weapon = "veh_" .. v.id,
 				explosive = true,

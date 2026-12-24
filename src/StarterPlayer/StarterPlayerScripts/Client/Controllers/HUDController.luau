@@ -383,7 +383,15 @@ function HUD:Init(all)
 	}, gui)
 
 	-- objective + subtitle
-	refs.objective = label(gui, "Objective", UDim2.new(0, 16, 0, 140), UDim2.fromOffset(340, 40), 18, false)
+	-- E49: under the minimap and the TEST button (it used to lie behind the map), on a dark plate that fits the text
+	refs.objective = label(gui, "Objective", UDim2.new(0, 16, 0, 284), UDim2.fromOffset(300, 0), 16)
+	refs.objective.AutomaticSize = Enum.AutomaticSize.Y
+	refs.objective.BackgroundColor3 = Theme.Color.Black
+	refs.objective.BackgroundTransparency = 1
+	local objPad = Instance.new("UIPadding")
+	objPad.PaddingLeft, objPad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8)
+	objPad.PaddingTop, objPad.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
+	objPad.Parent = refs.objective
 	refs.objective.TextWrapped = true
 
 	-- Phase E13: "progress not saving" badge, shown while the server flags this session (ProfileUnsaved attribute)
@@ -474,6 +482,7 @@ end
 
 function HUD.setObjective(text: string)
 	refs.objective.Text = text == "" and "" or ("▶ " .. text)
+	refs.objective.BackgroundTransparency = if text == "" then 1 else 0.45
 end
 
 local function refreshAmmo()

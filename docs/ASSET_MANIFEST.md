@@ -612,3 +612,50 @@ All of them loaded in Studio on 2026-12-24.
 | 9125440130 | `bell = "rbxassetid://9125440130", -- Eerie Vocal Whisper Wind, PSE` |
 | 9112889325 | `electric = "rbxassetid://9112889325", -- Transformer Hum 3, PSE` |
 | 9112844294 | `chains = "rbxassetid://9112844294", -- Prison Ambience 1, PSE` |
+
+## E49 tanks and giants (Roblox Studio generate_mesh)
+| Model | Part | Mesh | Texture | Status |
+|---|---|---|---|---|
+| Creatures/FrostColossus | head | 123704274144286 | 93075631144301 | generated |
+| Creatures/FrostColossus | torso | 98482093763162 | 75427689883261 | generated |
+| Creatures/FrostColossus | left arm | 80533437296102 | 120278024231518 | generated |
+| Creatures/FrostColossus | right arm | 81348248541889 | 133061162180288 | generated |
+| Creatures/FrostColossus | left leg | 98522530149254 | 94734097757124 | generated |
+| Creatures/FrostColossus | right leg | 79749208609798 | 75092336118615 | generated |
+| Creatures/IronColossus | head | 81339632900285 | 84189684290115 | generated |
+| Creatures/IronColossus | torso | 129216882020221 | 92699185143292 | generated |
+| Creatures/IronColossus | left arm | 107186978139140 | 93266248740065 | generated |
+| Creatures/IronColossus | right arm | 92232439045544 | 128246970564307 | generated |
+| Creatures/IronColossus | left leg | 93603603670471 | 98714459683518 | generated |
+| Creatures/IronColossus | right leg | 86044256303536 | 81397747774491 | generated |
+| Creatures/SlagTitan | head | 119760836723291 | 104356796870963 | generated |
+| Creatures/SlagTitan | torso | 89134830041001 | 86070883502256 | generated |
+| Creatures/SlagTitan | left arm | 105536173568166 | 88634182478491 | generated |
+| Creatures/SlagTitan | right arm | 85376790692080 | 138022777761991 | generated |
+| Creatures/SlagTitan | left leg | 78107233790091 | 96516054173162 | generated |
+| Creatures/SlagTitan | right leg | 126286340897269 | 75127913303035 | generated |
+| Vehicles/LEOPARD | Body | 77465337198235 | 81062598331334 | generated |
+| Vehicles/LEOPARD | Turret | 133607549425108 | 85507308691674 | generated |
+| Vehicles/LEOPARD | Gun | 134501622825040 | 122280470748974 | generated |
+| Vehicles/LEOPARD | Track | 97111978184095 | 93477071598392 | generated |
+| Vehicles/LEOPARD | Track | 102803340351364 | 79524552717286 | generated |
+| Vehicles/PANTHER | Body | 114612863996639 | 131392431304872 | generated |
+| Vehicles/PANTHER | Turret | 95080566349037 | 119217022558244 | generated |
+| Vehicles/PANTHER | Track | 103337666280050 | 80612947342172 | generated |
+| Vehicles/PANTHER | Track | 87828719196656 | 139660414478182 | generated |
+| Vehicles/PANTHER | Gun | 124550447041527 | 129273535251045 | generated |
+| Vehicles/TAM | Body | 85571824833551 | 103856985399783 | generated |
+| Vehicles/TAM | Turret | 136290384858609 | 94287589747075 | generated |
+| Vehicles/TAM | Gun | 99551943748889 | 124709680397980 | generated |
+| Vehicles/TAM | Track | 118599185473088 | 92454979526275 | generated |
+| Vehicles/TAM | Track | 72350498707586 | 138044313518770 | generated |
+| Vehicles/TIGER1 | Body | 130395801387173 | 93811589643760 | generated |
+| Vehicles/TIGER1 | Turret | 80589635311392 | 87839339708950 | generated |
+| Vehicles/TIGER1 | Gun | 124550447041527 | 129273535251045 | generated |
+| Vehicles/TIGER1 | Track | 121285023520974 | 101949470122420 | generated |
+| Vehicles/TIGER1 | Track | 101025252201457 | 71591319115423 | generated |
+| Vehicles/TIGER2 | Body | 120544100744453 | 118018917730578 | generated |
+| Vehicles/TIGER2 | Turret | 117520161080475 | 103780428021473 | generated |
+| Vehicles/TIGER2 | Gun | 132478058728251 | 120318366338279 | generated |
+| Vehicles/TIGER2 | Track | 109908147987461 | 80256201903063 | generated |
+| Vehicles/TIGER2 | Track | 119318780155585 | 87258516951862 | generated |
