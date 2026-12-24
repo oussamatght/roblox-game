@@ -798,3 +798,13 @@
   - Grass no longer grows through roads, car parks and floors, in every world.
   - TEST panel: new "Base" tab. Test command `basebuild all 1-3 | hurt | wreck | clear | go <plot>`.
   - New spec FortBuild61 (10 tests).
+- E62: missions that explain themselves.
+  - Mission card beside the minimap: every step ticked off, now or to come, with counter, distance, direction and world.
+  - Under it one tip on how to do this step, with the key of your device. It changes with the moment: far away, driving,
+    on the spot, or no progress for 75 seconds.
+  - With no mission running the card shows the next one and how to start it.
+  - Gold arrows on the ground lead around walls to the goal (Settings > Interface > Arrows on the ground).
+  - The last four or fewer enemies of a kill step are outlined, also through walls.
+  - A large line when a step begins. The old single objective line is gone: the card replaces it.
+  - Fix (E61): shots of the base's gunners and lightning coil raised an error on the client (missing sound table).
+  - New spec MissionGuide62 (5 tests).

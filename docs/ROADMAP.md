@@ -28,6 +28,7 @@
 | E59 | The enemy that remembers you, Blood Moon, moonlight | done; hand test pending |
 | E60 | Faster crowds | done |
 | E61 | Build, rebuild and develop the base | done |
+| E62 | Missions that explain themselves | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

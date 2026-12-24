@@ -27,38 +27,6 @@ function MC:Init(all)
 	hud = all.HUDController
 end
 
-local function objectiveText(m: any): string
-	if not m then
-		return ""
-	end
-	local k = m.kind
-	local args = {
-		c = m.count,
-		n = m.n or 1,
-		poi = m.poi or "",
-		boss = m.boss and ("zombie." .. m.boss) or "",
-		npc = m.escortKey or "",
-	}
-	local key = "obj." .. tostring(k)
-	if k == "puzzle" then
-		key = "obj.puzzle." .. tostring(m.objId)
-	elseif k == "interact" and type(m.objId) == "string" and string.sub(m.objId, 1, 7) == "Descend" then
-		key = "obj.descend"
-	end
-	local text = Loc.t(key, args)
-	if k == "restore" or k == "defend" then
-		text ..= string.format("  %d%%", math.floor(m.fraction * 100))
-	end
-	if m.escortHp then
-		text ..= "\n" .. Loc.t("obj.escortHp", { npc = m.escortKey, hp = math.ceil(m.escortHp * 100) })
-	end
-	if m.endsAt then
-		local left = math.max(0, m.endsAt - Workspace:GetServerTimeNow())
-		text ..= string.format("\n%s %d:%02d", Loc.t("obj.timeLeft"), left // 60, left % 60)
-	end
-	return Loc.t(m.nameKey) .. string.format(" (%d/%d)\n", m.index, m.total) .. text
-end
-
 local function beacon(name: string, color: Color3): (BasePart, TextLabel)
 	local p = Instance.new("Part")
 	p.Name = name
@@ -145,7 +113,7 @@ end
 
 -- Phase E15 MISSION GUIDE (owner: "make the mission guide the player, he sees where the mission is"):
 --   * a light beam rising from the objective, visible across the map
---   * a guide line under the compass: "◆ World 1 · Greywood City · 340 m · NE" (which world to go to, how far, where)
+--   * E62: which world, how far, which way: on the mission card (MissionGuideController)
 --   * an arrow on the screen edge pointing at the objective while it is behind you or off screen
 -- E44: numbers in Config/Campaign.beams.guide
 local function guideCfg(): any
@@ -163,7 +131,7 @@ local function worldLabel(x: number, z: number): string
 end
 MC.worldLabel = worldLabel
 
-local function makeGuide(): (Part, ScreenGui, TextLabel, TextLabel)
+local function makeGuide(): (Part, ScreenGui, TextLabel)
 	local beam = Instance.new("Part")
 	beam.Name = "MissionBeam"
 	beam.Shape = Enum.PartType.Cylinder
@@ -173,21 +141,6 @@ local function makeGuide(): (Part, ScreenGui, TextLabel, TextLabel)
 	beam.Size = Vector3.new(guideCfg().height, guideCfg().width, guideCfg().width)
 	local g = Instance.new("ScreenGui")
 	g.Name, g.ResetOnSpawn, g.DisplayOrder, g.IgnoreGuiInset = "MissionGuide", false, 3, true
-	local line = Instance.new("TextLabel")
-	line.Name = "GuideLine"
-	-- E45: a share of the screen width (it ran off phone screens at 760 px), long text ends in "…"
-	line.AnchorPoint, line.Position, line.Size =
-		Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 112), UDim2.new(0.5, 0, 0, 26)
-	line.TextTruncate = Enum.TextTruncate.AtEnd
-	local cap = Instance.new("UISizeConstraint")
-	cap.MaxSize = Vector2.new(760, 26)
-	cap.Parent = line
-	line.BackgroundColor3, line.BackgroundTransparency = Theme.Color.Black, 0.35
-	line.TextColor3, line.Font, line.TextSize = Theme.Color.Amber, Theme.font(true), 16
-	line.Visible = false
-	local corner = Instance.new("UICorner")
-	corner.Parent = line
-	line.Parent = g
 	local arrow = Instance.new("TextLabel")
 	arrow.Name = "EdgeArrow"
 	arrow.AnchorPoint, arrow.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(64, 64)
@@ -203,7 +156,7 @@ local function makeGuide(): (Part, ScreenGui, TextLabel, TextLabel)
 	dist.Font, dist.TextSize = Theme.font(true), 14
 	dist.Parent = arrow
 	arrow.Parent = g
-	return beam, g, line, arrow
+	return beam, g, arrow
 end
 
 -- first place of a mission's objectives (its POI or interactable)
@@ -303,9 +256,28 @@ function MC.targets(): (Vector3?, Vector3?)
 	return (typeof(m) == "Vector3" and m or nil), (typeof(e) == "Vector3" and e or nil)
 end
 
+-- E62: what the mission card needs (MissionGuideController)
+function MC.current(): any
+	return mission
+end
+
+-- the campaign's next step in words, "" when a mission runs or nothing is left
+function MC.nextName(): string
+	return if mission or not nextStep then "" else nextText
+end
+
+-- true while the goal lies underground and you are above it
+function MC.below(): boolean
+	return mission ~= nil and viaEntrance(mission.target) ~= mission.target
+end
+
+function MC.heading(from: Vector3, to: Vector3): string
+	return MapData.dirKey(from.X, from.Z, to.X, to.Z)
+end
+
 function MC:Start()
 	local wp, wpText = beacon("MissionWaypoint", Theme.Color.Amber)
-	local beam, guideGui, guideLine, edgeArrow = makeGuide()
+	local beam, guideGui, edgeArrow = makeGuide()
 	local bc = Config.get("Campaign").beams.colors.boss
 	local bossColor = Color3.fromRGB(bc[1], bc[2], bc[3])
 	guideGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -320,7 +292,6 @@ function MC:Start()
 	Net.on("MissionState", function(m)
 		mission = m
 		publish()
-		hud.setObjective(objectiveText(m))
 	end)
 	Net.on("MissionResult", showResult)
 	-- E24: the campaign's next step (pushed on join, mission completion and world completion)
@@ -339,17 +310,6 @@ function MC:Start()
 		publish()
 		if e then
 			hud.toast(Loc.t(e.nameKey), Theme.Color.Red)
-		end
-	end)
-	Loc.Changed:Connect(function()
-		hud.setObjective(objectiveText(mission))
-	end)
-	task.spawn(function()
-		while true do
-			task.wait(1)
-			if mission and mission.endsAt then
-				hud.setObjective(objectiveText(mission))
-			end
 		end
 	end)
 	RunService.RenderStepped:Connect(Profile.wrap("C/Mission", function()
@@ -373,7 +333,6 @@ function MC:Start()
 			local boss = MC.bossStage()
 			local tint = if boss then bossColor else Theme.Color.Amber
 			wpText.TextColor3 = tint
-			guideLine.TextColor3 = tint
 			edgeArrow.TextColor3 = tint
 			if boss then
 				wpText.Text = string.format("☠ %s · %dm", Loc.t("guide.boss"), meters)
@@ -387,20 +346,6 @@ function MC:Start()
 			else
 				beam.Parent = nil
 			end
-			guideLine.Text = string.format(
-				"%s%s · %d m · %s",
-				if guideNext then "▶ " .. nextText .. " · " elseif boss then "☠ " else "◆ ",
-				-- E51: in the same world the name of the place says more than the name of the world
-				if mission
-						and mission.poi
-						and MapData.zoneAt(target.X, target.Z)
-							== MapData.zoneAt(root.Position.X, root.Position.Z)
-					then Loc.t(mission.poi)
-					else worldLabel(target.X, target.Z),
-				meters,
-				Loc.t(MapData.dirKey(root.Position.X, root.Position.Z, target.X, target.Z))
-			)
-			guideLine.Visible = not cam:GetAttribute("Cinematic")
 			local aim = Vector3.new(target.X, root.Position.Y + 4, target.Z)
 			local sp, onScreen = cam:WorldToViewportPoint(aim)
 			local vp = cam.ViewportSize
@@ -434,12 +379,6 @@ function MC:Start()
 			wp.Parent = nil
 			beam.Parent = nil
 			edgeArrow.Visible = false
-			-- E24: a next step without a place (a trial) is still named
-			guideLine.Text = "▶ " .. nextText
-			guideLine.Visible = guideNext
-				and nextText ~= ""
-				and cam ~= nil
-				and not cam:GetAttribute("Cinematic")
 		end
 		if event and event.pos and root then
 			ev.Position = event.pos + Vector3.new(0, 8, 0)

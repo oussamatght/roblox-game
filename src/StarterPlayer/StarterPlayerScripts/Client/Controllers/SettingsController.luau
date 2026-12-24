@@ -46,6 +46,7 @@ local defaults: { [string]: any } = {
 	minimap = true,
 	skyBeams = true, -- Phase E23: coloured beams over boss lairs, outposts and side missions
 	missionBeam = true, -- E44: the current objective's beam
+	guideTrail = true, -- E62: arrows on the ground towards the goal
 }
 local values: { [string]: any } = table.clone(defaults)
 local camera: any

@@ -30,6 +30,7 @@ local ZOMBIE_SFX = {
 	bossRoar = "rbxassetid://131036332767081", -- zombies/boss_roar.wav (bosses use it for alert)
 }
 local data = {
+	gunfire = WEAPON_SFX.fire, -- by category: soldiers, turrets and machines that are no weapon of the player
 	weapons = {}, -- weaponId -> { fire, fireSuppressed, reload, empty, equip }
 	ui = {
 		click = "rbxassetid://111850473658317",
@@ -206,6 +207,7 @@ end
 return {
 	schema = {
 		weapons = "table",
+		gunfire = "table",
 		ui = "table",
 		zombies = "table",
 		vehicles = "table",

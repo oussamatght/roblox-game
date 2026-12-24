@@ -489,3 +489,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 3. F8 > Base > "everything, level 2", then "start a gate assault". Watch from the wall. Too easy or too hard?
 4. F8 > Base > "wreck it all", then rebuild something.
 5. With a friend: whose building stands on a plot? Can both hammer and repair?
+
+## E62 quick check
+1. Start a new game and do not ask anybody: does the card tell you what to do next?
+2. Play one mission to the end. Was there a step where you did not know what to do? Write its name down.
+3. Follow the gold arrows into a building. Do they lead you wrong anywhere?
+4. Phone: is the card small enough and still readable?

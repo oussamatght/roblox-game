@@ -430,3 +430,7 @@
 - Goods that grew while you were away were tested in the rules, not with a real saved profile.
 - Dogs growl with an existing sound at a higher pitch; there is no bark in the sound list yet.
 - Balance of the assaults against a level 3 base needs playing.
+
+## E62
+- The arrows show on foot only; in a vehicle the gold beam and the map lead you.
+- Seen in Studio in English on a small window. French, Arabic and a real phone screen need a look.

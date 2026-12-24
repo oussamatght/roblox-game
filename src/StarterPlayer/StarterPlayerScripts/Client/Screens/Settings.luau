@@ -232,6 +232,11 @@ return function(ctx: any)
 				end, function(v)
 					S.set("missionBeam", v)
 				end)
+				toggle(l, 6, Loc.t("set.guideTrail"), function()
+					return S.get("guideTrail")
+				end, function(v)
+					S.set("guideTrail", v)
+				end)
 			end,
 		},
 		{

@@ -357,3 +357,7 @@
 - 2026-12-24 (E61): Taking down returns 35%, less than a rebuild costs (40%), so building and tearing down earns nothing.
 - 2026-12-24 (E61): Assaults grow with the base (8% per level of each field structure, at most +120%). Otherwise six
   structures of level 2 cleared two waves while the player stood still.
+- 2026-12-24 (E62): The card replaces the old objective line and the guide line at the top. Three texts that said the same
+  thing hid the view and did not help.
+- 2026-12-24 (E62): The arrows search a way only 130 studs ahead and at most every 2.2 seconds. A whole way across a world
+  costs too much and changes anyway.

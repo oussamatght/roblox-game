@@ -341,7 +341,7 @@ handlers.shot = function(b, at: Vector3)
 		local tip = muzzle.CFrame * CFrame.new(0, 0, -0.9)
 		vfx.muzzleFlash(tip, 1)
 		vfx.tracer(tip.Position, at)
-		audio.play(Config.get("Audio").fire.assault, tip.Position, 0.5, 0.95, "gun")
+		audio.play(Config.get("Audio").gunfire.assault, tip.Position, 0.5, 0.95, "gun")
 	end
 end
 
@@ -387,7 +387,7 @@ handlers.chain = function(b, line: { Vector3 })
 		from = at
 	end
 	audio.play(Config.get("Audio").world.lightBuzz, b.at, 1, 1.8, "explosion")
-	audio.play(Config.get("Audio").fire.sniper, b.at, 0.35, 1.7, "explosion")
+	audio.play(Config.get("Audio").gunfire.sniper, b.at, 0.35, 1.7, "explosion")
 end
 
 handlers.shell = function(b, at: Vector3, flight: number)
