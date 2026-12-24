@@ -109,6 +109,9 @@ local function pick(): string
 	if os.clock() - lastThreat < COMBAT_HOLD then
 		return "Combat"
 	end
+	if Workspace:GetAttribute("BloodMoon") and root.Position.Y > -40 then
+		return "DreadC" -- E59
+	end
 	local zone = Zones.zoneAt(Config.get("Zones"), root.Position.X, root.Position.Z)
 	local zc = zone and Config.get("Zones")[zone]
 	if zc and zc.safe then

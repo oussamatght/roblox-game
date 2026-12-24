@@ -343,3 +343,7 @@
 - 2026-12-24 (E58): Limb damage counts on top of normal damage and never replaces it, so no gun became weaker.
 - 2026-12-24 (E58): A pretender gives 0.7 s before it gets up and 1.25 s while it does: enough to step back or shoot.
 - 2026-12-24 (E58): Wire lets bullets through, but not sight or claws, so nobody is hit through a fence.
+- 2026-12-24 (E59): One enemy per player. A second killer is not remembered while the first one lives.
+- 2026-12-24 (E59): The enemy does not follow into the Fort, horror places or caverns. It gives up after 25 s and returns.
+- 2026-12-24 (E59): What gets up again pays 40%, so killing twice is never better than a shot in the head.
+- 2026-12-24 (E59): The red moon is a glowing ball far away, not a sky picture: no asset had to be uploaded.

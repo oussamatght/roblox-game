@@ -137,6 +137,18 @@ function Zs.setState(z: Zombie, state: string)
 	end
 end
 
+-- E59: hands the body of a dead infected back at once, so that the next spawn of its kind is this very body
+function Zs.recycle(z: Zombie): boolean
+	if z.state ~= "Dead" or z.extra.recycled or z.model:GetAttribute("NoPool") or not z.model.Parent then
+		return false
+	end
+	z.extra.recycled = true
+	z.model.Parent = nil
+	pools[z.type] = pools[z.type] or {}
+	table.insert(pools[z.type], z.model)
+	return true
+end
+
 local function kill(z: Zombie, info: any)
 	if z.state == "Dead" then
 		return
@@ -152,6 +164,9 @@ local function kill(z: Zombie, info: any)
 	-- E16: bodies stay a little longer (Config.Mayhem.corpse)
 	task.delay(Config.get("Mayhem").corpse.seconds, function()
 		zombies[z.id] = nil
+		if z.extra.recycled then
+			return -- E59: this body is up again
+		end
 		z.model.Parent = nil
 		z.model:SetAttribute("EntityId", nil)
 		local pool = pools[z.type] or {}
@@ -236,6 +251,9 @@ function Zs.wound(z: Zombie, zone: string, share: number, player: Player?): stri
 	if z.state == "Dead" or not Wounds.canFall(cfg, z.cfg.tier, z.cfg.kin or z.type, gait, z.plates) then
 		return nil
 	end
+	if zone == "legs" and z.extra.braced then
+		return nil -- E59
+	end
 	local w = z.extra.wounds or Wounds.new()
 	z.extra.wounds = w
 	local broke = Wounds.hurt(cfg, w, zone :: any, share)
@@ -287,6 +305,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 		hpMult *= PartyLogic.scale(Config.get("Party").scaling, Zs.teamNear(position)).zombieHp
 	end
 	local pay: number = opts and opts.rewardMult or 1
+	local red = Workspace:GetAttribute("BloodMoon") == true -- E59
+	if red then
+		pay *= Config.get("BloodMoon").pay
+	end
 	local s: number = cfg.scale * size
 	if size ~= 1 then
 		model:ScaleTo(size)
@@ -328,7 +350,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 		stuck = 0,
 		nextPath = 0,
 		idleSince = os.clock(),
-		extra = { trial = opts and opts.trial },
+		extra = {
+			trial = opts and opts.trial,
+			speedMult = if red then Config.get("BloodMoon").speed else nil,
+		},
 		arrived = false,
 	}
 	model:SetAttribute("State", "Idle")
@@ -352,6 +377,10 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 			"ArmR",
 			"ArmL",
 			"Playing",
+			"Nemesis",
+			"NemesisRank",
+			"NemesisTrait",
+			"NemesisOwner",
 		}
 	do
 		model:SetAttribute(name, nil) -- pooled bodies start clean
@@ -393,6 +422,20 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 			if Zs.WeakFilter then
 				amount = Zs.WeakFilter(z, amount, info)
 			end
+			local zone: string? = nil
+			if info and info.ray and not info.headshot then
+				zone = Wounds.zone(
+					Config.get("Wounds"),
+					info.ray.origin,
+					info.ray.dir,
+					root.CFrame,
+					z.entity.height / 6
+				)
+				info.zone = zone
+			end
+			if z.extra.resist then
+				amount = z.extra.resist(amount, info) -- E59: an enemy that learned how you fight
+			end
 			-- E49: armoured giants (Config/Siege): only shells and rockets get through
 			if Zs.ArmorFilter then
 				amount = Zs.ArmorFilter(z, amount, info)
@@ -425,14 +468,7 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 				kill(z, info)
 				return true
 			end
-			if info and info.ray and not info.headshot then
-				local zone = Wounds.zone(
-					Config.get("Wounds"),
-					info.ray.origin,
-					info.ray.dir,
-					root.CFrame,
-					z.entity.height / 6
-				)
+			if zone then
 				Zs.wound(z, zone, dmg / z.maxHp, info.player)
 			elseif info and info.blast and dmg >= z.maxHp * Config.get("Wounds").blast then
 				Zs.wound(z, "legs", 1, info.player)

@@ -28,7 +28,7 @@ type Body = {
 	at: Vector3,
 	z: any?, -- a pretender
 	model: Model?, -- a real corpse
-	pad: BasePart,
+	pad: BasePart?,
 	gone: boolean,
 }
 local zs, vitals, loot: any
@@ -59,7 +59,9 @@ local function drop(b: Body)
 		return
 	end
 	b.gone = true
-	b.pad:Destroy()
+	if b.pad then
+		b.pad:Destroy()
+	end
 	if b.model then
 		b.model:Destroy()
 	end
@@ -108,6 +110,11 @@ local function rise(b: Body, prey: Player?)
 	end)
 end
 
+-- E59: on a red night they notice you from further away
+local function wakeful(): number
+	return if Workspace:GetAttribute("BloodMoon") then Config.get("BloodMoon").bodies.range else 1
+end
+
 -- one look around of a pretender (called by the AI instead of thinking)
 local function pretend(b: Body, near: { [Player]: number })
 	return function(z: any, now: number)
@@ -125,7 +132,7 @@ local function pretend(b: Body, near: { [Player]: number })
 				local v = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 				close = Wounds.notices(
 					cfg(),
-					(root.Position - z.root.Position).Magnitude,
+					(root.Position - z.root.Position).Magnitude / wakeful(),
 					v.Magnitude,
 					p:GetAttribute("Crouched") == true
 				)
@@ -164,7 +171,7 @@ local function search(b: Body, p: Player)
 		table.insert(got, loot.give(p, d))
 	end
 	Net.fire(p, "LootOpened", b.model, got)
-	local pp = b.pad:FindFirstChildOfClass("ProximityPrompt")
+	local pp = b.pad and b.pad:FindFirstChildOfClass("ProximityPrompt")
 	if pp then
 		pp:Destroy()
 	end
@@ -187,6 +194,55 @@ local function pad(at: Vector3): (BasePart, ProximityPrompt)
 	return part, pp
 end
 
+-- an infected flat on the ground, that will get up
+local function layDown(z: any)
+	z.model:SetAttribute("Playing", true)
+	z.root.Anchored, z.root.CanCollide = true, false
+	local torso = z.model:FindFirstChild("Torso")
+	if torso and torso:IsA("BasePart") then
+		torso.CanCollide = false
+	end
+	z.entity.lying = true
+end
+
+-- E59: a dead infected gets up where it lies (red nights); opts = Zs.spawn options
+function FS.raise(z: any, opts: { [string]: any }): boolean
+	local turn = select(2, z.root.CFrame:ToEulerAnglesYXZ())
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { Workspace:FindFirstChild("Zombies") :: Instance, folder }
+	local hit = Workspace:Raycast(z.root.Position + Vector3.new(0, 3, 0), Vector3.new(0, -14, 0), params)
+	if not hit or not zs.recycle(z) then
+		return false
+	end
+	opts.exact = true
+	local up = zs.spawn(z.type, hit.Position, opts)
+	if not up then
+		return false
+	end
+	up.root.CFrame = CFrame.new(up.root.Position) * CFrame.Angles(0, turn, 0)
+	up.extra.risen = true
+	layDown(up)
+	local b: Body = { site = "risen", at = hit.Position, z = up, model = nil, pad = nil, gone = false }
+	table.insert(bodies, b)
+	local at = os.clock() + 0.5
+	up.extra.feign = function(_: any, now: number)
+		up.nextTick = now + 0.1
+		if now < at then
+			return
+		end
+		local prey: Player?, near = nil, math.huge
+		for _, p in Players:GetPlayers() do
+			local root = rootOf(p)
+			local d = if root then (root.Position - up.root.Position).Magnitude else math.huge
+			if d < near then
+				prey, near = p, d
+			end
+		end
+		rise(b, prey)
+	end
+	return true
+end
+
 -- puts one body at `at`; world = whose infected lie here
 function FS.place(site: string, at: Vector3, world: number?, alive: boolean): boolean
 	local kinds = cfg().fallen.kinds
@@ -198,14 +254,8 @@ function FS.place(site: string, at: Vector3, world: number?, alive: boolean): bo
 		if not z then
 			return false
 		end
-		z.model:SetAttribute("Playing", true)
 		z.root.CFrame *= CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
-		z.root.Anchored, z.root.CanCollide = true, false
-		local torso = z.model:FindFirstChild("Torso")
-		if torso and torso:IsA("BasePart") then
-			torso.CanCollide = false
-		end
-		z.entity.lying = true
+		layDown(z)
 	else
 		local id = if world
 			then Ecosystem.localType(Config.get("Ecosystems"), zombies, kind, world, rng:NextNumber()) or kind
@@ -290,7 +340,10 @@ local function stock(def: any, at: Vector3)
 		end
 		local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(f.ring[1], f.ring[2])
 		local spot = OpenGround.near(at + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), 6)
-		FS.place(def.id, spot, def.world, rng:NextNumber() < f.alive)
+		local alive = if Workspace:GetAttribute("BloodMoon")
+			then Config.get("BloodMoon").bodies.alive
+			else f.alive
+		FS.place(def.id, spot, def.world, rng:NextNumber() < alive)
 	end
 end
 

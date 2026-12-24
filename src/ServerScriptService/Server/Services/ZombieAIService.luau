@@ -235,7 +235,7 @@ end
 local function attack(z: any, p: any, now: number)
 	local mult = (now < z.buffUntil) and 1.2 or 1
 	z.attackReadyT = now + z.cfg.attackCd * (z.extra.cdMult or 1) * (z.extra.woundCd or 1) / mult
-	mult *= z.extra.woundDamage or 1 -- E58
+	mult *= (z.extra.woundDamage or 1) * (z.extra.damageMult or 1) -- E58 wounds, E59 a returning enemy
 	z.model:SetAttribute("Attacking", now)
 	local toT = (p.root.Position - z.root.Position)
 	-- E26: face the target only when it is not right on top of us: lookAt toward a zero direction gives a NaN

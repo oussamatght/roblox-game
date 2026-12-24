@@ -763,6 +763,16 @@
   - Bodies lie around the wrecked places. Hold the prompt to search one. Some only pretend: they get up when you stand
     close, sooner if you run, later if you crouch, and grab whoever searches them. Watch for a twitching hand, or shoot.
   - Bullets pass wire fences and iron bars. The infected still cannot see or strike through them.
-  - TEST panel, Ruins tab: "bodies". Test command `killnear` now stops at 220 studs (it used to kill the final boss
-    across the map and open the ending screen).
+  - TEST panel, Ruins tab: "bodies". Test command `killnear` now stops at 220 studs.
   - Shorter grass, so what lies in it can be seen.
+- E59 The one that killed you, Blood Moon:
+  - The infected that kills you gets a name (12 names) and is saved in your profile. One to two minutes later it comes
+    for you: bigger, tougher, outlined in red, with its name over its head. Each time it wins it gains a rank (5 at most).
+  - It learns. The kind of damage that hurt it most (head, body, legs, explosions, blades, cars) hurts it less next
+    time. Its name tag says what it learned, and every other way still hurts in full.
+  - Killing it pays 400 to 1,400 credits, XP and three drops. Friends who stand near get a share.
+  - Blood Moon: from the second night on, one night in three (at the latest every fourth) is red. More infected, a bit
+    faster, 1.5 times the pay. What dies gets up again once, unless you hit the head, blow it up or run it over.
+    Nearly every body on the ground pretends. Stay outside for most of the night and live: 500 credits and 400 XP.
+  - Normal nights have moonlight now: outlines can be read without the lamp.
+  - TEST panel, Ruins tab: "my enemy comes back", "Blood Moon on / off".

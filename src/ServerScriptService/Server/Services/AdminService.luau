@@ -19,6 +19,8 @@ Admin.Deps = {
 	"RuinService",
 	"HumanService",
 	"FallenService",
+	"NemesisService",
+	"BloodMoonService",
 	"CinematicService",
 	"HorrorService",
 	"ZombieService",
@@ -508,6 +510,13 @@ commands.ruin = function(p, n, part)
 	c:PivotTo(CFrame.new(OpenGround.near(at + Vector3.new(0, 0, 44), 10) + Vector3.new(0, 4, 0)))
 	return "ok"
 end
+-- E59 bloodmoon: a red night now (again = back to day); nemesis [head|body|legs|blast|melee|crush]: your enemy comes
+commands.bloodmoon = function()
+	return if svc.BloodMoonService.toggle() then "red" else "day"
+end
+commands.nemesis = function(p, trait)
+	return svc.NemesisService.summon(p, trait)
+end
 -- E58 fallen [go]: four bodies in front of you, two of them only pretend; go [dead] = stand next to the closest pretender
 -- (or real corpse)
 commands.fallen = function(p, where, dead)
@@ -787,7 +796,7 @@ commands.killnear = function(p, n, kind)
 		return "no character"
 	end
 	local list = {}
-	local function near(e: any): boolean -- E58: "near" once reached the final boss across the map
+	local function near(e: any): boolean -- E58: "near" used to mean the whole map
 		return (e.root.Position - root.Position).Magnitude < 220
 	end
 	for _, z in svc.ZombieService.all() do

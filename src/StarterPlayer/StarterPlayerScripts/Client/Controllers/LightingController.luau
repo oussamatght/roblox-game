@@ -16,6 +16,7 @@ local nightFactor = 0
 local flickerTick = 0
 local tint = Color3.new(1, 1, 1)
 local satShift = 0
+local redNight = 0 -- E59: 0..1, how far the red night has come up
 local snowEmitter: ParticleEmitter? = nil
 
 -- snowfall: one emitter on an invisible part that follows the camera (no per-flake instances)
@@ -142,6 +143,18 @@ function C:Start()
 				- weather.rain * 0.2
 			Lighting.Ambient = rgb(look.ambientDay):Lerp(rgb(look.ambientNight), nightFactor)
 			Lighting.OutdoorAmbient = rgb(look.outdoorDay):Lerp(rgb(look.outdoorNight), nightFactor)
+			-- E59: a red night: red air and red shadows (a horror place below keeps its own dark)
+			local moon = Config.get("BloodMoon").sky
+			local red = Workspace:GetAttribute("BloodMoon") == true and nightFactor > 0.2
+			redNight = math.clamp(redNight + (if red then moon.fade else -moon.fade), 0, 1)
+			if redNight > 0 then
+				atmosphere.Color = atmosphere.Color:Lerp(rgb(moon.air), redNight)
+				atmosphere.Density += (moon.density - atmosphere.Density) * redNight
+				atmosphere.Haze += (moon.haze - atmosphere.Haze) * redNight
+				Lighting.Brightness += moon.light * redNight
+				Lighting.Ambient = Lighting.Ambient:Lerp(rgb(moon.ambient), redNight)
+				Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(rgb(moon.ambient), redNight)
+			end
 			-- E48: a horror place is nearly black, thick with mist, tinted by its own light; your lamp matters
 			local horrorId = player:GetAttribute("HorrorSite")
 			-- no sky light down there
@@ -166,7 +179,7 @@ function C:Start()
 			local goal = zt and Color3.fromRGB(zt[1], zt[2], zt[3]) or Color3.new(1, 1, 1)
 			tint = tint:Lerp(goal, 0.15)
 			satShift += ((zcfg and zcfg.saturation or 0) - satShift) * 0.15
-			cc.TintColor = tint
+			cc.TintColor = if horrorId then tint else tint:Lerp(rgb(moon.tint), redNight)
 			cc.Saturation = -0.1 - weather.rain * 0.08 + satShift
 			local snowing = zcfg ~= nil and zcfg.lighting == "snow"
 			if snowing or snowEmitter then

@@ -162,7 +162,9 @@ function Spawner:Start()
 				local cap = Director.activeCap(balance.maxActiveZombies, #plist, frameEma)
 				local active = zs.activeCount()
 				-- spawn wave: pressure scales how many per second (1..3)
-				local budget = math.floor(pressure * 2 + rng:NextNumber())
+				-- E59: more gather under a red moon
+				local crowd = if workspace:GetAttribute("BloodMoon") then Config.get("BloodMoon").crowd else 1
+				local budget = math.floor(pressure * 2 * crowd + rng:NextNumber())
 				for _, p in plist do
 					if budget <= 0 or active >= cap then
 						break
@@ -181,7 +183,7 @@ function Spawner:Start()
 						end
 					end
 					if root and not zones.playerInSafeZone(p) then
-						if threat > 0 and nearbyCount(root.Position, 90) < 6 + threat * 3 then
+						if threat > 0 and nearbyCount(root.Position, 90) < (6 + threat * 3) * crowd then
 							local markers = candidateMarkers(root)
 							if #markers > 0 then
 								local m = markers[rng:NextInteger(1, #markers)]
@@ -227,6 +229,7 @@ function Spawner:Start()
 					-- the fleeing golden zombie (extra.flee) belongs to MayhemService, which ends that event itself
 					if
 						not z.extra.siegeGoal
+						and not z.extra.nemesis -- E59: NemesisService takes it away itself
 						and not z.extra.trial
 						and not z.extra.flee
 						and cull.tiers[z.cfg.tier]

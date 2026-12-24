@@ -350,10 +350,14 @@ return function(ctx: any)
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
 				note(list, Loc.t("test.ruinsHint"), 1)
-				button(grid(list, 2, 260), Loc.t("test.fallen"), 1, function()
-					admin("fallen") -- E58
-					ctx.close()
-				end, Theme.Color.Amber)
+				local top = grid(list, 2, 260)
+				-- E58 bodies, E59 the enemy that comes back and the red night
+				for i, cmd in { "fallen", "nemesis", "bloodmoon" } do
+					button(top, Loc.t("test." .. cmd), i, function()
+						admin(cmd)
+						ctx.close()
+					end, Theme.Color.Amber)
+				end
 				for w = 1, 18 do
 					heading(list, Loc.t("zone.world", { n = w }), 10 + w * 2)
 					local g = grid(list, 11 + w * 2, 150)

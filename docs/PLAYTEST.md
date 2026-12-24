@@ -476,3 +476,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. F8 > Ruins > bodies: four lie in front of you, two pretend. Can you tell which before they get up?
 3. Crouch to one and hold the search prompt.
 4. Shoot through a wire fence at the harbour or the biolab.
+
+## E59 quick check
+1. Let an infected kill you, then go back out. Does its return scare you? Is it too strong at rank 1?
+2. Kill it mostly with shots in the head, then let it win. Next time it wears an "iron face".
+3. F8 > Ruins > Blood Moon: shoot some in the chest and some in the head. Watch the ground.
+4. Walk through a normal night without the lamp: can you see enough?

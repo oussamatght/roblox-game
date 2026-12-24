@@ -416,3 +416,8 @@
 - Limbs are judged by where the shot passes the standing body, not by the moving mesh. A raised arm counts at its side.
 - Tried live in Studio with one player: leg shots to limp and crawl, an arm shot, searching a corpse and a pretender.
   Not tried: two players shooting the same infected, and a phone.
+
+## E59
+- Tried live with one player: a real death, the return, the reward, a red night with infected getting up. Not tried:
+  two players with an enemy each, and an enemy loaded from a saved profile (Studio does not save here).
+- An enemy that carries a robe or odd shape grows by up to 32%: very narrow doors may stop it for a moment.
