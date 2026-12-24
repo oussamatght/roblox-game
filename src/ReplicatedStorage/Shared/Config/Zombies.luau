@@ -517,6 +517,8 @@ for id, art in
 do
 	data[id].art = art
 end
+-- Phase E48: the horror places' bosses and fiends (Config/Horror)
+require(script.Parent.Parent.Logic.Horror).creatures(require(script.Parent.Horror).data, data)
 -- Phase E20: the 160 creatures and 12 new bosses of the 20 worlds (Config/Ecosystems)
 require(script.Parent.Parent.Logic.Ecosystem).derive(require(script.Parent.Ecosystems).data, data)
 
@@ -559,6 +561,7 @@ return {
 			art = "string?", -- body in ServerStorage/ArtLibrary/Creatures
 			abilities = "table?",
 			signature = "boolean?",
+			horror = "string?", -- E48: boss | fiend | shade | statue (HorrorService rules)
 			vehicle = "table?", -- {tank, heli} per hit on a 1000 HP hull
 			weak = "string?",
 			resist = "string?",

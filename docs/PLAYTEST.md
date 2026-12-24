@@ -420,3 +420,11 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 4. F8 > Weapons: look at the knife, axe, launcher and flare gun.
 5. Walk into the city: watch the infected limp, turn their heads and flinch when shot. Visit the airfield and the farm
    for the buses, tents and smoking wrecks.
+
+## E48 quick check (10 minutes)
+1. F8 > World > Skip all story films. F8 > Horror > world 1 > the gate. Walk in, use the prompt "Go down".
+2. Follow the objective text and the gold arrow: relics, kills, seals, boss, run, hold the gate. Was any step unclear?
+3. Turn the lamp on a Night Shade (worlds 1, 3...): it stops and burns. In world 5 or 10 look away from a Still One.
+4. Listen: is the music right for dread / chase / boss, and is anything too loud?
+5. Pause > Story: replay a film. Every line should be spoken. Switch the language to Arabic and French and repeat.
+6. With a friend: both go down; both must see the boss bar, and both get the escape bonus.

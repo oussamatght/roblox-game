@@ -14,6 +14,7 @@
 | 9 | Zones C and D, Chapter 4, remaining enemies | code complete (not yet run in Studio) |
 | 10 | AEGIS Facility and endgame | code complete (not yet run in Studio) |
 | 11 | Polish, audio, VFX, perf, security, release | partial: music, achievements, leaderboards, analytics, perf monitor, remote audit done; release docs pending |
+| E48 | Horror place, mission and boss in every world; voices in 3 languages; endless vehicle ammo and lamp | done; hand test pending |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

@@ -100,7 +100,11 @@ local function survivalText(player: Player): (string, boolean)
 		table.insert(parts, Loc.t("survival.hydrated"))
 	end
 	local bat = player:GetAttribute("Battery")
-	if type(bat) == "number" and (player:GetAttribute("FlashlightOn") or bat < 25) then
+	if
+		type(bat) == "number"
+		and not Config.get("Balance").flashlight.endless
+		and (player:GetAttribute("FlashlightOn") or bat < 25)
+	then
 		table.insert(parts, Loc.t("survival.battery", { n = math.floor(bat) }))
 		urgent = urgent or bat < 10
 	end

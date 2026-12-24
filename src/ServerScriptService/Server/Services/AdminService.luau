@@ -14,6 +14,8 @@ local Logger = require(Shared.Util.Logger)
 local log = Logger.new("Admin")
 local Admin = {}
 Admin.Deps = {
+	"CinematicService",
+	"HorrorService",
 	"ZombieService",
 	"EconomyService",
 	"ProgressionService",
@@ -466,6 +468,28 @@ commands.uwgo = function(p, id)
 		p:RequestStreamAroundAsync(at, 4)
 	end)
 	c:PivotTo(CFrame.new(at + Vector3.new(4, 3.5, 0)))
+	return "ok"
+end
+-- E48 nofilms: mark every story film as seen (test travel without films; Pause > Story still replays them)
+commands.nofilms = function(p)
+	svc.CinematicService.markAll(p)
+	return "films skipped"
+end
+-- E48 horror <world> [Gate | Entry | Hall | Side | Vault | Den]: unlock the worlds and stand at that horror place
+commands.horror = function(p, n, part)
+	local world = tonumber(n)
+	local where = if type(part) == "string" then part else "Gate"
+	local at = world and svc.HorrorService.spot(world, where)
+	local c = p.Character
+	if not world or not at or not c then
+		return "unknown"
+	end
+	commands.worlds(p)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
+	c:PivotTo(CFrame.new(at + Vector3.new(0, 3.5, 0)))
 	return "ok"
 end
 -- E44 mbgo <lairId>: stand 30 studs from a mini-boss lair (it wakes); mb <lairId> [reset | kill]: its state

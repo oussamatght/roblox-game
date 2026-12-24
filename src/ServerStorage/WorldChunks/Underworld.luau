@@ -13,6 +13,7 @@ local Kits = require(MF.Kits)
 local Buildings = require(MF.Buildings)
 local Config = require(ReplicatedStorage.Shared.Config)
 local U = require(ReplicatedStorage.Shared.Logic.Underworld)
+local Horror = require(script.Parent.Horror) -- E48 looks and dressing of the horror places
 
 local C, M = Palette.Color, Palette.Mat
 local V = Vector3.new
@@ -187,7 +188,7 @@ local function side(
 	end
 end
 
-local function tunnel(parent: Instance, t: any, tunnelH: number, look: any)
+local function tunnel(parent: Instance, t: any, tunnelH: number, look: any, horror: boolean?)
 	local from, to = t.from, t.to
 	-- run into both chambers far enough that, even when the tunnel meets the wall at an angle, both tunnel walls
 	-- reach past the wall's thickness (otherwise a slit to the outside shows the sky)
@@ -245,7 +246,26 @@ local function tunnel(parent: Instance, t: any, tunnelH: number, look: any)
 			{ name = "Prop", color = C.Wood, mat = M.Wood }
 		)
 	end
-	bulb(parent, (base * CFrame.new(0, tunnelH - 3, 0)).Position, C.Amber, 26)
+	if not horror then
+		bulb(parent, (base * CFrame.new(0, tunnelH - 3, 0)).Position, C.Amber, 26)
+	elseif not t.hidden then
+		local glow = B.part(
+			parent,
+			V(1.6, 0.4, 1.6),
+			base * CFrame.new(0, tunnelH - 0.4, 0),
+			{ name = "Bulb", color = look.light, mat = M.Neon, canCollide = false, tag = "FlickerLight" }
+		)
+		light(glow, look.light, 24, 1)
+	end
+	-- E48 false wall: looks like the chamber's wall, you walk through it (a secret room behind)
+	if t.hidden then
+		B.part(
+			parent,
+			V(t.width + 6, tunnelH + 2, 1.2),
+			CFrame.lookAt(from, from + t.dir) * CFrame.new(0, tunnelH / 2, 0),
+			{ name = "FalseWall", color = look.wall, mat = look.wmat, canCollide = false }
+		)
+	end
 end
 
 -- spots on the floor of a room, away from the walls (rng-driven, deterministic)
@@ -773,6 +793,7 @@ function W.buildRegion(parent: Instance, region: any): ({ [string]: BasePart }, 
 	for _, t in region.tunnels do
 		local tt = U.tunnel(region, t)
 		if tt then
+			tt.hidden = t.hidden
 			table.insert(tunnels, tt)
 			for _, end_ in
 				{ { room = t.a, p = tt.from, side = tt.sideA }, { room = t.b, p = tt.to, side = tt.sideB } }
@@ -789,7 +810,7 @@ function W.buildRegion(parent: Instance, region: any): ({ [string]: BasePart }, 
 	end
 	local exits: { [string]: BasePart } = {}
 	for i, room in region.rooms do
-		local look = LOOK[room.kind] or LOOK.cave
+		local look = LOOK[room.kind] or Horror.LOOK[room.kind] or LOOK.cave
 		local rng = Random.new(#region.id * 131 + i * 17)
 		local r = U.rect(region, room)
 		local f = Instance.new("Folder")
@@ -821,7 +842,7 @@ function W.buildRegion(parent: Instance, region: any): ({ [string]: BasePart }, 
 		for _, s in { "x0", "x1", "z0", "z1" } do
 			side(f, r, s, y, y - drop, room.h, look, mine, cfg.tunnelHeight, rng, cfg.wallStep)
 		end
-		local dress = DRESS[room.kind]
+		local dress = DRESS[room.kind] or (if region.horror then Horror.dress else nil)
 		if dress then
 			dress(f, room, r, y, rng, look, region.zone)
 		end
@@ -843,6 +864,9 @@ function W.buildRegion(parent: Instance, region: any): ({ [string]: BasePart }, 
 			local x, z = floorSpot()
 			marker(f, "LootSpawn", V(x, y + 1, z), region.zone, room.lootTable)
 		end
+		if region.exitRooms and not table.find(region.exitRooms, room.id) then
+			continue -- E48: a horror place has one way out
+		end
 		local at, s = exitSpot(r, mine)
 		exits[room.id] = wayUp(f, V(at.X, y, at.Z), s, region.nameKey)
 		exits[room.id]:SetAttribute("Room", room.id)
@@ -852,7 +876,13 @@ function W.buildRegion(parent: Instance, region: any): ({ [string]: BasePart }, 
 	tf.Name = "Tunnels"
 	tf.Parent = folder
 	for _, t in tunnels do
-		tunnel(tf, t, cfg.tunnelHeight, LOOK.cave)
+		tunnel(
+			tf,
+			t,
+			cfg.tunnelHeight,
+			if region.horror then Horror.LOOK[region.horror.theme] else LOOK.cave,
+			region.horror ~= nil
+		)
 	end
 	folder.Parent = parent
 	return exits, B.partCount(folder)
@@ -864,7 +894,7 @@ function W.build(parent: Instance): ({ [string]: { [string]: BasePart } }, numbe
 	root.Name = "Underworld"
 	root.Parent = parent
 	local all, total = {}, 0
-	for _, region in Config.get("Underworld").regions do
+	for _, region in U.all() do -- E43 regions, E48 horror places
 		local exits, n = W.buildRegion(root, region)
 		all[region.id] = exits
 		total += n

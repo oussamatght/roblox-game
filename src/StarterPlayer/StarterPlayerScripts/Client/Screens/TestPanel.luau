@@ -207,6 +207,7 @@ return function(ctx: any)
 					{ "test.spawnZombies", "spawn", "Walker", "5" },
 					{ "test.clearZombies", "clear" },
 					{ "test.hurt", "hurt", "3000" },
+					{ "test.noFilms", "nofilms" },
 				}
 				for i, r in rows do
 					button(t, Loc.t(r[1]), i, function()
@@ -292,6 +293,34 @@ return function(ctx: any)
 						admin("boss", w.boss)
 						ctx.close()
 					end, Theme.Color.Red)
+				end
+			end,
+		},
+		{
+			-- Phase E48: the horror place of every world: its gate, the inside, its mission
+			label = Loc.t("test.tab.horror"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.horrorHint"), 1)
+				button(grid(list, 2, 220), Loc.t("test.skip"), 1, function()
+					admin("skip")
+				end, Theme.Color.Amber)
+				for i, s in Config.get("Horror").sites do
+					local id = "H" .. s.world
+					heading(list, s.world .. " · " .. Loc.t("hr." .. id), 10 + i * 2)
+					local g = grid(list, 11 + i * 2, 190)
+					for j, row in
+						{ { "hr.gate", "Gate" }, { "test.inside", "Entry" }, { "hr.room.Den", "Den" } }
+					do
+						button(g, Loc.t(row[1]), j, function()
+							admin("horror", tostring(s.world), row[2])
+							ctx.close()
+						end, if j == 3 then Theme.Color.Red else nil)
+					end
+					button(g, Loc.t("test.horrorMission"), 4, function()
+						admin("mission", "horror_" .. s.world)
+						ctx.close()
+					end, Theme.Color.Amber)
 				end
 			end,
 		},

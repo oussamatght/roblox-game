@@ -71,6 +71,7 @@ type Run = {
 	contestedAt: number?, -- E42: last time a wave zombie hit the point
 	contestNote: number?,
 	bossPush: number?,
+	kindNow: any?, -- E48: handler of the current objective when another service runs it
 }
 local NEST_HP = 1400
 local NEST_SMALL_ARMS = 0.12 -- nests barely notice bullets: bring explosives or a vehicle
@@ -117,6 +118,20 @@ end
 local gates: { (Player, string) -> (boolean, string?) } = {}
 function Missions.addGate(fn: (Player, string) -> (boolean, string?))
 	table.insert(gates, fn)
+end
+
+-- Phase E48: objective kinds run by another service (HorrorService: relics, seals, slay, escape).
+--   enter(run, o) when it becomes current, tick(run, o, dt, players) twice a second, leave(run) when it ends for any
+--   reason (done, abandoned, failed), place(run, o) = where the guide points (nil = the objective's poi).
+export type Kind = {
+	enter: ((any, any) -> ())?,
+	tick: ((any, any, number, { Player }) -> ())?,
+	leave: ((any) -> ())?,
+	place: ((any, any) -> Vector3?)?,
+}
+local kinds: { [string]: Kind } = {}
+function Missions.addKind(name: string, k: Kind)
+	kinds[name] = k
 end
 
 function Missions.availability(player: Player, id: string): (boolean, string?)
@@ -200,7 +215,10 @@ local function snapshot(run: Run?): any
 	end
 	local o = Mission.current(run.state)
 	local e = run.escort
-	local target = o and (if o.poi then Pois.get(o.poi) else placeOf(run, o)) or nil
+	local k = o and kinds[o.kind]
+	local target = (k and k.place and k.place(run, o))
+		or o and (if o.poi then Pois.get(o.poi) else placeOf(run, o))
+		or nil
 	if e then
 		target = e.to
 	end
@@ -235,6 +253,11 @@ local function push(run: Run)
 end
 
 local function clearItems(run: Run)
+	local k = run.kindNow
+	run.kindNow = nil
+	if k and k.leave then
+		k.leave(run)
+	end
 	for _, i in run.items do
 		i:Destroy()
 	end
@@ -728,6 +751,12 @@ local function enter(run: Run)
 		startConvoy(run, o)
 	elseif o.kind == "escort" then
 		spawnEscort(run, o)
+	elseif kinds[o.kind] then
+		local k = kinds[o.kind]
+		run.kindNow = k
+		if k.enter then
+			k.enter(run, o)
+		end
 	end
 end
 
@@ -832,6 +861,19 @@ function Missions.event(player: Player, e: any)
 	local run = Missions.runOf(player)
 	if run then
 		feed(run, e)
+	end
+end
+
+-- E48: the same for a run the caller already holds; push = only refresh the guide
+function Missions.feed(run: any, e: any)
+	if runs[run.owner] == run then
+		feed(run, e)
+	end
+end
+
+function Missions.push(run: any)
+	if runs[run.owner] == run then
+		push(run)
 	end
 end
 
@@ -1101,6 +1143,11 @@ local function tick(dt: number)
 				finish(run, false, run.state.reason)
 			elseif run.escort then
 				push(run)
+			end
+		elseif kinds[o.kind] then
+			local k = kinds[o.kind]
+			if k.tick then
+				k.tick(run, o, dt, players)
 			end
 		elseif o.kind == "destroy" then
 			for _, nest in run.nests do

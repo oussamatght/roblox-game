@@ -163,7 +163,12 @@ function A.apply(m: Model, art: Model, cfg: any, s: number, world: any?): Vector
 			rest = j.C0 * j.C1:Inverse()
 			local side = if cf.X < 0 then -1 else 1
 			local pivot = if src.Name == "head"
-				then cf.Position - Vector3.new(0, size.Y * 0.4, 0)
+				then cf.Position
+					- Vector3.new(0, size.Y * 0.4, 0) -- E48 bodies made in a T pose: the arm is turned down, its shoulder is the inner end of the mesh
+
+				elseif def[2]:find("Shoulder") and math.abs(cf.RightVector.Y) > 0.2 then (
+					cf * CFrame.new(-side * size.X * 0.42, 0, 0)
+				).Position
 				elseif def[2]:find("Shoulder") then cf.Position + Vector3.new(
 					-side * size.X * 0.32,
 					size.Y * 0.4,

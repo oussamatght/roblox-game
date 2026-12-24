@@ -422,3 +422,193 @@ user uploads (many labelled as ripped from commercial games), so none were used.
 | Weapons/Machete | body | 140150877370493 | 75286326586381 | generated |
 | Weapons/Pistol | body | 92427127482723 | 70664398937524 | generated |
 | Weapons/Projector | body | 100443812270830 | 85590981700226 | generated |
+
+## E48 creature bodies (Roblox Studio generate_mesh, owned by the Studio account)
+| Model | Part | Mesh | Texture | Status |
+|---|---|---|---|---|
+| Creatures/Ally | head | 137903912244214 | 84828417500888 | generated |
+| Creatures/Ally | torso | 122163773702142 | 112653421371590 | generated |
+| Creatures/Ally | left arm | 120147196310326 | 104630621061453 | generated |
+| Creatures/Ally | right arm | 126629650813808 | 123804893302223 | generated |
+| Creatures/Ally | left leg | 89750510407071 | 138676975230001 | generated |
+| Creatures/Ally | right leg | 71277839165531 | 126006039381630 | generated |
+| Creatures/AntlerKing | head | 77488652245126 | 89583848702560 | generated |
+| Creatures/AntlerKing | torso | 83122800063782 | 85526448236640 | generated |
+| Creatures/AntlerKing | left arm | 97473795678129 | 79987915319391 | generated |
+| Creatures/AntlerKing | right arm | 107455628817486 | 114211511228170 | generated |
+| Creatures/AntlerKing | left leg | 92469019144628 | 139234973384524 | generated |
+| Creatures/AntlerKing | right leg | 126257923381794 | 138011139364522 | generated |
+| Creatures/BoneEater | head | 133456759750010 | 85500034346578 | generated |
+| Creatures/BoneEater | torso | 87514735521000 | 138504516984541 | generated |
+| Creatures/BoneEater | left arm | 71902974639361 | 131795314508088 | generated |
+| Creatures/BoneEater | right arm | 76624442397841 | 114247970028183 | generated |
+| Creatures/BoneEater | left leg | 79934990545180 | 79184656647344 | generated |
+| Creatures/BoneEater | right leg | 121071312559888 | 114272268903608 | generated |
+| Creatures/CaptainBelow | head | 110185006867229 | 71000864676412 | generated |
+| Creatures/CaptainBelow | torso | 104156131311658 | 80182296076851 | generated |
+| Creatures/CaptainBelow | left arm | 88593838555459 | 113251300191039 | generated |
+| Creatures/CaptainBelow | right arm | 104396664850476 | 88787950758063 | generated |
+| Creatures/CaptainBelow | left leg | 82939061739790 | 95432343935084 | generated |
+| Creatures/CaptainBelow | right leg | 88846425136873 | 130307289713912 | generated |
+| Creatures/DrownedBride | head | 108679432003687 | 117429501571566 | generated |
+| Creatures/DrownedBride | torso | 131672957373179 | 75912152090323 | generated |
+| Creatures/DrownedBride | right arm | 134468845836155 | 87607899614276 | generated |
+| Creatures/DrownedBride | left arm | 133550447285222 | 113339385718884 | generated |
+| Creatures/DrownedBride | right leg | 92930117972646 | 121488686521882 | generated |
+| Creatures/DrownedBride | left leg | 97293691754892 | 133681890123004 | generated |
+| Creatures/FacelessSergeant | head | 116269545210678 | 118188701419440 | generated |
+| Creatures/FacelessSergeant | torso | 110904257950999 | 121232044738977 | generated |
+| Creatures/FacelessSergeant | left arm | 77501503512259 | 112782394530664 | generated |
+| Creatures/FacelessSergeant | right arm | 134714402390535 | 86116180327838 | generated |
+| Creatures/FacelessSergeant | left leg | 136561143106018 | 124724929761758 | generated |
+| Creatures/FacelessSergeant | right leg | 109031758495356 | 97816937646734 | generated |
+| Creatures/FallenSeraph | head | 81324725024297 | 83906862369345 | generated |
+| Creatures/FallenSeraph | torso | 74102463571259 | 121972847120245 | generated |
+| Creatures/FallenSeraph | right arm | 84176754453604 | 99374619899652 | generated |
+| Creatures/FallenSeraph | left arm | 77730926551660 | 88204654524840 | generated |
+| Creatures/FallenSeraph | left leg | 87724207302926 | 119336253650880 | generated |
+| Creatures/FallenSeraph | right leg | 105963508544525 | 123335566183621 | generated |
+| Creatures/FurnaceSaint | head | 120284709834960 | 94027525497900 | generated |
+| Creatures/FurnaceSaint | torso | 85082365842662 | 109973467036292 | generated |
+| Creatures/FurnaceSaint | left arm | 128531960248424 | 101770742193493 | generated |
+| Creatures/FurnaceSaint | right arm | 79017462239212 | 112218783512674 | generated |
+| Creatures/FurnaceSaint | left leg | 112543221266167 | 100267963737456 | generated |
+| Creatures/FurnaceSaint | right leg | 117352337443717 | 118678878036787 | generated |
+| Creatures/HalfMan | head | 105809277439400 | 90876622730923 | generated |
+| Creatures/HalfMan | torso | 131787546720243 | 90960631936753 | generated |
+| Creatures/HalfMan | left arm | 106105594432425 | 73822524508417 | generated |
+| Creatures/HalfMan | right arm | 83146783940026 | 127802724331132 | generated |
+| Creatures/HalfMan | left leg | 71431453059791 | 99291832768765 | generated |
+| Creatures/HalfMan | right leg | 90574752583491 | 137433225170672 | generated |
+| Creatures/HarvestKing | head | 113685618074264 | 101971755387597 | generated |
+| Creatures/HarvestKing | torso | 139752412901470 | 92054629414869 | generated |
+| Creatures/HarvestKing | right arm | 86151360127441 | 76660123699886 | generated |
+| Creatures/HarvestKing | left arm | 101927572100155 | 131554606876351 | generated |
+| Creatures/HarvestKing | right leg | 126679056944691 | 98751577881180 | generated |
+| Creatures/HarvestKing | left leg | 102524662577471 | 109293226522080 | generated |
+| Creatures/HellImp | head | 138104454614838 | 105323961348788 | generated |
+| Creatures/HellImp | torso | 110572486009429 | 105489637632309 | generated |
+| Creatures/HellImp | left arm | 125318456247640 | 138811249891880 | generated |
+| Creatures/HellImp | right arm | 120474239241950 | 72765073427143 | generated |
+| Creatures/HellImp | left leg | 104868122505565 | 112911932238903 | generated |
+| Creatures/HellImp | right leg | 104539726071399 | 88554664615591 | generated |
+| Creatures/LastConductor | head | 73907015932573 | 89136160987539 | generated |
+| Creatures/LastConductor | torso | 122204982151790 | 73888658370917 | generated |
+| Creatures/LastConductor | left arm | 96725634347808 | 70598594122011 | generated |
+| Creatures/LastConductor | right arm | 82565135720881 | 108825782790185 | generated |
+| Creatures/LastConductor | left leg | 112002134459390 | 123376515551885 | generated |
+| Creatures/LastConductor | right leg | 78263977539862 | 107851927482586 | generated |
+| Creatures/Mercenary | head | 96700365095835 | 103983787623837 | generated |
+| Creatures/Mercenary | torso | 106927229997224 | 82889171807003 | generated |
+| Creatures/Mercenary | left arm | 72406130231459 | 137788035254249 | generated |
+| Creatures/Mercenary | right arm | 74168988863966 | 132256862001529 | generated |
+| Creatures/Mercenary | left leg | 86983096607512 | 97430519642514 | generated |
+| Creatures/Mercenary | right leg | 133564292405627 | 111973170491366 | generated |
+| Creatures/MotherVat | head | 109692594276547 | 88936407587622 | generated |
+| Creatures/MotherVat | torso | 116295357911357 | 110819271217045 | generated |
+| Creatures/MotherVat | left arm | 113026678973688 | 104430080655551 | generated |
+| Creatures/MotherVat | right arm | 97337262397107 | 98105469334234 | generated |
+| Creatures/MotherVat | left leg | 80763997775941 | 135971132573216 | generated |
+| Creatures/MotherVat | right leg | 132912080160602 | 104620846806099 | generated |
+| Creatures/NightShade | head | 124152809055652 | 123331377068045 | generated |
+| Creatures/NightShade | torso | 123882062686378 | 108491680356135 | generated |
+| Creatures/NightShade | left arm | 91212248420722 | 71727166302836 | generated |
+| Creatures/NightShade | right arm | 127830114748527 | 95315193684092 | generated |
+| Creatures/NightShade | right leg | 106701781355225 | 111764081293278 | generated |
+| Creatures/NightShade | left leg | 80470387116437 | 97739016726601 | generated |
+| Creatures/NightSurgeon | head | 110398916700361 | 128261345037709 | generated |
+| Creatures/NightSurgeon | torso | 115814254652248 | 130808544198280 | generated |
+| Creatures/NightSurgeon | left arm | 93213878923126 | 84175989262504 | generated |
+| Creatures/NightSurgeon | right arm | 83151231738158 | 90870733421441 | generated |
+| Creatures/NightSurgeon | left leg | 86517734471798 | 120820343671045 | generated |
+| Creatures/NightSurgeon | right leg | 101784865996060 | 89869337087761 | generated |
+| Creatures/PaleQueen | head | 128687332392924 | 102962297105320 | generated |
+| Creatures/PaleQueen | torso | 89260442826676 | 102804339879358 | generated |
+| Creatures/PaleQueen | left arm | 115553150275346 | 79631722863484 | generated |
+| Creatures/PaleQueen | right arm | 88726289076671 | 80608201654257 | generated |
+| Creatures/PaleQueen | left leg | 87327522430058 | 134408607941394 | generated |
+| Creatures/PaleQueen | right leg | 135716457664025 | 116719495483386 | generated |
+| Creatures/Raider | head | 88031152495777 | 113923278150834 | generated |
+| Creatures/Raider | torso | 121730314398051 | 101373182371740 | generated |
+| Creatures/Raider | left arm | 77510764036685 | 94507380393595 | generated |
+| Creatures/Raider | right arm | 119529852633063 | 100305273675210 | generated |
+| Creatures/Raider | left leg | 95109656023379 | 132746097358600 | generated |
+| Creatures/Raider | right leg | 75722772489790 | 85421912465394 | generated |
+| Creatures/RedDevil | head | 118591021266611 | 138308650656415 | generated |
+| Creatures/RedDevil | torso | 115066373237005 | 134362207787267 | generated |
+| Creatures/RedDevil | left arm | 73241411825524 | 127062303286911 | generated |
+| Creatures/RedDevil | right arm | 117348696948069 | 113656937580933 | generated |
+| Creatures/RedDevil | left leg | 120589201452748 | 95408298351754 | generated |
+| Creatures/RedDevil | right leg | 107847097848576 | 73666697004825 | generated |
+| Creatures/StaticMan | head | 136918443370380 | 105741895899923 | generated |
+| Creatures/StaticMan | torso | 91586039195354 | 127242294717920 | generated |
+| Creatures/StaticMan | left arm | 137008177032034 | 119377515492196 | generated |
+| Creatures/StaticMan | right arm | 88459125107850 | 126448836582699 | generated |
+| Creatures/StaticMan | left leg | 127133197785708 | 72834960966895 | generated |
+| Creatures/StaticMan | right leg | 70590981025244 | 93663327058944 | generated |
+| Creatures/TheJailer | head | 110666364407340 | 101068755488303 | generated |
+| Creatures/TheJailer | torso | 98519291981599 | 135980746078470 | generated |
+| Creatures/TheJailer | right arm | 120184724729152 | 140368787037740 | generated |
+| Creatures/TheJailer | left arm | 132861652574282 | 73212730541524 | generated |
+| Creatures/TheJailer | right leg | 134301202611471 | 91243292287608 | generated |
+| Creatures/TheJailer | left leg | 85573824093297 | 138384576219728 | generated |
+| Creatures/TheNavigator | head | 94582022922136 | 95297186292282 | generated |
+| Creatures/TheNavigator | torso | 86978555988337 | 107430233081694 | generated |
+| Creatures/TheNavigator | left arm | 91613276868756 | 136023496095240 | generated |
+| Creatures/TheNavigator | right arm | 78859426994725 | 70769659269170 | generated |
+| Creatures/TheNavigator | left leg | 128544278025185 | 111297652117014 | generated |
+| Creatures/TheNavigator | right leg | 88164361961445 | 95225867337982 | generated |
+| Creatures/ThePorcelain | head | 71421571044139 | 135157683188755 | generated |
+| Creatures/ThePorcelain | torso | 84208657898069 | 78307759111696 | generated |
+| Creatures/ThePorcelain | left arm | 121431945078984 | 81393583206119 | generated |
+| Creatures/ThePorcelain | right arm | 120919288844844 | 113488057552042 | generated |
+| Creatures/ThePorcelain | left leg | 105262620439906 | 80988390939833 | generated |
+| Creatures/ThePorcelain | right leg | 130852707404272 | 94129339502331 | generated |
+
+## E48 audio (Roblox catalogue, free for use inside Roblox: music by APMOfficial, effects by ProSoundEffects)
+All of them loaded in Studio on 2026-12-24.
+
+| Asset id | Used in Config/Audio |
+|---|---|
+| 1840639475 | `DreadA = "rbxassetid://1840639475", -- The Dark (a), APM` |
+| 1842402327 | `DreadB = "rbxassetid://1842402327", -- Voices from the Underworld (d), APM` |
+| 1839944937 | `DreadC = "rbxassetid://1839944937", -- Lying In Wait b, APM` |
+| 1844251210 | `DreadD = "rbxassetid://1844251210", -- In The Shadows, APM` |
+| 1847763593 | `DreadE = "rbxassetid://1847763593", -- Ghostly B, APM` |
+| 9041782131 | `DreadF = "rbxassetid://9041782131", -- Dark Minds, APM` |
+| 1839621885 | `DreadG = "rbxassetid://1839621885", -- Ominous, APM` |
+| 1844939831 | `DreadH = "rbxassetid://1844939831", -- Cold Fear 18, APM` |
+| 1836485120 | `ChaseA = "rbxassetid://1836485120", -- Kodo Dragon 30, APM` |
+| 1841122574 | `ChaseB = "rbxassetid://1841122574", -- Close to the Edge (e), APM` |
+| 1848097665 | `ChaseC = "rbxassetid://1848097665", -- Thunder Troops E, APM` |
+| 1848110242 | `RitualA = "rbxassetid://1848110242", -- Demonic Ritual, APM` |
+| 1846540035 | `RitualB = "rbxassetid://1846540035", -- Demonic Ritual A, APM` |
+| 1839491003 | `RitualC = "rbxassetid://1839491003", -- Temple Of Doom, APM` |
+| 9043365842 | `heartbeat = "rbxassetid://9043365842", -- HEARTBEAT 02 96BPM, APM` |
+| 9113987603 | `roar = "rbxassetid://9113987603", -- Creature Vocal Roars 1, Pro Sound Effects` |
+| 9113980319 | `growl = "rbxassetid://9113980319", -- Creature Mix Roar Growl 1, PSE` |
+| 9043345728 | `scream = "rbxassetid://9043345728", -- HORROR SCREAM 06, APM` |
+| 9047014318 | `stinger = "rbxassetid://9047014318", -- Beautiful Horror Stinger 1, APM` |
+| 9041752524 | `hit = "rbxassetid://9041752524", -- Eyes Scream Horror Hit, APM` |
+| 9113804436 | `seal = "rbxassetid://9113804436", -- Church Bell Tolling 1, PSE` |
+| 9114224675 | `collapse = "rbxassetid://9114224675", -- Earthquake Explosion 5, PSE` |
+| 9113220485 | `rocks = "rbxassetid://9113220485", -- Avalanche Rocky Destruction 1, PSE` |
+| 9116638811 | `groan = "rbxassetid://9116638811", -- Metal Groans Twisting 6, PSE` |
+| 9125774208 | `radio = "rbxassetid://9125774208", -- Police Radio Voices Static 1, PSE` |
+| 9125440141 | `"rbxassetid://9125440141", -- Vocal Whisper Wind Ghosts, PSE` |
+| 9114228578 | `"rbxassetid://9114228578", -- Eerie Whispering Demon 4, PSE` |
+| 9114228524 | `"rbxassetid://9114228524", -- Eerie Whispering Demon 2, PSE` |
+| 9043347334 | `"rbxassetid://9043347334", -- DISTURBED WHISPERS 07, APM` |
+| 9112844294 | `ward = "rbxassetid://9112844294", -- Prison Ambience 1, PSE` |
+| 9112823197 | `lava = "rbxassetid://9112823197", -- Lava Rumble 1, PSE` |
+| 9112837857 | `forest = "rbxassetid://9112837857", -- Night Jungle 3, PSE` |
+| 9119414091 | `ship = "rbxassetid://9119414091", -- Spaceship Interior Constant 1, PSE` |
+| 9114625552 | `wind = "rbxassetid://9114625552", -- Gods Wind Spooky Eerie 3, PSE` |
+| 9112889917 | `deep = "rbxassetid://9112889917", -- Underwater Ambience 1, PSE` |
+| 9112889082 | `machine = "rbxassetid://9112889082", -- Transformer Hum 1, PSE` |
+| 9112892993 | `war = "rbxassetid://9112892993", -- Warfare Composite 601, PSE` |
+| 9112775624 | `tunnel = "rbxassetid://9112775624", -- Eerie Presence 3, PSE` |
+| 9112795571 | `deepcave = "rbxassetid://9112795571", -- Hollow Rumble 2, PSE` |
+| 9125440130 | `bell = "rbxassetid://9125440130", -- Eerie Vocal Whisper Wind, PSE` |
+| 9112889325 | `electric = "rbxassetid://9112889325", -- Transformer Hum 3, PSE` |
+| 9112844294 | `chains = "rbxassetid://9112844294", -- Prison Ambience 1, PSE` |

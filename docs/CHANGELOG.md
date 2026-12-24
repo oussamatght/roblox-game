@@ -648,3 +648,22 @@
   has its own pace (+-12%, same average), weaves a little and speeds up from a standstill.
 - **Worlds**: 54 large set pieces (buses, tankers, army tents, sandbag posts, barricades), about 160 trees, 3D wrecks
   and dumpsters everywhere, some wrecks smoking or burning. About 49,000 world parts (warning level 60,000).
+
+## 2026-12-24: E48 horror places, voices, endless ammo
+- **A horror place under every world** (18): its own gate, look, sound, monsters, mission and boss. Themes: sealed
+  hospital, furnace, dead forest, fallen ship, ice crypt, drowned chapel, nursery, trench, glow pit, ghost train, bone
+  quarry, buried harvest, mirror ward, fallen choir, black substation, block zero, wreck, red gate. Config/Horror,
+  Logic/Horror, HorrorService, WorldChunks/Horror, HorrorController.
+- **The mission** (`horror_1`..`horror_18`): go down, find 3 relics, kill 8, break 3 seals, kill the boss, run out while
+  the place collapses (bonus for getting out), hold the gate. It starts by itself when you go in.
+- **Rules that change the fight**: Night Shades burn in your lamp light, Still Ones move only when nobody looks,
+  hazard floors warn before they strike. Breaking a seal kills the lamps for a moment. Fiends come back.
+- **22 new bodies** (18 bosses, imp, shade, raider, mercenary, ally); the last three are not used yet.
+- **Horror sound**: 14 licensed music tracks (dread, chase, ritual), place loops, heartbeat, whispers behind you.
+- **Voices fixed**: 280 of 392 recordings were silent (never uploaded, or not approved by Roblox). Those lines, and every
+  line that never had a recording, are now spoken by the engine's speech, one voice per character, in English, French
+  and Arabic (Config/Speech). Working recordings are still used first.
+- **Endless** vehicle ammo (magazines still reload) and flashlight battery.
+- TEST panel: Horror tab (gate / inside / lair / mission of each world), "Skip all story films". Admin: `horror`,
+  `nofilms`.
+- Language files split in two: `ar.luau` was over Studio's 200,000 character limit, so live sync could not update it.

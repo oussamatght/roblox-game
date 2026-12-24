@@ -86,7 +86,7 @@
 - **Dressing:** ~9,700 extra parts. Studio physics stayed at 60 FPS, but not profiled on a phone. Lower
   `Environment.dressing.counts` (or set `enabled = false`) if mobile frame rate suffers. City streets in Greywood
   got no car wrecks (road paint and kerbs leave too little clear space); wrecks are in the other regions.
-- **3 voice sheets waiting for Roblox moderation (2026-12-18):** en_2, en_3 and fr_2 return "Asset is not approved
+- **3 voice sheets waiting for Roblox moderation (2026-12-18; still refused 2026-12-24, covered by E48 speech):** en_2, en_3 and fr_2 return "Asset is not approved
   for the requester". Until Roblox approves them, the English recordings, escort lines, radio messages and trader lines
   and the French recordings/escort lines play as subtitles only. If Roblox rejects one, re-upload that file and run
   `python tools/audio/apply_ids.py` with its new id. The other 64 audio assets load and play.
@@ -354,3 +354,10 @@
 - After publishing under a different account or group, the meshes may need permission (Creator Hub > asset > access).
 - The Studio playtest logged server frames of about 29 ms (budget 22) on the owner's laptop; not compared with E46.
 - Older warning, not from E47: the client does not listen to the remote `DirectorState` ("queue exhausted").
+
+## E48
+- Played end to end by script (real prompts, kills by a test command): the horror missions of worlds 1, 12 and 13. The
+  other 15 share the same code and were only visited and photographed. Nobody has fought a boss by hand yet.
+- Not tested: two players inside, phone, gamepad, loudness and mood of the music (nobody has listened).
+- About 62,000 world parts on the server (warning level 60,000); a client holds 9,000 to 23,000 through streaming.
+- On a very small window the mission text sits on top of the minimap.

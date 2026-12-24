@@ -74,6 +74,11 @@ local worlds = {
 	[20] = { level = 69, required = {}, side = {} },
 }
 
+-- Phase E48: every world's horror place is a side mission of that world
+for _, s in require(script.Parent.Horror).data.sites do
+	table.insert((worlds :: any)[s.world].side, "horror_" .. s.world)
+end
+
 -- Attachments by world (the brief: world 2 improved magazines, world 3 suppressor + improved optics, world 4 red dot...)
 local attachmentWorld: { [string]: number } = {
 	FLASHLIGHT = 1,

@@ -73,6 +73,17 @@ local function markSeen(p: Player, id: string)
 	end
 end
 
+-- E48 (testers): mark every story film as seen, so jumping between worlds is not interrupted
+function Cine.markAll(p: Player)
+	for id in Config.get("Story").cutscenes do
+		markSeen(p, id)
+	end
+	for _, w in Config.get("Ecosystems").worlds do
+		markSeen(p, "boss_" .. w.boss)
+	end
+	pending[p] = nil
+end
+
 local function rootOf(p: Player): BasePart?
 	return p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
@@ -103,7 +114,13 @@ end
 
 local function calm(p: Player): boolean
 	local root = rootOf(p)
-	if not root or p:GetAttribute("VehicleRole") or p:GetAttribute("Downed") then
+	-- E48: never inside a horror place (the world film would play over the chase)
+	if
+		not root
+		or p:GetAttribute("VehicleRole")
+		or p:GetAttribute("Downed")
+		or p:GetAttribute("HorrorSite")
+	then
 		return false
 	end
 	local until_ = p:GetAttribute("CinematicUntil")

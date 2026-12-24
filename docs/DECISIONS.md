@@ -302,3 +302,11 @@
 - 2026-12-24 (E48): Vehicle ammo and the flashlight battery are endless through switches (Config/Vehicles.gunnery.endless,
   Config/Balance.flashlight.endless). Magazines still reload; the rearm service and battery rules stay for when the
   switches are off.
+- 2026-12-24 (E48): Horror places are Underworld-style regions built from one layout (mirrored or turned per world) and
+  18 dressings. They live in Config/Horror, not Config/Underworld, because Underworld43.spec fixes that list to 2.
+- 2026-12-24 (E48): Horror bosses are tier "miniboss": they do not count for the world order or the boss films.
+- 2026-12-24 (E48): Walking into a horror place starts its mission even below its advised level: the gate only opens in
+  an unlocked world, and nobody should be down there without a guide.
+- 2026-12-24 (E48): Voices: the engine's speech fills in for missing recordings. Limit: 1 + 6 x players lines a minute
+  per server; past it a line is subtitle-only.
+- 2026-12-24 (E48): "Devils" are original designs (imps, shades, a red devil), without religious text or symbols.

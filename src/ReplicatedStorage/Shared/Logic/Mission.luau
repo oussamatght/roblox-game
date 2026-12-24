@@ -56,6 +56,8 @@ function M.event(s: State, e: any): boolean
 		or (o.kind == "escort" and e.kind == "escorted")
 		or (o.kind == "boss" and e.kind == "boss" and e.id == o.boss)
 		or (o.kind == "deliver" and e.kind == "deliver")
+		or (o.kind == "slay" and e.kind == "slay" and e.id == o.boss) -- E48 horror boss
+		or (o.kind == "escape" and e.kind == "escape") -- E48: everyone left the place
 	-- counted objectives: n matching events complete them
 	local counted = (
 		o.kind == "kill"
@@ -64,7 +66,10 @@ function M.event(s: State, e: any): boolean
 		and (not o.zone or o.zone == e.zone)
 	)
 		or (o.kind == "collect" and e.kind == "collect" and (not o.id or o.id == e.id))
-		or ((o.kind == "destroy" or o.kind == "rescue") and e.kind == o.kind)
+		or (
+			(o.kind == "destroy" or o.kind == "rescue" or o.kind == "relics" or o.kind == "seals")
+			and e.kind == o.kind
+		)
 	if instant then
 		advance(s)
 		return true
@@ -102,7 +107,14 @@ function M.fraction(s: State): number
 	if not o then
 		return 1
 	end
-	if o.kind == "kill" or o.kind == "collect" or o.kind == "destroy" or o.kind == "rescue" then
+	if
+		o.kind == "kill"
+		or o.kind == "collect"
+		or o.kind == "destroy"
+		or o.kind == "rescue"
+		or o.kind == "relics"
+		or o.kind == "seals"
+	then
 		return math.clamp(s.count / (o.n or 1), 0, 1)
 	elseif o.kind == "restore" or o.kind == "defend" then
 		return math.clamp(s.timer / (o.seconds or 30), 0, 1)

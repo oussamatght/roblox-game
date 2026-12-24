@@ -837,6 +837,14 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 	camera.setOverride(true)
 	local skipped = false
 	local cam = Workspace.CurrentCamera
+	-- E48: and the lines without a recording are spoken by the engine: have the first ones ready
+	local spokenKeys = {}
+	for _, s in shots do
+		if s.voice then
+			table.insert(spokenKeys, s.voice)
+		end
+	end
+	Voice.prepare(spokenKeys)
 	-- load the first places before the film starts
 	for i = 1, math.min(2, #shots) do
 		if not shots[i].card then

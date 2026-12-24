@@ -2,6 +2,7 @@
 -- Phase E43: pure helpers for the underground regions of Config/Underworld (positions, entrances, geometry).
 -- Shared by the world builder, UnderworldService, MissionService (guide via the nearest way down) and the map.
 local Config = require(script.Parent.Parent.Config)
+local Horror = require(script.Parent.Horror)
 
 local U = {}
 
@@ -20,8 +21,21 @@ function U.regions(): { any }
 	return cfg().regions
 end
 
+-- E48: the E43 regions and the horror place of every world (Config/Horror)
+local everything: { any }? = nil
+function U.all(): { any }
+	if not everything then
+		local out = table.clone(cfg().regions)
+		for _, r in Horror.regions(Config.get("Horror")) do
+			table.insert(out, r)
+		end
+		everything = out
+	end
+	return everything :: { any }
+end
+
 function U.region(id: string): any?
-	for _, r in cfg().regions do
+	for _, r in U.all() do
 		if r.id == id then
 			return r
 		end
@@ -121,8 +135,10 @@ function U.regionAt(pos: Vector3): (any?, any?)
 	if pos.Y > -60 then
 		return nil, nil
 	end
-	for _, region in cfg().regions do
-		if math.abs(pos.Y + region.depth) < 120 then
+	for _, region in U.all() do
+		-- a region owns 40 studs below its floor and 110 above (the E43 and E48 levels never overlap)
+		local up = pos.Y + region.depth
+		if up > -40 and up < 110 then
 			for _, room in region.rooms do
 				local r = U.rect(region, room)
 				if

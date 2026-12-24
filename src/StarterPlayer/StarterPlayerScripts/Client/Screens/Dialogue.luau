@@ -15,7 +15,7 @@ local function render(ctx: any, node: any)
 		ctx.close()
 		return
 	end
-	Voice.say(node.line) -- E15b: NPCs speak their line
+	Voice.say(node.line, { speaker = node.npc, args = node.args }) -- E15b: NPCs speak their line
 	C.heading(ctx.root, Loc.t(node.nameKey), { Size = UDim2.new(1, 0, 0, 36) })
 	C.label(ctx.root, Loc.t(node.line, node.args), {
 		Position = UDim2.fromOffset(0, 44),

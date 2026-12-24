@@ -60,6 +60,57 @@ local data = {
 		Night = "rbxassetid://113172485483394",
 		rain = "rbxassetid://82605180744527",
 		wind = "rbxassetid://78696823027990",
+		-- E48 horror places: dread while exploring, chase while fleeing, ritual for the boss. Tracks of Roblox's own
+		-- licensed catalogue (APM Music), free to use in Roblox experiences; found with Studio's asset search.
+		DreadA = "rbxassetid://1840639475", -- The Dark (a), APM
+		DreadB = "rbxassetid://1842402327", -- Voices from the Underworld (d), APM
+		DreadC = "rbxassetid://1839944937", -- Lying In Wait b, APM
+		DreadD = "rbxassetid://1844251210", -- In The Shadows, APM
+		DreadE = "rbxassetid://1847763593", -- Ghostly B, APM
+		DreadF = "rbxassetid://9041782131", -- Dark Minds, APM
+		DreadG = "rbxassetid://1839621885", -- Ominous, APM
+		DreadH = "rbxassetid://1844939831", -- Cold Fear 18, APM
+		ChaseA = "rbxassetid://1836485120", -- Kodo Dragon 30, APM
+		ChaseB = "rbxassetid://1841122574", -- Close to the Edge (e), APM
+		ChaseC = "rbxassetid://1848097665", -- Thunder Troops E, APM
+		RitualA = "rbxassetid://1848110242", -- Demonic Ritual, APM
+		RitualB = "rbxassetid://1846540035", -- Demonic Ritual A, APM
+		RitualC = "rbxassetid://1839491003", -- Temple Of Doom, APM
+	},
+	-- E48 horror sound effects and place loops (APM Music / Pro Sound Effects, same catalogue)
+	horror = {
+		heartbeat = "rbxassetid://9043365842", -- HEARTBEAT 02 96BPM, APM
+		roar = "rbxassetid://9113987603", -- Creature Vocal Roars 1, Pro Sound Effects
+		growl = "rbxassetid://9113980319", -- Creature Mix Roar Growl 1, PSE
+		scream = "rbxassetid://9043345728", -- HORROR SCREAM 06, APM
+		stinger = "rbxassetid://9047014318", -- Beautiful Horror Stinger 1, APM
+		hit = "rbxassetid://9041752524", -- Eyes Scream Horror Hit, APM
+		seal = "rbxassetid://9113804436", -- Church Bell Tolling 1, PSE
+		collapse = "rbxassetid://9114224675", -- Earthquake Explosion 5, PSE
+		rocks = "rbxassetid://9113220485", -- Avalanche Rocky Destruction 1, PSE
+		groan = "rbxassetid://9116638811", -- Metal Groans Twisting 6, PSE
+		radio = "rbxassetid://9125774208", -- Police Radio Voices Static 1, PSE
+		whispers = {
+			"rbxassetid://9125440141", -- Vocal Whisper Wind Ghosts, PSE
+			"rbxassetid://9114228578", -- Eerie Whispering Demon 4, PSE
+			"rbxassetid://9114228524", -- Eerie Whispering Demon 2, PSE
+			"rbxassetid://9043347334", -- DISTURBED WHISPERS 07, APM
+		},
+		ambient = {
+			ward = "rbxassetid://9112844294", -- Prison Ambience 1, PSE
+			lava = "rbxassetid://9112823197", -- Lava Rumble 1, PSE
+			forest = "rbxassetid://9112837857", -- Night Jungle 3, PSE
+			ship = "rbxassetid://9119414091", -- Spaceship Interior Constant 1, PSE
+			wind = "rbxassetid://9114625552", -- Gods Wind Spooky Eerie 3, PSE
+			deep = "rbxassetid://9112889917", -- Underwater Ambience 1, PSE
+			machine = "rbxassetid://9112889082", -- Transformer Hum 1, PSE
+			war = "rbxassetid://9112892993", -- Warfare Composite 601, PSE
+			tunnel = "rbxassetid://9112775624", -- Eerie Presence 3, PSE
+			deepcave = "rbxassetid://9112795571", -- Hollow Rumble 2, PSE
+			bell = "rbxassetid://9125440130", -- Eerie Vocal Whisper Wind, PSE
+			electric = "rbxassetid://9112889325", -- Transformer Hum 3, PSE
+			chains = "rbxassetid://9112844294", -- Prison Ambience 1, PSE
+		},
 	},
 	radio = {
 		open = "rbxassetid://111627274213577",
@@ -158,6 +209,7 @@ return {
 		ui = "table",
 		zombies = "table",
 		vehicles = "table",
+		horror = "table",
 		ambience = "table",
 		radio = "table",
 		footsteps = "table",

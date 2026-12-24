@@ -243,6 +243,20 @@ function Mix.player(
 	return p
 end
 
+-- E48: a spoken line made by the engine's speech, on the voice bus (Shared/UI/Voice)
+function Mix.speech(text: string, voiceId: string, pitch: number, speed: number): AudioTextToSpeech?
+	if not CLIENT then
+		return nil
+	end
+	build()
+	local t = Instance.new("AudioTextToSpeech")
+	t.AutoLocalize = false -- the text is already in the player's chosen language
+	t.VoiceId, t.Pitch, t.Speed, t.Text = voiceId, pitch, speed, text
+	connect(t, buses.voice or worldEq)
+	t.Parent = root
+	return t
+end
+
 function Mix.bus(name: string): AudioFader?
 	if not CLIENT then
 		return nil

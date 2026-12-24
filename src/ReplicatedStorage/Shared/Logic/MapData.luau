@@ -254,14 +254,17 @@ function M.extras(): { Marker }
 		})
 	end
 	-- E43: open ways into the underground (secret ones are not marked)
-	for _, region in Underworld.regions() do
+	for _, region in Underworld.all() do
 		for _, e in region.entrances do
 			local spot = not e.secret and Underworld.entranceSpot(e, Pois.get)
 			if spot then
-				table.insert(
-					out,
-					{ id = "uw_" .. e.id, kind = "cave", x = spot.X, z = spot.Z, locKey = region.nameKey }
-				)
+				table.insert(out, {
+					id = "uw_" .. e.id,
+					kind = if region.horror then "horror" else "cave",
+					x = spot.X,
+					z = spot.Z,
+					locKey = region.nameKey,
+				})
 			end
 		end
 	end

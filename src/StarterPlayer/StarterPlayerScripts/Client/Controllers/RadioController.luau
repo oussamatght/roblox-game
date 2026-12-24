@@ -34,7 +34,7 @@ local function pump()
 			local text = Loc.t(item[2])
 			audio.play(Config.get("Audio").radio.open, nil, 0.4)
 			-- E15b: spoken line when the voice sheets are uploaded; the subtitle stays up as long as the voice
-			local spoken = Voice.say(item[2], { radio = true })
+			local spoken = Voice.say(item[2], { radio = true, speaker = item[3] or item[1] })
 			local hold = math.max(seconds(text), (spoken or 0) + 0.3)
 			if Players.LocalPlayer:GetAttribute("Setting_subtitles") ~= false then
 				hud.subtitle("[" .. Loc.t(item[1]) .. "] " .. text, hold)
@@ -51,8 +51,11 @@ function R.say(speakerKey: string, lineKey: string)
 end
 
 function R:Start()
-	Net.on("Radio", function(speakerKey: string, lineKey: string)
-		R.say(speakerKey, lineKey)
+	Voice.warm()
+	Loc.Changed:Connect(Voice.warm)
+	Net.on("Radio", function(speakerKey: string, lineKey: string, voice: string?)
+		table.insert(queue, { speakerKey, lineKey, voice })
+		pump()
 	end)
 	Net.on("QuickChatShow", function(name: string, key: string)
 		hud.toast(name .. ": " .. Loc.t(key), Theme.Color.Green)

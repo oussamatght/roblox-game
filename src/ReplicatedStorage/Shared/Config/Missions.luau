@@ -4,7 +4,7 @@
 -- Phase E23: levels and `requires` follow the world order of Config/Campaign (world n's first mission needs world
 -- n-1's final-boss mission), so the story never points into a locked world.
 -- poi = building name in Greywood (Config.Greywood) or Fort facility id or InteractId. chapter gates story missions.
-return {
+local def = {
 	schema = {
 		_each = {
 			nameKey = "string",
@@ -21,6 +21,7 @@ return {
 			rep = "table?",
 			timeLimit = "number?",
 			unlock = "string?",
+			horror = "number?", -- E48: the world whose horror place this chain plays in
 		},
 	},
 	data = {
@@ -1300,3 +1301,6 @@ return {
 		return errs
 	end,
 }
+-- Phase E48: the horror mission of every world (Config/Horror)
+require(script.Parent.Parent.Logic.Horror).missions(require(script.Parent.Horror).data, def.data :: any)
+return def

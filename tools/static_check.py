@@ -82,7 +82,7 @@ for p in luau:
 # --- localization
 loc = {}
 for lang in ("en", "ar", "fr"):
-    loc[lang] = set(re.findall(r'\["([\w.]+)"\]\s*=', read(ROOT/f"ReplicatedStorage/Shared/Localization/{lang}.luau")))
+    loc[lang] = set(re.findall(r'\["([\w.]+)"\]\s*=', read(ROOT/f"ReplicatedStorage/Shared/Localization/{lang}.luau") + read(ROOT/f"ReplicatedStorage/Shared/Localization/More/{lang}.luau")))
 for lang in ("ar", "fr"):
     for k in loc["en"] - loc[lang]: errs.append(f"loc {lang} missing {k}")
     for k in loc[lang] - loc["en"]: errs.append(f"loc {lang} extra {k}")

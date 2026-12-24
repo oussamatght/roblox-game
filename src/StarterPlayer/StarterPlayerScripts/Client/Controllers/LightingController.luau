@@ -66,6 +66,12 @@ local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
 end
 
+-- E48: the light colour of a horror place ("H7" -> Config/Horror.sites[7].mist)
+local function glowOf(id: string): Color3
+	local s = Config.get("Horror").sites[tonumber(string.sub(id, 2)) or 1]
+	return rgb(s.mist)
+end
+
 function C:Init()
 	-- E15b realism (Config/Environment.look): reflections + bounce light, soft shadows, warm sun, sky, clouds, sun rays
 	local look = Config.get("Environment").look
@@ -136,6 +142,24 @@ function C:Start()
 				- weather.rain * 0.2
 			Lighting.Ambient = rgb(look.ambientDay):Lerp(rgb(look.ambientNight), nightFactor)
 			Lighting.OutdoorAmbient = rgb(look.outdoorDay):Lerp(rgb(look.outdoorNight), nightFactor)
+			-- E48: a horror place is nearly black, thick with mist, tinted by its own light; your lamp matters
+			local horrorId = player:GetAttribute("HorrorSite")
+			-- no sky light down there
+			Lighting.EnvironmentDiffuseScale = if horrorId then 0 else look.environmentDiffuse
+			Lighting.EnvironmentSpecularScale = if horrorId then 0 else look.environmentSpecular
+			if type(horrorId) == "string" then
+				local h = Config.get("Horror")
+				local light = glowOf(horrorId)
+				atmosphere.Density, atmosphere.Haze = h.air.density, h.air.haze
+				atmosphere.Color = Color3.new(0, 0, 0):Lerp(light, h.air.mist)
+				Lighting.Brightness = h.air.brightness
+				Lighting.Ambient = Color3.new(0, 0, 0):Lerp(
+					light,
+					-- pale places (ice, mirrors) would glow: the brighter the light colour, the less of it
+					h.air.ambient * math.min(1, h.air.even / ((light.R + light.G + light.B) / 3))
+				)
+				Lighting.OutdoorAmbient = Lighting.Ambient
+			end
 			-- region grade: cross-fade towards the zone's tint/saturation so borders don't pop
 			local zcfg = zoneId and zoneId ~= "" and Config.get("Zones")[zoneId] or nil
 			local zt = zcfg and zcfg.tint

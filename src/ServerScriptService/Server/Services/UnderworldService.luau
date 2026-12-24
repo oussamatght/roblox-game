@@ -7,6 +7,7 @@
 -- Server checks: alive, not seated, within reach of the prompt. Travel streams the destination in first.
 local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
+local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
@@ -115,6 +116,87 @@ local function hut(parent: Instance, at: Vector3, id: string, regionKey: string)
 	return prompt
 end
 
+-- E48 the gate of a horror place: a black stone arch in the theme's glow, chains across it, two torches
+local function horrorGate(
+	parent: Instance,
+	at: Vector3,
+	id: string,
+	regionKey: string,
+	glow: Color3
+): BasePart
+	local m = Instance.new("Model")
+	m.Name = "HorrorGate_" .. id
+	local base = CFrame.new(at)
+	local function part(size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, collide: boolean): Part
+		local p = Instance.new("Part")
+		p.Size, p.CFrame, p.Color, p.Material = size, base * cf, color, mat
+		p.Anchored, p.CanCollide = true, collide
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Parent = m
+		return p
+	end
+	local stone, dark = Color3.fromRGB(34, 32, 34), Color3.fromRGB(8, 8, 10)
+	part(Vector3.new(18, 0.6, 14), CFrame.new(0, 0.3, 0), stone, Enum.Material.Basalt, true)
+	for _, s in { -1, 1 } do
+		part(
+			Vector3.new(3.4, 15, 4),
+			CFrame.new(s * 6, 7.5, 3) * CFrame.Angles(0, 0, s * 0.06),
+			stone,
+			Enum.Material.Basalt,
+			true
+		)
+		part(
+			Vector3.new(1.2, 6, 1.2),
+			CFrame.new(s * 7.6, 17, 3) * CFrame.Angles(0, 0, s * -0.4),
+			Color3.fromRGB(205, 196, 170),
+			Enum.Material.Limestone,
+			false
+		)
+		part(Vector3.new(0.5, 6, 0.5), CFrame.new(s * 8, 3.4, -4), stone, Enum.Material.Metal, true)
+		local flame = part(Vector3.new(1, 1, 1), CFrame.new(s * 8, 6.8, -4), glow, Enum.Material.Neon, false)
+		local fire = Instance.new("Fire")
+		fire.Size, fire.Heat, fire.Color, fire.SecondaryColor = 4, 7, glow, dark
+		fire.Parent = flame
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = glow, 30, 2
+		l.Parent = flame
+	end
+	part(Vector3.new(17, 3.4, 4.4), CFrame.new(0, 15.6, 3), stone, Enum.Material.Basalt, true)
+	part(Vector3.new(9, 14, 0.6), CFrame.new(0, 7, 4.6), dark, Enum.Material.SmoothPlastic, true)
+	part(Vector3.new(8.6, 13.4, 0.2), CFrame.new(0, 6.9, 4), glow, Enum.Material.ForceField, false)
+	for i = 0, 2 do
+		part(
+			Vector3.new(11, 0.4, 0.4),
+			CFrame.new(0, 4 + i * 3.4, 1.4) * CFrame.Angles(0, 0, if i % 2 == 0 then 0.3 else -0.3),
+			Color3.fromRGB(70, 62, 56),
+			Enum.Material.CorrodedMetal,
+			false
+		)
+	end
+	local mist =
+		part(Vector3.new(10, 0.4, 6), CFrame.new(0, 0.7, 0), dark, Enum.Material.SmoothPlastic, false)
+	mist.Transparency = 1
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds" -- engine texture
+	e.Color, e.LightEmission = ColorSequence.new(glow:Lerp(dark, 0.4)), 0.3
+	e.Size = NumberSequence.new(5, 11)
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.3, 0.75),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	e.Rate, e.Lifetime, e.Speed = 7, NumberRange.new(4, 6), NumberRange.new(1, 3)
+	e.Parent = mist
+	local prompt = part(Vector3.new(4, 4, 4), CFrame.new(0, 3, 0), dark, Enum.Material.SmoothPlastic, false)
+	prompt.Transparency = 1
+	prompt.Name = "WayDown"
+	prompt:SetAttribute("LocKey", regionKey)
+	prompt:SetAttribute("ActionKey", "hr.enter")
+	m.PrimaryPart = prompt
+	m.Parent = parent
+	return prompt
+end
+
 -- secret entrance: a drain grate in the ground (bars) with a faint draught of dust; looks like street furniture
 local function grate(parent: Instance, at: Vector3, id: string): BasePart
 	local m = Instance.new("Model")
@@ -207,7 +289,7 @@ function Under.up(p: Player, region: any, roomId: string, part: BasePart): boole
 	if not to then
 		return false
 	end
-	travel(p, to + Vector3.new(0, 0, -6))
+	travel(p, to + Vector3.new(0, 0, if region.horror then -12 else -6))
 	Under.Travelled:Fire(p, region.id, false, nil)
 	return true
 end
@@ -266,7 +348,7 @@ function Under:Start()
 			end
 		end
 	end
-	for _, region in U.regions() do
+	for _, region in U.all() do
 		for _, e in region.entrances do
 			local spot = U.entranceSpot(e, Pois.get)
 			if not spot then
@@ -275,7 +357,15 @@ function Under:Start()
 			end
 			local at = OpenGround.near(spot, 10, { "UnderworldEntrances", "Checkpoints" })
 			surface[e.id] = at
-			local part = if e.secret then grate(f, at, e.id) else hut(f, at, e.id, region.nameKey)
+			local part: BasePart
+			if e.secret then
+				part = grate(f, at, e.id)
+			elseif region.horror then
+				local look = require(ServerStorage.WorldChunks.Horror).LOOK[region.horror.theme]
+				part = horrorGate(f, at, e.id, region.nameKey, look.glow)
+			else
+				part = hut(f, at, e.id, region.nameKey)
+			end
 			part:SetAttribute("EntranceId", e.id)
 			local pp = prompt(part, cfg().travelHold, if e.secret then 6 else cfg().promptRange)
 			table.insert(

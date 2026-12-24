@@ -1,6 +1,6 @@
 --!strict
 -- Dynamic music: picks a layer from context every 0.5 s and crossfades to it.
---   Boss (a boss is alive nearby) > Combat (infected hunting you / recent damage) > Night > zone theme > Safe.
+--   Horror place (E48, attribute HorrorMusic) > Boss (a boss is alive nearby) > Combat (infected hunting you / recent damage) > Night > zone theme > Safe.
 -- Zone themes come from Config.Zones[zone].music. Ids come from Config.Audio.ambience (empty = silent placeholder,
 -- the state machine still runs so wiring can be tested). Phase E17: tracks are Audio API players on the music bus of
 -- Shared/Audio/Mix; the bus applies the music / master sliders and ducks under voices and scenes.
@@ -79,6 +79,11 @@ local function pick(): string
 	local film = Players.LocalPlayer:GetAttribute("FilmMusic")
 	if type(film) == "string" and Config.get("Audio").ambience[film] then
 		return film
+	end
+	-- E48: inside a horror place its own music wins (dread / chase / ritual, HorrorController)
+	local horror = Players.LocalPlayer:GetAttribute("HorrorMusic")
+	if type(horror) == "string" and Config.get("Audio").ambience[horror] then
+		return horror
 	end
 	if not root then
 		return current ~= "" and current or "Safe"

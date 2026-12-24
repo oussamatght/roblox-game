@@ -73,10 +73,18 @@ local function build(): { [string]: Vector3 }
 		keys[s.id] = s.locKey
 	end
 	-- Phase E43: underground chambers (Config/Underworld), at their floor depth
-	for _, region in Underworld.regions() do
+	for _, region in Underworld.all() do
 		for _, room in region.rooms do
 			out[room.id] = Underworld.roomPos(region, room)
 			keys[room.id] = room.locKey
+		end
+		-- E48: the gate of a horror place is a mission place too (the squad holds it after the escape)
+		for _, e in region.entrances do
+			local at = e.gate and out[e.poi]
+			if at then
+				out[e.id] = at + Vector3.new(e.offset[1], e.offset[2], e.offset[3])
+				keys[e.id] = "hr.gate"
+			end
 		end
 	end
 	for id, z in zones do

@@ -150,6 +150,7 @@ return {
 				{ id = "parking", glyph = "P", color = { 110, 160, 235 } },
 				{ id = "cache", glyph = "▣", color = { 200, 170, 110 } },
 				{ id = "cave", glyph = "▼", color = { 230, 150, 70 } }, -- E43 ways into the underground
+				{ id = "horror", glyph = "☠", color = { 215, 40, 40 } }, -- E48 the horror place of each world
 				{ id = "miniboss", glyph = "✖", color = { 255, 140, 60 } }, -- E44 mini-boss lairs
 				{ id = "npc", glyph = "☺", color = { 140, 200, 255 } }, -- E15b people you can talk to
 				{ id = "station", glyph = "◘", color = { 240, 205, 90 } }, -- Fort / market stations
