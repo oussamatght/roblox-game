@@ -366,3 +366,14 @@
 - Tested by script with real mouse clicks: the world 1 giant dies to tank shells (17 hits with the Cobra) and the
   mission moves on. World 5 was visited. The other 15 fields use the same code but were not fought.
 - Not tested: driving the five new tanks by hand, two players in one tank, the giants against helicopters.
+
+## E50 and E51
+- Tested by script in live play: "No One Left Behind" of world 3 from the haven to the last step (kills by a test
+  command), companions clearing a nest alone, the gangs of worlds 1, 5, 9, 13 and 16 against a player who stands still
+  (down after 10, 6, 3, 3 and 5 seconds with starter gear and, except in world 1, the weakness after a respawn), and the
+  horror chain of world 1 on the new ground.
+- About 20 of the 90 places were looked at one by one. The others use the same pieces.
+- Not tested: two players with companions, phone and gamepad, frame rate of the 3D grass on weak devices.
+- The server holds about 71,000 to 77,000 world parts (warning level 60,000); clients stream a part of that.
+- Building the world takes about 21 seconds in Studio.
+- In world 12 the chapel stands partly in the wheat rows.

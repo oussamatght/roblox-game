@@ -46,6 +46,14 @@ function World:Init()
 
 	local zones = Config.get("Zones")
 	local t = os.clock()
+	-- E50: the engine stops a script that works too long without a pause (then no service starts at all), so the
+	-- build takes a breath after every stage
+	local mark = t
+	local function rest(stage: string)
+		log:info("stage %s: %.2fs", stage, os.clock() - mark)
+		task.wait()
+		mark = os.clock()
+	end
 	for _, mod in ServerStorage.WorldChunks:GetChildren() do
 		local id = string.match(mod.Name, "^Zone(%a)$")
 		if id and mod:IsA("ModuleScript") and zones[id] then
@@ -59,6 +67,9 @@ function World:Init()
 			else
 				log:error("zone %s failed: %s", id, tostring(err))
 			end
+			if os.clock() - mark > 1 then
+				rest("zones")
+			end
 		end
 	end
 	-- Phase E5: roads + parking lots between the regions
@@ -68,6 +79,7 @@ function World:Init()
 	if not okRoads then
 		log:error("highways failed: %s", tostring(errRoads))
 	end
+	rest("roads")
 	-- Phase E6b: missing design landmarks (metro tunnel, harbor, port, substation, scrapyard, lookouts, plane wreck)
 	local okLm, errLm = pcall(function()
 		(require(ServerStorage.WorldChunks.Landmarks) :: any).build(root)
@@ -75,6 +87,7 @@ function World:Init()
 	if not okLm then
 		log:error("landmarks failed: %s", tostring(errLm))
 	end
+	rest("landmarks")
 	-- Phase E6a: safe houses + supply caches in Greywood / Ironworks / Blackpine
 	local okShelters, errShelters = pcall(function()
 		(require(ServerStorage.WorldChunks.Shelters) :: any).build(root)
@@ -82,6 +95,7 @@ function World:Init()
 	if not okShelters then
 		log:error("shelters failed: %s", tostring(errShelters))
 	end
+	rest("shelters")
 	-- Phase E16: countryside between the regions + the quarantine wall, tree belt and mountains around the map
 	local okOut, outParts = pcall(function()
 		return (require(ServerStorage.WorldChunks.Outskirts) :: any).build(root)
@@ -91,6 +105,7 @@ function World:Init()
 	else
 		log:error("outskirts failed: %s", tostring(outParts))
 	end
+	rest("outskirts")
 	-- Phase E43: the underground regions under worlds 1 and 2 (Config/Underworld); built here so their loot markers
 	-- exist before LootService starts
 	local okUw, uwParts = pcall(function()
@@ -102,7 +117,20 @@ function World:Init()
 	else
 		log:error("underworld failed: %s", tostring(uwParts))
 	end
+	rest("underworld")
+	-- Phase E50: villages, wrecks, gang camps and havens on the empty ground of every world (Config/Ruins)
+	local okRu, ruParts = pcall(function()
+		local _, n = (require(ServerStorage.WorldChunks.Ruins) :: any).build(root)
+		return n
+	end)
+	if okRu then
+		log:info("ruins built (%d parts)", ruParts)
+	else
+		log:error("ruins failed: %s", tostring(ruParts))
+	end
+	rest("ruins")
 	local lifted = World.fixCoplanar(root)
+	rest("coplanar")
 	-- E15b realism: grass clumps, rocks, patches, puddles, litter and road wear (after the z-fight fix: it gives its
 	-- own flat pieces distinct heights)
 	local okDress, dressed = pcall(function()
@@ -111,6 +139,16 @@ function World:Init()
 	if not okDress then
 		log:error("dressing failed: %s", tostring(dressed))
 		dressed = 0
+	end
+	rest("dressing")
+	-- Phase E50: hills and 3D grass over the open ground (Config/Relief)
+	local okRe, cells = pcall(function()
+		return (require(ServerStorage.WorldChunks.Relief) :: any).build(root)
+	end)
+	if okRe then
+		log:info("relief: %d terrain cells", cells)
+	else
+		log:error("relief failed: %s", tostring(cells))
 	end
 	log:info(
 		"world built in %.2fs (%d flat surfaces lifted out of z-fighting, %d dressing pieces)",

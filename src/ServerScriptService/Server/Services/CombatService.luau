@@ -136,7 +136,7 @@ function Combat.rayParams(ignore: { Instance }?): RaycastParams
 	for _, i in ignore or {} do
 		table.insert(list, i)
 	end
-	for _, name in { "Debris", "Projectiles" } do
+	for _, name in { "Debris", "Projectiles", "Allies" } do -- E51: nobody shoots a friend
 		local f = Workspace:FindFirstChild(name)
 		if f then
 			table.insert(list, f)

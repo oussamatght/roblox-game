@@ -388,6 +388,10 @@ function D.build(root: Instance): number
 		zoneFolder.Name = "Zone" .. id
 		zoneFolder.Parent = folder
 		for kind, base in cfg.counts do
+			-- E50: the terrain (Config/Relief) grows real grass; clumps of parts are only for ground without it
+			if kind == "grass" and Config.get("Relief").enabled and not z.altitude then
+				continue
+			end
 			local n = math.floor(base * area * (mult[kind] or 1))
 			local tries = 0
 			local done = 0

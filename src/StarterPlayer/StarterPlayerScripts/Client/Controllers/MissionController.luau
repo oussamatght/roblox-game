@@ -390,7 +390,13 @@ function MC:Start()
 			guideLine.Text = string.format(
 				"%s%s · %d m · %s",
 				if guideNext then "▶ " .. nextText .. " · " elseif boss then "☠ " else "◆ ",
-				worldLabel(target.X, target.Z),
+				-- E51: in the same world the name of the place says more than the name of the world
+				if mission
+						and mission.poi
+						and MapData.zoneAt(target.X, target.Z)
+							== MapData.zoneAt(root.Position.X, root.Position.Z)
+					then Loc.t(mission.poi)
+					else worldLabel(target.X, target.Z),
 				meters,
 				Loc.t(MapData.dirKey(root.Position.X, root.Position.Z, target.X, target.Z))
 			)

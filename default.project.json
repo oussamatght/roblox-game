@@ -25,6 +25,12 @@
         "StreamingEnabled": true,
         "StreamingMinRadius": 64,
         "StreamingTargetRadius": 600
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true
+        }
       }
     },
     "Lighting": {

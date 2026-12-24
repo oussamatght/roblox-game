@@ -16,6 +16,8 @@
 | 11 | Polish, audio, VFX, perf, security, release | partial: music, achievements, leaderboards, analytics, perf monitor, remote audit done; release docs pending |
 | E48 | Horror place, mission and boss in every world; voices in 3 languages; endless vehicle ammo and lamp | done; hand test pending |
 | E49 | Tiger H1, Tiger II, Panther, TAM, Leopard; armoured giants that need a tank | done; hand test pending |
+| E50 | 90 wrecked places, terrain hills with grass, hand-held lamp | done; hand test pending |
+| E51 | Armed gangs, survivors who join you, nests, mission in 17 worlds | done; hand test pending |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

@@ -313,3 +313,10 @@
 - 2026-12-24 (E49): "bosses have tank to kill them" was read as bosses that need a tank to be killed.
 - 2026-12-24 (E49): Tank names are historic, as the owner asked; every number is fictional.
 - 2026-12-24 (E49): World 14 floats in the sky and has no ground for tanks, so it has no giant.
+- 2026-12-24 (E50): Hills are Roblox terrain laid over the old flat tiles, so every mission place, road and door keeps its
+  height. The ground under a building stays 0.3 studs below the floor.
+- 2026-12-24 (E51): Survivors cannot die (they go down for a while), so nobody loses the help they walked for.
+- 2026-12-24 (E51): Only two members of a gang aim at the same player at a time; the others fire near. A whole gang aiming
+  killed a fresh player in under 4 seconds.
+- 2026-12-24 (E51): World 14 has a gang, nests and a haven but no "No One Left Behind" mission (the missions take their
+  level from the tank hunts, and world 14 has none).

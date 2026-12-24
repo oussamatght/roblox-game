@@ -75,8 +75,9 @@ end
 
 local LEG = 2 -- hip to floor in studs at scale 1
 -- how far a leg swings at full `swing` (radians), and how much of the hit flinch shows
-local HIP: { [string]: number } = { shamble = 0.62, sprint = 1.05, hulk = 0.6, crawl = 0.5, beast = 1.1 }
-local FLINCH: { [string]: number } = { hulk = 0.3, drift = 0.6, crawl = 0.5 }
+local HIP: { [string]: number } =
+	{ soldier = 0.8, shamble = 0.62, sprint = 1.05, hulk = 0.6, crawl = 0.5, beast = 1.1 }
+local FLINCH: { [string]: number } = { soldier = 0.55, hulk = 0.3, drift = 0.6, crawl = 0.5 }
 
 -- leg swing 0..1 for a ground speed: slow walkers still lift their feet
 function P.swing(speed: number, scale: number): number
@@ -152,6 +153,7 @@ function P.sample(i: Input): Pose
 	local neck = rx(if i.state == "Idle" then math.sin(i.t * 0.7 + i.phase) * 0.15 else 0)
 		* rz(math.sin(i.phase * 0.5) * 0.12)
 	local wing = 0
+	local armR, armL = CFrame.identity, CFrame.identity -- turns an arm inward (about the upright axis)
 	local seed = i.seed
 	if i.gait == "shamble" and seed then
 		-- E47: a limping walk. One leg swings, the other drags stiffly; the hips drop and the shoulders tip over the bad
@@ -180,6 +182,33 @@ function P.sample(i: Input): Pose
 		neck = rx(0.1 * math.sin(i.t * 0.7 + seed * 5))
 			* ry((seed - 0.5) * 0.5 + jerk * 0.4 * bad + 0.08 * s * swing)
 			* rz(math.sin(i.phase * 0.5) * 0.1)
+	elseif i.gait == "soldier" then
+		-- E51 armed people: both hands on the gun. Low while walking a post, at the shoulder in a fight; the arms kick
+		-- with every shot, the left hand works the magazine during a reload, one knee down behind cover.
+		local ready = not idle
+		local breath = math.sin(i.t * 1.6 + (seed or 0) * 6) * 0.02
+		body = rx(math.rad(if ready then 9 else 3)) * ry(if ready then 0.12 else 0) * rz(s * 0.06 * swing)
+		rs = (if ready then 1.72 else 0.72) + breath + i.lunge * 0.1 + (if ready then 0 else 0.1 * s * swing)
+		ls = -(if ready then 1.66 else 0.98) - breath - i.lunge * 0.1 + (if ready then 0 else 0.1 * s * swing)
+		armR, armL = CFrame.Angles(0, 0.14, 0), CFrame.Angles(0, if ready then -0.62 else -0.72, 0)
+		if i.lookPitch and ready then
+			rs -= math.clamp(i.lookPitch, -0.5, 0.5)
+			ls += math.clamp(i.lookPitch, -0.5, 0.5)
+		end
+		if i.state == "Reload" then
+			local k = math.sin(i.t * 5.5)
+			rs, ls = 1.05, -0.85 - 0.28 * k
+			armL = CFrame.Angles(0, -0.5 - 0.22 * k, 0)
+			neck = rx(0.35)
+		end
+		rh, lh = -HIP.soldier * s * swing, -HIP.soldier * s * swing
+		if tele == "crouch" then
+			lift, rh, lh = -1.15, -0.35, -1.5
+			body = rx(math.rad(12))
+			if i.state ~= "Reload" then
+				rs, ls = rs + 0.06, ls - 0.06
+			end
+		end
 	elseif i.gait == "sprint" then
 		-- leans in, arms pump
 		body = rx(math.rad(if idle then 4 else 22)) * rz(s * 0.1 * swing)
@@ -259,8 +288,8 @@ function P.sample(i: Input): Pose
 	return {
 		body = body,
 		lift = lift,
-		rs = rz(rs),
-		ls = rz(ls),
+		rs = armR * rz(rs),
+		ls = armL * rz(ls),
 		rh = rz(rh),
 		lh = rz(lh),
 		neck = neck,

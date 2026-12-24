@@ -53,7 +53,8 @@ local rng = Random.new()
 function HS:Init(all)
 	zs, missions, under, vitals =
 		all.ZombieService, all.MissionService, all.UnderworldService, all.VitalsService
-	combat, economy, squad, stance = all.CombatService, all.EconomyService, all.SquadService, all.StanceService
+	combat, economy, squad, stance =
+		all.CombatService, all.EconomyService, all.SquadService, all.StanceService
 end
 
 local function cfg(): any

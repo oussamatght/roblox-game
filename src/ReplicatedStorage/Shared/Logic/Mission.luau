@@ -59,6 +59,8 @@ function M.event(s: State, e: any): boolean
 		or (o.kind == "slay" and e.kind == "slay" and e.id == o.boss) -- E48 horror boss
 		or (o.kind == "hunt" and e.kind == "hunt" and e.id == o.boss) -- E49 armoured giant
 		or (o.kind == "mount" and e.kind == "mount") -- E49: somebody is in a tank
+		-- E51 Config/Ruins: survivors join, a nest or a gang is wiped out
+		or ((o.kind == "recruit" or o.kind == "purge" or o.kind == "rout") and e.kind == o.kind and e.id == o.poi)
 		or (o.kind == "escape" and e.kind == "escape") -- E48: everyone left the place
 	-- counted objectives: n matching events complete them
 	local counted = (

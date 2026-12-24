@@ -432,3 +432,11 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 ## E49 quick check
 1. F8 > Giants > world 1 > the tank. Shoot the giant with your rifle: "Your shots bounce off". Climb in, kill it.
 2. F8 > Vehicles: drive the Tiger H1, Tiger II, Panther, TAM and Leopard. Do they feel different?
+
+## E50 and E51 quick check
+1. F8 > Places > world 1 > nest. Go into the houses, upstairs, through the broken corner. Do you get stuck anywhere?
+2. Kill the whole nest. A message must say the place is clear and pay you.
+3. F8 > Places > world 1 > raiders, god mode off. Fight them with cover. Is it fair? Do they feel alive?
+4. F8 > Places > haven: hold Use at the fire. Two survivors follow you. Walk, drive away, come back.
+5. Missions (J) > No One Left Behind: play it without test commands.
+6. Drive a car and a tank over the hills. Walk through the grass at night with the lamp (F).

@@ -278,6 +278,19 @@ function M.extras(): { Marker }
 			)
 		end
 	end
+	-- E51: wrecked places, gang camps and survivor havens
+	for _, r in Config.get("Ruins").sites do
+		local at = Pois.get(r.id)
+		if at then
+			table.insert(out, {
+				id = "rn_" .. r.id,
+				kind = if r.kind == "raiders" then "camp" elseif r.kind == "haven" then "haven" else "ruin",
+				x = at.X,
+				z = at.Z,
+				locKey = "ruin." .. r.kind,
+			})
+		end
+	end
 	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
 	for _, l in Config.get("MiniBosses").lairs do
 		local p = Pois.get(l.poi)

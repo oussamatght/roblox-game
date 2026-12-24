@@ -1430,7 +1430,7 @@ local function crushTick(v: Vehicle)
 	local reach = math.max(v.cfg.size[1], v.cfg.size[3]) * 0.5 + 2
 	local front = v.chassis.Position + vel.Unit * (v.cfg.size[3] * 0.35)
 	for _, e in combat.nearby(front, reach) do
-		if e.kind == "zombie" and (v.crushT[e.id] or 0) < now then
+		if (e.kind == "zombie" or e.kind == "human") and (v.crushT[e.id] or 0) < now then
 			v.crushT[e.id] = now + vcfg().crushCooldown
 			local dmg = v.cfg.crush * math.clamp(speed / v.cfg.maxSpeed, 0.2, 1)
 			local _, killed =

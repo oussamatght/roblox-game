@@ -28,6 +28,11 @@ Service.Deps = {
 	"AntiExploitService",
 }
 
+-- Phase E51 (HumanService): Extras adds armed people to the list of prey (entries with `npc` instead of `player`);
+-- StrikeExtra takes the damage of a claw that hit one of them
+Service.Extras = nil :: (({ any }) -> ())?
+Service.StrikeExtra = nil :: ((entry: any, damage: number, at: Vector3) -> ())?
+
 local zs, combat, noise, vitals, zones, daynight, vehicles, anti: any
 local players: { any } = {}
 local playersT = 0
@@ -86,6 +91,9 @@ local function refreshPlayers(now: number)
 				crouched = p:GetAttribute("Crouched") == true,
 			})
 		end
+	end
+	if Service.Extras then
+		Service.Extras(players)
 	end
 end
 
@@ -237,7 +245,11 @@ local function attack(z: any, p: any, now: number)
 		if distanceTo(p, z.root.Position) > z.cfg.attackRange * 1.35 then
 			return
 		end
-		if p.vehicle and not p.vehicle.dead then
+		if p.npc then
+			if Service.StrikeExtra then
+				Service.StrikeExtra(p, z.cfg.damage * mult, z.root.Position)
+			end
+		elseif p.vehicle and not p.vehicle.dead then
 			vehicles.strike(p.vehicle, z, mult) -- VehicleThreat: {tank, heli} damage of this creature
 		else
 			local dealt = vitals.damage(p.player, z.cfg.damage * mult, z.root.Position, "zombie")
@@ -303,10 +315,7 @@ local function tick(z: any, now: number)
 	local crouchSight = Config.get("Controls").crouchSightMult
 	local sees, target = false, nil
 	if nearest then
-		local range = sight
-			* ((nearest.lit and night) and 1.6 or 1)
-			* (nearest.crouched and crouchSight or 1)
-			* (nearest.player:GetAttribute("Aiming") and 1 or 1)
+		local range = sight * ((nearest.lit and night) and 1.6 or 1) * (nearest.crouched and crouchSight or 1)
 		local to = nearest.root.Position - z.root.Position
 		-- engines give the crew away: vehicles are noticed all around, not only in front
 		local cone = if nearest.vehicle then 360 else 140
@@ -320,25 +329,35 @@ local function tick(z: any, now: number)
 		target = nearest
 	end
 	-- previous target stays "seen" if damaged us recently
-	if not sees and z.target and now - z.lastSeenT < 2 and target and target.player == z.target then
+	if
+		not sees
+		and z.target
+		and now - z.lastSeenT < 2
+		and target
+		and target.player == z.target
+		and not target.npc
+	then
 		sees = true
 	end
 	if sees and target then
 		z.target, z.targetPos, z.lastSeenT = target.player, target.root.Position, now
 	end
 	-- mimics don't hunt until revealed (handled in Specials)
+	-- abilities are aimed at players only; a person is clawed at like anybody else
 	local ctx = {
 		now = now,
-		nearest = target and {
-			player = target.player,
-			root = target.root,
-			dist = dist,
-			lit = target.lit,
-			look = target.look,
-			vehicle = target.vehicle,
-			airborne = target.airborne,
-		},
-		sees = sees,
+		nearest = if target and not target.npc
+			then {
+				player = target.player,
+				root = target.root,
+				dist = dist,
+				lit = target.lit,
+				look = target.look,
+				vehicle = target.vehicle,
+				airborne = target.airborne,
+			}
+			else nil,
+		sees = sees and not (target and target.npc),
 	}
 	local busy = now < z.busyUntil
 	if not busy and (Eco.update(z, ctx) or Specials.update(z, ctx)) then

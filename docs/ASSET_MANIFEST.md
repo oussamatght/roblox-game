@@ -659,3 +659,43 @@ All of them loaded in Studio on 2026-12-24.
 | Vehicles/TIGER2 | Gun | 132478058728251 | 120318366338279 | generated |
 | Vehicles/TIGER2 | Track | 109908147987461 | 80256201903063 | generated |
 | Vehicles/TIGER2 | Track | 119318780155585 | 87258516951862 | generated |
+
+## E50/E51 props and bodies (Roblox Studio generate_mesh, owned by the Studio account)
+| Model | Part | Mesh | Texture | Status |
+|---|---|---|---|---|
+| Creatures/AlienSoldier | head | 117081681039290 | 109164595042525 | generated |
+| Creatures/AlienSoldier | torso | 98084232763240 | 73559611409046 | generated |
+| Creatures/AlienSoldier | left arm | 89518239466295 | 104894473212273 | generated |
+| Creatures/AlienSoldier | right arm | 89999462264462 | 121407651723423 | generated |
+| Creatures/AlienSoldier | left leg | 103562404881984 | 118259368145286 | generated |
+| Creatures/AlienSoldier | right leg | 138489338375655 | 119254542915730 | generated |
+| Creatures/RogueScientist | head | 92127433539645 | 94171387669381 | generated |
+| Creatures/RogueScientist | torso | 87804818597304 | 126017430897978 | generated |
+| Creatures/RogueScientist | left arm | 120174154001349 | 88121767313953 | generated |
+| Creatures/RogueScientist | right arm | 82960553565916 | 76392492565780 | generated |
+| Creatures/RogueScientist | left leg | 130412049426502 | 137168644810583 | generated |
+| Creatures/RogueScientist | right leg | 138456879732780 | 100317415392406 | generated |
+| Props/AlienPod | body_geom | 97130177749490 | 139189823569285 | generated |
+| Props/BoatWreck | body_geom | 72547912049381 | 74930947729239 | generated |
+| Props/DeadBirch | body_geom | 106900287530584 | 138136347764393 | generated |
+| Props/DeadOak | body_geom | 83635469125547 | 126155886502024 | generated |
+| Props/Debris | body_geom | 108686031099164 | 118673592298612 | generated |
+| Props/Dish | body_geom | 128325274519140 | 125690431048585 | generated |
+| Props/Excavator | body_geom | 95424995660044 | 131471951350871 | generated |
+| Props/FactoryMachine | body_geom | 110908749059325 | 105727826596206 | generated |
+| Props/Fountain | body_geom | 76316167211145 | 82936409538926 | generated |
+| Props/GiantBones | body_geom | 119061549049223 | 122859581868017 | generated |
+| Props/HeliWreck | body_geom | 76269326434950 | 81029483473844 | generated |
+| Props/JetWreck | body_geom | 73127359913832 | 95108979216405 | generated |
+| Props/RuinBlock | body_geom | 133520860836292 | 89168980057746 | generated |
+| Props/RuinChurch | body_geom | 118824076797361 | 88568873407224 | generated |
+| Props/RuinHouse | body_geom | 82564651983706 | 104275390026375 | generated |
+| Props/Scarecrow | body_geom | 77999598261196 | 133672721459588 | generated |
+| Props/Shack | body_geom | 123463220770687 | 125266421467016 | generated |
+| Props/StoneAngel | body_geom | 129426246128130 | 72367355970029 | generated |
+| Props/StoneTable | body_geom | 119673333901159 | 125788877869184 | generated |
+| Props/TankWreck | body_geom | 87683454455349 | 126156853345190 | generated |
+| Props/WaterTower | body_geom | 80795157547224 | 105990153273582 | generated |
+| Props/Well | body_geom | 72200009673779 | 122100167872418 | generated |
+| Props/Windmill | body_geom | 134140409444263 | 118342070841115 | generated |
+| Props/Lamp | Body | 104512640461532 | 85278531612122 | generated |

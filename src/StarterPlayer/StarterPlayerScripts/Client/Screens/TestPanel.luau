@@ -345,6 +345,28 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase E51: a nest, the gang camp and the survivors of every world
+			label = Loc.t("test.tab.ruins"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.ruinsHint"), 1)
+				for w = 1, 18 do
+					heading(list, Loc.t("zone.world", { n = w }), 10 + w * 2)
+					local g = grid(list, 11 + w * 2, 150)
+					for i, part in { "nest", "raiders", "haven" } do
+						button(g, Loc.t("test.ruin." .. part), i, function()
+							admin("ruin", tostring(w), part)
+							ctx.close()
+						end)
+					end
+					button(g, Loc.t("test.horrorMission"), 4, function()
+						admin("mission", "purge_" .. w)
+						ctx.close()
+					end, Theme.Color.Amber)
+				end
+			end,
+		},
+		{
 			label = Loc.t("test.tab.help"),
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })

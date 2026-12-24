@@ -677,3 +677,25 @@
 - Side mission "Tank Hunt" per world (reach the tank, climb in, kill the giant, clean up), marked on the map.
 - TEST panel: Giants tab. Admin: `siege <world> [Tank | Field]`.
 - Fix: the objective text was hidden behind the minimap on every screen; it now sits below it on a dark plate.
+
+## 2026-12-24: E50 wrecked places, real terrain, hand lamp
+- **90 wrecked places**, five in every world (Config/Ruins): hamlets, chapels, crash sites, bombed streets, works, dig
+  sites, stone circles, windmills, listening posts, stranded boats, craters, raider camps and survivor havens. Houses
+  can be entered, have furniture, loot and upper floors, and a corner blown away. 23 new 3D props.
+- **Real ground**: hills, dunes and snow drifts with 3D grass over the old flat tiles (Config/Relief). Roads, houses and
+  mission places stay flat; trees and rocks moved up onto the new surface.
+- **Lamp**: held in the hand in first and third person, endless battery, lights itself in horror places.
+- The first visit of a place pays and is saved. The places are on the map (M) with their own icons.
+- The guide line names the place you are sent to when it is in the same world.
+- The world is built in steps with short rests: without them the server hit Studio's script time limit.
+
+## 2026-12-24: E51 armed people
+- **Enemies with guns** (Config/Humans, HumanService): raiders, mercenaries, rogue scientists and alien soldiers, each
+  gang with a leader. They patrol, notice you by sight and sound, take cover, fire in bursts, reload, call each other,
+  and fight the infected as well.
+- **Survivors on your side**: ask at the fire of a haven and two come with you for ten minutes. They follow, catch up
+  over any distance, shoot, and go on one knee instead of dying.
+- **Nests**: 12 to 16 infected rise in waves when somebody enters a wrecked village; they come back after ten minutes.
+- **Mission "No One Left Behind"** in 17 worlds: reach the haven, get help, clear a nest, wipe out the gang, return.
+- Infected now also attack armed people; vehicles can run gangs over.
+- TEST panel: Places tab. Admin: `ruin <world> [nest | raiders | haven]`; `killnear` also counts armed enemies.

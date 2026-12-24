@@ -88,7 +88,7 @@ local function register(m: Instance)
 			lastAttack = 0,
 			lodDt = 0,
 			lodSlot = math.random(0, 5),
-			gait = Pose.gait(cfg, m.Name),
+			gait = m:GetAttribute("Gait") or Pose.gait(cfg, m.Name), -- E51: armed people bring their own
 			wingL = torso:FindFirstChild("WingL") :: Motor6D?,
 			wingR = torso:FindFirstChild("WingR") :: Motor6D?,
 			deathStyle = cfg and cfg.deathStyle,
@@ -248,15 +248,17 @@ function A:Init(all)
 end
 
 function A:Start()
-	for _, m in CollectionService:GetTagged("Zombie") do
-		task.spawn(register, m)
+	for _, tag in { "Zombie", "Human" } do
+		for _, m in CollectionService:GetTagged(tag) do
+			task.spawn(register, m)
+		end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(function(m)
+			task.spawn(register, m)
+		end)
+		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(m)
+			rigs[m :: Model] = nil
+		end)
 	end
-	CollectionService:GetInstanceAddedSignal("Zombie"):Connect(function(m)
-		task.spawn(register, m)
-	end)
-	CollectionService:GetInstanceRemovedSignal("Zombie"):Connect(function(m)
-		rigs[m :: Model] = nil
-	end)
 	RunService.RenderStepped:Connect(Profile.wrap("C/ZombieAnim", function(dt)
 		local cam = Workspace.CurrentCamera
 		if not cam then
@@ -313,10 +315,12 @@ function A:Start()
 			end
 		end)
 	end
-	for _, m in CollectionService:GetTagged("Zombie") do
-		watch(m)
+	for _, tag in { "Zombie", "Human" } do
+		for _, m in CollectionService:GetTagged(tag) do
+			watch(m)
+		end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(watch)
 	end
-	CollectionService:GetInstanceAddedSignal("Zombie"):Connect(watch)
 
 	Net.on("MimicCry", function(pos: Vector3)
 		local part = Instance.new("Part")

@@ -10,11 +10,14 @@ local TestCommands = require(Shared.Logic.TestCommands)
 local Net = require(Shared.Net.Server)
 local Config = require(Shared.Config)
 local Logger = require(Shared.Util.Logger)
+local OpenGround = require(script.Parent.Parent.Lib.OpenGround)
 
 local log = Logger.new("Admin")
 local Admin = {}
 Admin.Deps = {
 	"SiegeService",
+	"RuinService",
+	"HumanService",
 	"CinematicService",
 	"HorrorService",
 	"ZombieService",
@@ -86,9 +89,6 @@ end
 commands.scrap = function(p, n)
 	svc.EconomyService.add(p, "scrap", tonumber(n) or 50, "admin")
 	return "ok"
-end
-commands.siege = function()
-	return tostring(svc.FortDefenseService.startSiege(true))
 end
 commands.course = function(p)
 	return tostring(svc.TrainingService.start(p))
@@ -471,8 +471,12 @@ commands.uwgo = function(p, id)
 	c:PivotTo(CFrame.new(at + Vector3.new(4, 3.5, 0)))
 	return "ok"
 end
--- E49 siege <world> [Tank | Field]: stand at that world's armoured giant or its tank
+-- siege: start the Gate Assault at the Fort. E49 siege <world> [Tank | Field]: stand at that world's armoured giant or
+-- its tank
 commands.siege = function(p, n, part)
+	if n == nil then
+		return tostring(svc.FortDefenseService.startSiege(true))
+	end
 	local world = tonumber(n)
 	local at = world and svc.SiegeService.spot(world, if part == "Field" then "Field" else "Tank")
 	local c = p.Character
@@ -485,6 +489,22 @@ commands.siege = function(p, n, part)
 		p:RequestStreamAroundAsync(at, 4)
 	end)
 	c:PivotTo(CFrame.new(at + Vector3.new(14, 5, 0)))
+	return "ok"
+end
+-- E51 ruin <world> [nest | raiders | haven]: stand at one of that world's wrecked places
+commands.ruin = function(p, n, part)
+	local world = tonumber(n)
+	local at = world and svc.RuinService.spot(world, part)
+	local c = p.Character
+	if not world or not at or not c then
+		return "unknown"
+	end
+	commands.worlds(p)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(at, 4)
+	end)
+	c:PivotTo(CFrame.new(OpenGround.near(at + Vector3.new(0, 0, 44), 10) + Vector3.new(0, 4, 0)))
 	return "ok"
 end
 -- E48 nofilms: mark every story film as seen (test travel without films; Pause > Story still replays them)
@@ -744,7 +764,7 @@ commands.worlds = function(p, upTo)
 	svc.WorldProgressionService.refresh(p)
 	return if n == last then "all worlds unlocked" else "worlds 1-" .. n .. " unlocked"
 end
--- killnear <n> [x]: kill the n nearest infected as you (streak / multi-kill test); x = as an explosion (body fling)
+-- killnear <n> [x]: kill the n nearest enemies (infected and armed people) as you (streak / multi-kill test); x = as an explosion (body fling)
 commands.killnear = function(p, n, kind)
 	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
@@ -754,6 +774,11 @@ commands.killnear = function(p, n, kind)
 	for _, z in svc.ZombieService.all() do
 		if z.state ~= "Dead" then
 			table.insert(list, z)
+		end
+	end
+	for _, u in svc.HumanService.units() do -- E51: armed enemies too
+		if u.entity and u.state ~= "Dead" then
+			table.insert(list, u)
 		end
 	end
 	table.sort(list, function(a, b)
