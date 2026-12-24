@@ -386,8 +386,8 @@
 - Not tested: how driving and the gun motion feel by hand, phone and gamepad, passengers with a second player.
 
 ## E54
-- Watched live: origin, landing, kessler, margaret, signal and gate in English, origin and landing in Arabic. Not watched
-  live: wings, cure, seal, burn and final (their drawings were checked), and every film in French.
+- Watched live: all 11 films in English (wings, cure, seal, burn and final only one page each), origin and landing in
+  Arabic. No film was watched in French.
 - Checked by script: a new player gets the opening film and then the intro, both can be skipped; first_horde plays its film
   once and not a second time.
 - People with a 3D body have no walking animation. An escorted person glides.
@@ -403,4 +403,5 @@
 - Measured in Studio on the development PC (82% busy with other programs, server and client in one process): 17 to 24
   frames per second, about the same with 18 and with 48 infected. The game's own scripts cost 70 ms per second on the
   server and 86 ms on the client. The frame rate of a published game on phones was not measured.
-- Night vision and flares have no gamepad button yet. Players can bind one under Settings > Controls.
+- Gamepad: the lamp button steps through lamp, goggles and off. A flare is thrown with the throw button once no other
+  throwable is left. Not tried with a real gamepad.

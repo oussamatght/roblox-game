@@ -15,13 +15,14 @@ local Loc = require(Shared.Localization)
 local Theme = require(Shared.UI.Theme)
 
 local St = {}
-St.Deps = { "InputController", "CameraController", "HUDController" }
+St.Deps = { "InputController", "CameraController", "HUDController", "NightVisionController" }
 
-local input, camera, hud: any
+local input, camera, hud, goggles: any
 local flashlightOn = false
 
 function St:Init(all)
 	input, camera, hud = all.InputController, all.CameraController, all.HUDController
+	goggles = all.NightVisionController
 end
 
 local function interactKey(): Enum.KeyCode?
@@ -134,8 +135,14 @@ function St:Start()
 			Net.fire("Crouch", true)
 			camera.setCrouch(ctl.crouchCameraDrop)
 		elseif action == "Flashlight" then
-			flashlightOn = not flashlightOn
-			Net.fire("Flashlight", flashlightOn)
+			local worn = player:GetAttribute("NightVision") == true
+			if input.device() == "gamepad" and (flashlightOn or worn) then
+				-- E56: a gamepad has no button left for the goggles: lamp, goggles, off
+				goggles.set(not worn)
+			else
+				flashlightOn = not flashlightOn
+				Net.fire("Flashlight", flashlightOn)
+			end
 		elseif action == "Ability" then
 			Net.fire("UseAbility")
 		end
