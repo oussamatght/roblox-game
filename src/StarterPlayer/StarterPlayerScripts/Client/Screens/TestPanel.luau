@@ -345,6 +345,42 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase E61: the base you build
+			label = Loc.t("test.tab.base"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.baseHint"), 1)
+				local g = grid(list, 2, 230)
+				for i, b in
+					{
+						{ "test.base.all1", "all", "1" },
+						{ "test.base.all2", "all", "2" },
+						{ "test.base.all3", "all", "3" },
+						{ "test.base.hurt", "hurt" },
+						{ "test.base.wreck", "wreck" },
+						{ "test.base.clear", "clear" },
+						{ "test.base.yard", "go", "yard1" },
+						{ "test.base.field", "go", "field1" },
+					}
+				do
+					button(g, Loc.t(b[1]), i, function()
+						admin("basebuild", b[2], b[3])
+						if b[2] == "go" then
+							ctx.close()
+						end
+					end, if b[2] == "wreck" or b[2] == "hurt" then Theme.Color.Red else nil)
+				end
+				button(g, Loc.t("test.base.money"), 9, function()
+					admin("credits", "20000")
+					admin("scrap", "1000")
+				end, Theme.Color.Amber)
+				button(g, Loc.t("test.base.siege"), 10, function()
+					admin("siege")
+					ctx.close()
+				end, Theme.Color.Amber)
+			end,
+		},
+		{
 			-- Phase E51: a nest, the gang camp and the survivors of every world
 			label = Loc.t("test.tab.ruins"),
 			build = function(content: Frame)

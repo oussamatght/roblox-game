@@ -33,6 +33,7 @@ Admin.Deps = {
 	"PerfService",
 	"DataService",
 	"FortDefenseService",
+	"FortBuildService",
 	"TrainingService",
 	"VehicleService",
 	"WorldProgressionService",
@@ -516,6 +517,23 @@ commands.bloodmoon = function()
 end
 commands.nemesis = function(p, trait)
 	return svc.NemesisService.summon(p, trait)
+end
+-- E61 basebuild all [1-3] | hurt | wreck | clear | go <plot>: the base you can build (go = stand at a plot's board)
+commands.basebuild = function(p, what, arg)
+	if what ~= "go" then
+		return svc.FortBuildService.test(p, what, arg)
+	end
+	local at, c = svc.FortBuildService.place(arg), p.Character
+	if not at or not c then
+		return "no such plot"
+	end
+	svc.AntiExploitService.exempt(p, 4)
+	c:PivotTo(
+		at
+			* CFrame.new(0, 1, if string.sub(arg or "yard1", 1, 4) == "yard" then -4 else 4)
+			* CFrame.Angles(0, if string.sub(arg or "yard1", 1, 4) == "yard" then math.pi else 0, 0)
+	)
+	return "ok"
 end
 -- E58 fallen [go]: four bodies in front of you, two of them only pretend; go [dead] = stand next to the closest pretender
 -- (or real corpse)

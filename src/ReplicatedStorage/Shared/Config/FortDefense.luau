@@ -53,6 +53,7 @@ return {
 			spawnMax = 140,
 			spawnSpread = 70, -- half-width across the gate axis
 			waveGap = 18,
+			maxPerType = 20, -- a strong base (E61) draws bigger waves; the zombie cap stays the limit
 			waves = {
 				{ Walker = 8, Runner = 2 },
 				{ Walker = 10, Runner = 4, Brute = 1 },

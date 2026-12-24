@@ -134,7 +134,11 @@ local function scan()
 	for cy = 1, n do
 		for cx = 1, n do
 			local x, z = cellCentre(cx, cy)
-			if #Workspace:GetPartBoundsInBox(CFrame.new(x, (h0 + h1) / 2, z), size, params) > 0 then
+			local plot = false -- E61: nobody walks where players may build, built or not
+			for _, p in Config.get("FortBuild").plots do
+				plot = plot or math.abs(x - p.x) < 9.5 and math.abs(z - p.z) < 9.5
+			end
+			if plot or #Workspace:GetPartBoundsInBox(CFrame.new(x, (h0 + h1) / 2, z), size, params) > 0 then
 				grid.blocked[GridPath.index(grid, cx, cy)] = true
 			end
 			done += 1

@@ -350,3 +350,10 @@
 - 2026-12-24 (E60): Crowd cost is measured in milliseconds of script per frame, not in fps: Studio in the background is
   slowed down by Windows, so its fps says little.
 - 2026-12-24 (E60): Physics steps stay as they are. A coarser step would save time but change how the vehicles drive.
+- 2026-12-24 (E61): Fixed plots instead of free placement: residents, vehicles and assaults keep their ways, and a phone
+  or gamepad needs no placing cursor.
+- 2026-12-24 (E61): The Fort is shared, buildings belong to players. A plot shows the building of the player who has been
+  here longest and has one there; when they leave, the next one's appears. Nobody loses a building to another player.
+- 2026-12-24 (E61): Taking down returns 35%, less than a rebuild costs (40%), so building and tearing down earns nothing.
+- 2026-12-24 (E61): Assaults grow with the base (8% per level of each field structure, at most +120%). Otherwise six
+  structures of level 2 cleared two waves while the player stood still.

@@ -482,3 +482,10 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Kill it mostly with shots in the head, then let it win. Next time it wears an "iron face".
 3. F8 > Ruins > Blood Moon: shoot some in the chest and some in the head. Watch the ground.
 4. Walk through a normal night without the lamp: can you see enough?
+
+## E61 quick check
+1. Fort, plot left of the command building: rebuild the old power house (100 credits) and hammer it up.
+2. F8 > Base > "building money", then choose a structure on a free plot. Is it clear what each one does?
+3. F8 > Base > "everything, level 2", then "start a gate assault". Watch from the wall. Too easy or too hard?
+4. F8 > Base > "wreck it all", then rebuild something.
+5. With a friend: whose building stands on a plot? Can both hammer and repair?

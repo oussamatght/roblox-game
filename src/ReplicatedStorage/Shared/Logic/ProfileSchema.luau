@@ -63,6 +63,7 @@ function S.default(): any
 		reputation = { Command = 0, Armory = 0, Garage = 0, Medical = 0, Pilots = 0 },
 		mastery = {},
 		base = {},
+		fort = { plots = {}, started = false }, -- E61: { [plotId] = { k, l, h, w, t } } (Logic/FortBuild)
 		discovered = {},
 		ops = { day = -1, week = -1, progress = {}, claimed = {} },
 		achievements = {},

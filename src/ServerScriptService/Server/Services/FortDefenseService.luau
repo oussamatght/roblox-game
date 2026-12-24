@@ -18,6 +18,7 @@ local Config = require(Shared.Config)
 local Net = require(Shared.Net.Server)
 local FortLogic = require(Shared.Logic.Fort)
 local Logger = require(Shared.Util.Logger)
+local Signal = require(Shared.Util.Signal)
 local FortKit = require(ServerStorage.ModelFactory.Fort)
 
 local log = Logger.new("FortDefense")
@@ -41,6 +42,7 @@ local turrets: { [string]: { model: Model, head: Model, flash: BasePart, nextSho
 	{}
 local siege: any = nil -- running assault state
 local lastSiegeEnd = 0
+Defense.Wave = Signal.new() -- E61 (zombies): a wave stands in the field; FortBuildService sends some at the structures
 local bootT = os.clock()
 
 function Defense:Init(all)
@@ -183,7 +185,11 @@ local function spawnWave(s: any)
 	local sc = cfg().siege
 	local wave = sc.waves[s.wave]
 	local rng = Random.new()
-	for id, n in wave do
+	-- E61: a strong base in front of the gate draws more of them
+	local more = 1 + (Workspace:GetAttribute("FortStrength") or 0)
+	s.more = more
+	for id, count in wave do
+		local n = math.min(math.floor(count * more + 0.5), sc.maxPerType)
 		for _ = 1, n do
 			local pos = world(
 				rng:NextNumber(-sc.spawnSpread, sc.spawnSpread),
@@ -208,6 +214,7 @@ local function spawnWave(s: any)
 	s.spawned = #s.zombies
 	Workspace:SetAttribute("SiegeWave", s.wave)
 	setState("wave")
+	Defense.Wave:Fire(s.zombies)
 	announce("siege.wave", { n = s.wave, total = #sc.waves })
 end
 
@@ -226,7 +233,8 @@ function Defense.startSiege(force: boolean?): boolean
 	local hp = FortLogic.gateHp(cfg(), defTier)
 	local gateCf = CFrame.new(world(0, half + 2.5)) * CFrame.Angles(0, math.pi, 0)
 	local barricade = FortKit.gateBarricade(folder, gateCf, Config.get("Fort").gateWidth)
-	local warn = FortLogic.warnSeconds(cfg(), radioTier)
+	-- E61: guard dogs smell them earlier
+	local warn = FortLogic.warnSeconds(cfg(), radioTier) + (Workspace:GetAttribute("FortWarnBonus") or 0)
 	siege = {
 		wave = 0,
 		hp = hp,
@@ -268,8 +276,14 @@ local function stepSiege(now: number)
 	if not s.paid then
 		s.paid = true
 		-- a wave that could not spawn (zombie cap reached) pays nothing
+		-- E61: a hall of trophies raises morale (and the pay); bigger waves pay more
+		local pay = math.floor(
+			sc.rewardCredits
+				* (1 + (Workspace:GetAttribute("FortMorale") or 0))
+				* (1 + ((s.more or 1) - 1) * Config.get("FortBuild").siege.payShare)
+		)
 		for _, p in (s.spawned or 0) > 0 and playersInFort() or {} do
-			econ.add(p, "credits", sc.rewardCredits, "siege:wave" .. s.wave)
+			econ.add(p, "credits", pay, "siege:wave" .. s.wave)
 			prog.addXp(p, sc.rewardXp, "siege")
 		end
 		if s.wave >= #sc.waves then
@@ -279,7 +293,7 @@ local function stepSiege(now: number)
 		s.nextAt = now + sc.waveGap
 		Workspace:SetAttribute("SiegeNextAt", Workspace:GetServerTimeNow() + sc.waveGap)
 		setState("warn")
-		announce("siege.waveCleared", { n = s.wave, credits = sc.rewardCredits })
+		announce("siege.waveCleared", { n = s.wave, credits = pay })
 	elseif now >= s.nextAt then
 		s.wave += 1
 		s.paid = false

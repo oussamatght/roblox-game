@@ -27,6 +27,7 @@
 | E58 | Shot legs and arms, bodies that pretend, bullets through wire | done; hand test pending |
 | E59 | The enemy that remembers you, Blood Moon, moonlight | done; hand test pending |
 | E60 | Faster crowds | done |
+| E61 | Build, rebuild and develop the base | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

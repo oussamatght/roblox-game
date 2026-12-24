@@ -119,6 +119,14 @@ function R.build(root: Instance): number
 	visit(root)
 	for _, p in obstacles do
 		cover(p.CFrame, p.Size, cfg.margin, block)
+		-- E61: bare earth under roads, car parks and floors: terrain grass grew through the asphalt of every world
+		if p.Position.Y + p.Size.Y / 2 < cfg.paved.top and math.min(p.Size.X, p.Size.Z) >= cfg.paved.size then
+			if not KIND[cfg.soft[p.Material.Name] or ""] then
+				cover(p.CFrame, p.Size, 0, function(i)
+					buffer.writeu8(kind, i, PAVED)
+				end)
+			end
+		end
 	end
 	for _, p in patches do
 		local spot = false

@@ -37,5 +37,24 @@ return {
 	SecretList = { kind = "func", rate = 1, burst = 3 },
 	SecretFound = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	TrialState = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	-- Phase E61: base building. State of one plot; what the player wants done there (build, upgrade, rebuild, remove,
+	-- collect); effects (plot, what, position(s) or seconds, flight time)
+	FortBuildState = {
+		kind = "func",
+		rate = 3,
+		burst = 6,
+		check = function(plot: any)
+			return V.id(plot)
+		end,
+	},
+	FortBuildAct = {
+		kind = "func",
+		rate = 2,
+		burst = 4,
+		check = function(plot: any, act: any, kind: any)
+			return V.id(plot) and V.id(act) and (kind == nil or V.id(kind))
+		end,
+	},
+	FortFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	WorldProgressionChanged = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 }

@@ -269,7 +269,10 @@ return function(t: any)
 		t.ok(tool.re == 0 and tool.le == 0 and tool.rk ~= 0, "an arm that is a scythe stays straight")
 		local lib = game:GetService("ServerStorage"):FindFirstChild("ArtLibrary") :: any
 		for body, how in cfg.stiff do
-			t.ok(lib.Creatures:FindFirstChild(body) ~= nil and (how == "all" or how == "arms"), body .. " exists")
+			t.ok(
+				lib.Creatures:FindFirstChild(body) ~= nil and (how == "all" or how == "arms"),
+				body .. " exists"
+			)
 		end
 		for _, gait in { "crawl", "drift", "flyer" } do
 			local c = Limbs.bend(cfg, plain({ gait = gait }), input({ gait = gait }), R, LL)

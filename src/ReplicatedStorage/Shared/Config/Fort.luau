@@ -1,11 +1,38 @@
 --!strict
 -- Fort Sentinel facility layout (Zone A). pos = {x, z} relative to zone centre. interact = Interactable id.
 return {
-	schema = { size = "number", wallHeight = "number", gateWidth = "number", facilities = "table" },
+	schema = {
+		size = "number",
+		wallHeight = "number",
+		gateWidth = "number",
+		streets = "table",
+		streetRuts = "number",
+		facilities = "table",
+	},
 	data = {
 		size = 360,
 		wallHeight = 16,
 		gateWidth = 28,
+		-- E61: worn gravel streets, { x1, z1, x2, z2, width }; wheel ruts run along the wide ones
+		streets = {
+			{ 0, 180, 0, 32, 15 },
+			{ -30, 32, 30, 32, 9 },
+			{ -30, 34, -30, -36, 9 },
+			{ 30, 34, 30, -36, 9 },
+			{ -164, -32, 164, -32, 10 },
+			{ -58, 66, -30, 32, 7 },
+			{ -96, 66, -58, 66, 7 },
+			{ 30, 32, 60, 66, 7 },
+			{ 60, 66, 112, 66, 7 },
+			{ 112, 66, 115, 96, 9 },
+			{ -14, -36, -14, -98, 7 },
+			{ 14, -36, 14, -98, 7 },
+			{ -135, -34, -135, -109, 7 },
+			{ 135, -34, 135, -112, 7 },
+			{ 0, 97, 30, 97, 8 },
+			{ -110, 66, -110, 60, 7 },
+		},
+		streetRuts = 9, -- streets at least this wide get wheel ruts
 		facilities = {
 			{
 				id = "command",

@@ -47,6 +47,38 @@ function ZoneA.build(parent: Instance, origin: Vector3)
 		o * CFrame.new(0, -0.5, 0),
 		{ name = "Pad", color = C.Grass, mat = Palette.Mat.Grass } -- E15b: green, as requested
 	)
+	-- E61: worn streets from the gate to every door
+	local streets = Instance.new("Folder")
+	streets.Name = "Streets"
+	streets.Parent = zone
+	for i, s in fort.streets do
+		local a, b = Vector3.new(s[1], 0, s[2]), Vector3.new(s[3], 0, s[4])
+		local cf = CFrame.lookAt((a + b) / 2, b) + Vector3.new(0, 0.06 + i * 0.006, 0)
+		local long = (b - a).Magnitude
+		B.part(streets, Vector3.new(s[5], 0.12, long + s[5] * 0.7), o * cf, {
+			name = "Street",
+			color = C.Dirt:Lerp(C.Gravel, 0.55),
+			mat = Palette.Mat.Quarry,
+			canCollide = false,
+		})
+		-- a softer, narrower crown and two ruts break the flat colour
+		B.part(streets, Vector3.new(s[5] * 0.62, 0.12, long), o * (cf + Vector3.new(0, 0.05, 0)), {
+			name = "Street",
+			color = C.Gravel,
+			mat = Palette.Mat.Gravel,
+			canCollide = false,
+		})
+		if s[5] >= fort.streetRuts then
+			for _, x in { -2.6, 2.6 } do
+				B.part(streets, Vector3.new(1.1, 0.12, long * 0.94), o * cf * CFrame.new(x, 0.1, 0), {
+					name = "Street",
+					color = C.Dirt:Lerp(C.Black, 0.25),
+					mat = Palette.Mat.Quarry,
+					canCollide = false,
+				})
+			end
+		end
+	end
 	-- perimeter walls (gate on +Z)
 	local walls = Instance.new("Folder")
 	walls.Name = "Perimeter"
@@ -391,6 +423,16 @@ function ZoneA.build(parent: Instance, origin: Vector3)
 				* CFrame.new(rng:NextNumber(-60, 60), 0, rng:NextNumber(60, 100))
 				* CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
 		)
+	end
+	-- E61: the building plots stay clear
+	for _, m in props:GetChildren() do
+		local at = o:PointToObjectSpace((m :: Model):GetPivot().Position)
+		for _, plot in Config.get("FortBuild").plots do
+			if math.max(math.abs(at.X - plot.x), math.abs(at.Z - plot.z)) < 12 then
+				m:Destroy()
+				break
+			end
+		end
 	end
 	Kits.tent(props, o * CFrame.new(-150, 0, -10))
 	Kits.tent(props, o * CFrame.new(-150, 0, 10))

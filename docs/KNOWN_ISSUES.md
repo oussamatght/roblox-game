@@ -424,3 +424,9 @@
 
 ## E60
 - The physics of 50 walking bodies costs 7 to 12 ms per server step in Studio. That part is unchanged.
+
+## E61
+- Tested with one player. Which building a plot shows with several players, and what happens when one leaves, needs two.
+- Goods that grew while you were away were tested in the rules, not with a real saved profile.
+- Dogs growl with an existing sound at a higher pitch; there is no bark in the sound list yet.
+- Balance of the assaults against a level 3 base needs playing.

@@ -5,6 +5,7 @@
 return {
 	schema = {
 		enabled = "boolean",
+		paved = "table",
 		cell = "number",
 		inset = "number",
 		skin = "number",
@@ -21,6 +22,8 @@ return {
 	},
 	data = {
 		enabled = true,
+		-- flat hard surfaces (top below `top`, at least `size` studs wide) have earth, not grass, under them
+		paved = { top = 1.4, size = 6 },
 		cell = 4, -- terrain voxel (engine constant)
 		inset = 40, -- kept away from the quarantine wall
 		skin = 0.35, -- thinnest layer over open ground

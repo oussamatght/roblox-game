@@ -782,3 +782,19 @@
   - The knee and elbow maths is twice as fast (same result), and far bodies are not looked at every frame.
   - Only the 16 closest bodies cast a shadow. The infected remember for a third of a second whether the way is free.
   - Measured with 55 to 65 infected around the player in Studio: animation 7.4-8.3 ms per frame before, 3.5 ms after.
+- E61 Build, rebuild and develop your base:
+  - Twelve building plots: six inside Fort Sentinel, six in front of its gate. Stand at a plot's board, choose from cards
+    with a turning 3D model, pay, and hold the prompt to hammer. Every blow raises more of the building.
+  - Twelve structures with three levels each (36 models). Inside: power house, engineers' hut, greenhouse, scrap
+    shredder, ammo foundry, dog kennel, hall of trophies with statues of the bosses you beat. Outside: spike wall, guard
+    tower with soldiers, flame line, Tesla coil (needs the power house), mortar pit.
+  - They do something: food, scrap and ammo grow (also while you are away), engineers build and mend, dogs give a longer
+    warning, defences shoot, burn, shock and shell the infected.
+  - Gate assaults: half of each wave attacks your field structures. What falls becomes a wreck. If the gate breaks, the
+    yard is smashed. Repair with the hammer for a little scrap; rebuild a wreck for 40% of what it cost.
+  - The stronger the base in front of the gate, the bigger the waves and the pay.
+  - A new player finds two old wrecks (power house, guard tower) that cost credits only to rebuild.
+  - The Fort has worn gravel streets from the gate to every door.
+  - Grass no longer grows through roads, car parks and floors, in every world.
+  - TEST panel: new "Base" tab. Test command `basebuild all 1-3 | hurt | wreck | clear | go <plot>`.
+  - New spec FortBuild61 (10 tests).

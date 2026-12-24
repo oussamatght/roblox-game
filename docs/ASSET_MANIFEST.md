@@ -781,3 +781,10 @@ Every drawing is an ink and screentone version of a photo of our own models, tak
 | assets/manga/umbra.png | 94343720647179 | uploaded |
 | assets/manga/voss.png | 129742437712136 | uploaded |
 | assets/manga/wrench.png | 117736296789906 | uploaded |
+
+## Base building (E61)
+- Shared/Models/FortStructures: 12 structures x 3 levels, procedural, 14-107 parts each (tested: at most 150), front =
+  local -Z, pivot on the ground. power, crew, greenhouse, recycler, foundry, kennel (dogs), hall (plinths), spikes,
+  tower (soldiers), flame, tesla, mortar; plus free plot, scaffold and wreck (made from the structure's own parts).
+- Statues in the hall are the bosses' existing meshes (ArtLibrary/Creatures) in stone colour. No new asset ids.
+- Effects use the engine's smoke and fire textures.
