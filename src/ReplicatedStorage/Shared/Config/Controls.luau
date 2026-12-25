@@ -78,6 +78,7 @@ return {
 			Flashlight = { key = "F", pad = "DPadLeft", mode = "press", category = "world", touch = true },
 			NightVision = { key = "N", mode = "press", category = "world", touch = true }, -- E56
 			Medkit = { key = "H", pad = "DPadDown", mode = "press", category = "world", touch = true },
+			Animal = { key = "Y", mode = "press", category = "world", touch = true }, -- E71: call your animal / get off
 			Ping = { key = "Z", pad = "DPadUp", mode = "press", category = "world" },
 			QuickChat = { key = "F1", pad = "ButtonR3", mode = "press", rebind = false, category = "world" }, -- F1-F6 send directly; R3 cycles + auto-sends
 			-- screens
@@ -151,6 +152,7 @@ return {
 			"Flashlight",
 			"NightVision",
 			"Medkit",
+			"Animal",
 			"Ping",
 			"QuickChat",
 			"Inventory",

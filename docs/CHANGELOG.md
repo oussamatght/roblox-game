@@ -839,3 +839,10 @@
 - E70: 3D grass grows in patches (Config/Relief.blades) and never under roads: 40-60% fewer triangles in the new lands.
 - TEST > New lands: zip line, race, parachute.
 - Settings: the values Hold / Toggle and the colour vision names are translated.
+
+## 2026-12-25 (E71, E72)
+- E71: a wild animal in the second land of every world (18 kinds, own meshes with separate legs). Approach it calmly, feed it three times and it is yours for good. Ride it in every world: key Y / phone button RIDE / menu > Animals; crouch or Y to get off. Each has its own speed, jump and charge; galloping runs the infected down. A race on an animal counts as a race on wheels.
+- E72: a survivor in the second land of every world with their own body, words and story: find a keepsake, make the land safer, carry a letter to a friend seven worlds further. Friends give supplies. A line under the compass shows the next step, the way and the distance.
+- E72: camps are built with the land, so hills keep clear of them; trees, rocks and barriers stay out of the race gates (five gates had one). The speech card grows with its text and the tracker line stands under the mission card.
+- World 11: the road to the sky lift goes around the parachute target now.
+- TEST (F8) > New lands: Animal and Survivor per world, every animal for free. Admin commands: `animal <kind>|all|off`, `folk <world> <step>`, `frontier <world> animal|folk|item`.

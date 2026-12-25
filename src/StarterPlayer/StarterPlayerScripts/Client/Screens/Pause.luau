@@ -44,6 +44,7 @@ return function(ctx: any)
 						"Guide",
 						"Worlds",
 						"Explorer",
+						"Animals",
 						"Story",
 						"Operator",
 						"Settings",

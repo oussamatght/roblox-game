@@ -56,6 +56,8 @@ Admin.Deps = {
 	"SecretService",
 	"ReviveService",
 	"SupplyService",
+	"MountService",
+	"FolkService",
 	"CheckpointService",
 	"UnderworldService",
 	"MiniBossService",
@@ -552,7 +554,7 @@ commands.surprise = function(p, n, what)
 	c:PivotTo(cf)
 	return "ok"
 end
--- E67 / E68 frontier <world> flag|beacon|balloon|board|pier|village|dig|light|zip|race|chute: stand at a place of the land behind the
+-- E67 / E68 frontier <world> flag|beacon|balloon|board|pier|village|dig|light|zip|race|chute|animal|folk|item: stand at a place of the land behind the
 -- old wall (dig = at the hidden treasure, light = light its beacon)
 commands.frontier = function(p, n, what)
 	local fr, adv, thrills = Config.get("Frontiers"), Config.get("Adventures"), Config.get("Thrills")
@@ -573,6 +575,8 @@ commands.frontier = function(p, n, what)
 		zip = { thrills.zip.tower[1] + 4.4, thrills.zip.tower[2] - 12 },
 		race = { thrills.rally.board[1], thrills.rally.board[2] - 5 },
 		chute = { thrills.target.spot[1] + 40, thrills.target.spot[2] },
+		folk = { Config.get("Folk").spot[1] - 6, Config.get("Folk").spot[2] - 5 }, -- E72
+		animal = { Config.get("Animals").meadow.spot[1] - 34, Config.get("Animals").meadow.spot[2] }, -- E71
 	}
 	local q = spots[what or "flag"] or spots.flag
 	local x, z = Frontiers.toWorld(site, q[1], q[2])
@@ -582,6 +586,12 @@ commands.frontier = function(p, n, what)
 			return "read the map first"
 		end
 		x, z = h.at.X + 3, h.at.Z
+	elseif what == "item" then
+		local at = svc.FolkService.keepsake(site.world)
+		if not at then
+			return "talk to the survivor first"
+		end
+		x, z = at.X + 4, at.Z
 	elseif what == "pier" then
 		for _, s in svc.FishingService.spots() do
 			if s.world == site.world then
@@ -602,6 +612,28 @@ commands.frontier = function(p, n, what)
 	-- chute = 150 studs up in the air beside the painted target
 	c:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + (if what == "chute" then 150 else 3.2), z))
 	return "ok"
+end
+-- E72 folk <world> <step>: jump to a step of a survivor's story (new, lost, found, hunt, hunted, letter, friend)
+commands.folk = function(p, n, step)
+	return tostring(svc.FolkService.test(p, tonumber(n) or 1, step or "new"))
+end
+-- E71 animal <kind> | all | off: tame and ride one, tame all eighteen, get off
+commands.animal = function(p, kind)
+	local prof, cfg = svc.DataService.get(p), Config.get("Animals")
+	if not prof then
+		return "no profile"
+	end
+	if kind == "off" then
+		svc.MountService.off(p)
+		return "ok"
+	end
+	prof.story.animals = prof.story.animals or {}
+	for _, id in cfg.order do
+		if kind == "all" or kind == id then
+			prof.story.animals[id] = true
+		end
+	end
+	return if kind == "all" then "ok" else tostring(svc.MountService.call(p, kind or ""))
 end
 -- E61 basebuild all [1-3] | hurt | wreck | clear | go <plot>: the base you can build (go = stand at a plot's board)
 commands.basebuild = function(p, what, arg)

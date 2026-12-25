@@ -8,11 +8,13 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Logic = require(ReplicatedStorage.Shared.Logic.Frontiers)
 local Roads = require(ReplicatedStorage.Shared.Logic.Roads) :: any
+local Thrills = require(ReplicatedStorage.Shared.Logic.Thrills)
 local MF = ServerStorage.ModelFactory
 local Factory = require(MF.Frontiers)
 local RuinFactory = require(MF.Ruins)
 local AdventureFactory = require(MF.Adventures)
 local ThrillFactory = require(MF.Thrills)
+local FolkFactory = require(MF.Folk)
 local WonderFactory = require(MF.Wonders) :: any
 local B = require(MF.Build)
 
@@ -75,6 +77,14 @@ function W.build(root: Instance): (Folder, number)
 		local race = ThrillFactory.rally(light)
 		race:PivotTo(o * CFrame.new(thrills.rally.board[1], 0.05, thrills.rally.board[2]))
 		race.Parent = f
+		-- E72: the camp of the survivor (FolkService makes them talk)
+		local folk = Config.get("Folk")
+		local camp = FolkFactory.camp(light)
+		local person = FolkFactory.person(folk.people[s.world].id, folk.height)
+		person.Parent = camp
+		local cx, cz = folk.spot[1], folk.spot[2]
+		camp:PivotTo(o * CFrame.lookAt(Vector3.new(cx, 0, cz), Vector3.new(10, 0, -120)))
+		camp.Parent = f
 		local beacon = Factory.beacon(s)
 		beacon:PivotTo(o * CFrame.new(cfg.spots.beacon[1], 0.05, cfg.spots.beacon[2]))
 		beacon:SetAttribute("Frontier", s.id)
@@ -130,6 +140,8 @@ function W.finish(): number
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {}
 	params.IgnoreWater = false
+	local rally = Config.get("Thrills").rally
+	local gates = Thrills.gates(rally, cfg, Config.get("Ruins").radius)
 	local n = 0
 	for _, s in cfg.sites do
 		local f = folders[s.id]
@@ -158,7 +170,7 @@ function W.finish(): number
 			while placed < count and tries < count * cfg.plants.tries do
 				tries += 1
 				local x, z = rng:NextNumber(-h, h), rng:NextNumber(-h, h)
-				if free(cfg, s, x, z, margin) then
+				if free(cfg, s, x, z, margin) and not Thrills.inGate(rally, gates, x, z, margin) then
 					local wx, wz = Logic.toWorld(s, x, z)
 					local at = surface(params, wx, wz)
 					if at then

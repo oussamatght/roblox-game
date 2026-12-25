@@ -63,6 +63,17 @@ function T.gates(c: any, fr: any, village: number, blocked: ((number, number) ->
 	return out
 end
 
+-- does a thing of size `margin` at (x, z) stand in one of the gates? (gates and point in the same frame)
+function T.inGate(c: any, gates: { Vector2 }, x: number, z: number, margin: number): boolean
+	local reach = c.radius + margin
+	for _, g in gates do
+		if (g.X - x) ^ 2 + (g.Y - z) ^ 2 < reach * reach then
+			return true
+		end
+	end
+	return false
+end
+
 -- studs from the first gate to the last
 function T.length(gates: { Vector2 }): number
 	local n = 0

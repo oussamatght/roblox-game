@@ -37,6 +37,8 @@
 | E68 | Balloon rides, treasure hunts, fishing | done |
 | E69 | Parachute, zip lines, gate races | done |
 | E70 | Explorer's Book, lighter grass | done |
+| E71 | 18 animals to tame and ride | done |
+| E72 | 18 survivors with a story, keepsakes and letters between worlds | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

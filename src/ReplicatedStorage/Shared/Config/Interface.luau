@@ -27,6 +27,7 @@ return {
 				{ action = "Flashlight", label = "touch.light", x = 220, y = 150, size = 42 },
 				{ action = "NightVision", label = "touch.nv", x = 268, y = 150, size = 42 },
 				{ action = "Flare", label = "touch.flare", x = 220, y = 102, size = 42 },
+				{ action = "Animal", label = "touch.animal", x = 268, y = 102, size = 42 }, -- E71
 				{ action = "DropWeapon", label = "touch.drop", x = 172, y = 26, size = 44 },
 			},
 			-- left thumb: from the bottom-LEFT corner (x = right edge of the button from the left)
@@ -70,6 +71,7 @@ return {
 				{ screen = "Operator", action = "Operator", key = "hud.bar.profile" },
 				{ screen = "Map", action = "Map", key = "hud.bar.map" },
 				{ screen = "Explorer", key = "hud.bar.explorer" }, -- E70
+				{ screen = "Animals", action = "Animal", key = "hud.bar.animals" }, -- E71
 				{ screen = "Missions", action = "Missions", key = "hud.bar.missions" },
 				{ screen = "Party", key = "hud.bar.squad" },
 				{ screen = "Settings", key = "hud.bar.settings" },

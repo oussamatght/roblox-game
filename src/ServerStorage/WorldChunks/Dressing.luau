@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Frontiers = require(ReplicatedStorage.Shared.Logic.Frontiers)
+local Thrills = require(ReplicatedStorage.Shared.Logic.Thrills)
 local B = require(script.Parent.Parent.ModelFactory.Build)
 local K = require(script.Parent.Parent.ModelFactory.Kits)
 local Art = require(script.Parent.Parent.ModelFactory.PropArt)
@@ -385,6 +386,9 @@ function D.build(root: Instance): number
 	end
 	local fr = Config.get("Frontiers")
 	local shore = fr.lake.radius + fr.lake.wobble + fr.lake.bank / 2
+	-- E72: nothing solid in the gates of the races
+	local rally = Config.get("Thrills").rally
+	local course = Thrills.gates(rally, fr, Config.get("Ruins").radius)
 	for i, s in fr.sites do
 		table.insert(areas, {
 			id = s.zone,
@@ -398,6 +402,12 @@ function D.build(root: Instance): number
 	for _, a in areas do
 		local id, z = a.id, a.z
 		local floorY = z.altitude or 0 -- E26: a sky region's ground height
+		local gates: { Vector2 } = {}
+		if a.site then
+			for _, g in course do
+				table.insert(gates, Vector2.new(Frontiers.toWorld(a.site, g.X, g.Y)))
+			end
+		end
 		local styleName = cfg.zoneStyle[id] or "default"
 		local style: Style = cfg.styles[styleName]
 		local mult = cfg.styleMult[styleName] or {}
@@ -421,6 +431,9 @@ function D.build(root: Instance): number
 				if a.site then
 					local lx, lz = Frontiers.toWorld(a.site, fr.spots.lake[1], fr.spots.lake[2])
 					if (Vector2.new(x, zz) - Vector2.new(lx, lz)).Magnitude < shore then
+						continue
+					end
+					if Thrills.inGate(rally, gates, x, zz, cfg.clearance[kind] or 2) then
 						continue
 					end
 				end

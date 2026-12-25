@@ -61,6 +61,9 @@ function S.default(): any
 			fish = {}, -- E68: catch { [fish] = how many }; "w<world>" = the fish of that world
 			runs = {}, -- E69: races { ["FR<world>"] = { medal, foot = best seconds, wheels = best seconds } }
 			stamps = {}, -- E70: the Explorer's Book { ["FR<world>"] = { [stamp] = true, page = reward taken } }
+			folk = {}, -- E72: survivors { ["w<world>"] = { s = step, h = infected put down } } (Logic/Folk)
+			animals = {}, -- E71: animals tamed { [kind] = true }
+			mount = "", -- E71: the animal ridden last
 			frontiers = {}, -- E67: frontiers held { ["FR<world>"] = true }
 			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
 			lairs = {}, -- E44: mini-boss lairs cleared at least once { [lairId] = true }

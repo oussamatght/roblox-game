@@ -504,6 +504,20 @@ return function(ctx: any)
 			build = function(content: Frame)
 				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
 				note(list, Loc.t("test.frontierHint"), 1)
+				-- E71: every animal for free
+				local pets = grid(list, 2, 150)
+				button(pets, Loc.t("test.animal.all"), 0, function()
+					admin("animal", "all")
+				end, Theme.Color.Amber)
+				button(pets, Loc.t("animal.off"), 1, function()
+					admin("animal", "off")
+				end)
+				for i, id in Config.get("Animals").order do
+					button(pets, Loc.t("animal." .. id), i + 1, function()
+						admin("animal", id)
+						ctx.close()
+					end)
+				end
 				for i, s in Config.get("Frontiers").sites do
 					heading(list, s.world .. " · " .. Loc.t("frontier." .. s.art), 10 + i * 2)
 					local g = grid(list, 11 + i * 2, 150)
@@ -519,6 +533,8 @@ return function(ctx: any)
 							"zip",
 							"race",
 							"chute",
+							"animal",
+							"folk",
 						}
 					do
 						button(g, Loc.t("test.frontier." .. what), k, function()

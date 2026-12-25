@@ -168,7 +168,8 @@ local function step(p: Player, r: Run)
 	local at = Vector2.new(root.Position.X, root.Position.Z)
 	local passed = Logic.passes(r.gates[r.next], r.last, at, c.radius)
 	r.last = at
-	if p:GetAttribute("VehicleRole") and r.t0 then
+	local wheels = p:GetAttribute("VehicleRole") ~= nil or p:GetAttribute("Mount") ~= nil -- E71: four legs count too
+	if wheels and r.t0 then
 		r.wheels = true -- once in a car, it is a race for cars
 	end
 	if not passed or height(root) > c.height then
@@ -176,7 +177,7 @@ local function step(p: Player, r: Run)
 	end
 	if r.next == 1 then
 		r.t0 = now
-		r.wheels = p:GetAttribute("VehicleRole") ~= nil
+		r.wheels = wheels
 	end
 	r.next += 1
 	if r.next > #r.gates then

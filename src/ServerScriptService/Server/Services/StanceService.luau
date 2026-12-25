@@ -77,7 +77,10 @@ end
 
 function Stance.setCrouch(player: Player, on: boolean)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if on and (player:GetAttribute("Downed") or (hum and hum.SeatPart ~= nil)) then
+	if
+		on
+		and (player:GetAttribute("Downed") or player:GetAttribute("Mount") or (hum and hum.SeatPart ~= nil))
+	then
 		on = false
 	end
 	if (player:GetAttribute("Crouched") == true) ~= on then

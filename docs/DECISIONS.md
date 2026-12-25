@@ -379,3 +379,7 @@
 - 2026-12-25 (E69): The parachute needs no key, so it works on a phone and nobody forgets it.
 - 2026-12-25 (E69): The race counts one kind of medal but separate best times on foot and with a car; entering a car once makes it a car race.
 - 2026-12-25 (E70): Grass in patches instead of no grass: the meadows keep their look and cost half.
+- 2026-12-25 (E71): The rider keeps their own character and the animal hangs under it (longer legs, other speed). Walking controls, shooting, the phone stick and the movement check work unchanged; no vehicle physics.
+- 2026-12-25 (E71): Legs are separate meshes turned by each client, not a skeleton: nothing to upload, and no mesh with bones to publish.
+- 2026-12-25 (E71): The Explorer's Book keeps its eight stamps; animals and survivors have their own collections.
+- 2026-12-25 (E72): Letters go seven worlds further (18 worlds, one letter each), so every survivor gets exactly one and players see worlds out of order.

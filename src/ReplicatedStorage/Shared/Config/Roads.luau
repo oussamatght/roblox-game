@@ -80,7 +80,10 @@ return {
 			{ id = "frontier16", a = { -1764, 4450 }, b = { -1365, 4450 } },
 			{ id = "frontier17", a = { 1365, 4450 }, b = { 1764, 4450 } },
 			{ id = "frontier18", a = { 0, 4910 }, b = { 0, 5284 } },
-			{ id = "skyLift", a = { 1896, 1600 }, b = { 2180, 1600 } },
+			-- E72: around the parachute target behind the gold mine
+			{ id = "skyLiftA", a = { 1880, 1556 }, b = { 2070, 1556 } },
+			{ id = "skyLiftB", a = { 2070, 1556 }, b = { 2070, 1600 } },
+			{ id = "skyLift", a = { 2070, 1600 }, b = { 2180, 1600 } },
 		},
 		-- where the network meets each region (a segment end at the zone's edge); used by the connectivity spec
 		entrances = {

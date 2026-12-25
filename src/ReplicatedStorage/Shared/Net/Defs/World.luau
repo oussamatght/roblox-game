@@ -76,6 +76,20 @@ return {
 			return V.bool(open)
 		end,
 	},
+	-- Phase E72: survivors of the second lands: their steps with this player and where the keepsakes lie; a spoken line
+	FolkState = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	FolkSay = { kind = "event", rate = 0, burst = 0, serverToClient = true },
+	-- Phase E71: ride one of your animals ("" = the last one) or get off (false); MountService checks that it is yours
+	Mount = {
+		kind = "event",
+		rate = 2,
+		burst = 4,
+		check = function(kind: any)
+			return kind == false or V.string(kind, 24)
+		end,
+	},
+	-- Phase E71: the animals this player has tamed: { [kind] = true }
+	AnimalBook = { kind = "func", rate = 1, burst = 3 },
 	-- Phase E70: the Explorer's Book of this player: { [world] = { [stamp] = true } }
 	ExplorerBook = { kind = "func", rate = 1, burst = 3 },
 	-- Phase E69: a race: (site id or nil, next gate, server time of the start or nil, result { medal, seconds } or nil)

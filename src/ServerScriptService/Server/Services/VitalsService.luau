@@ -55,6 +55,11 @@ function Vitals.recalc(player: Player)
 	then
 		speed *= SPRINT_MULT
 	end
+	-- E71: on an animal its legs count, not the rider's bag and gun
+	local mount = player:GetAttribute("MountSpeed")
+	if type(mount) == "number" then
+		speed = mount * (if sprinting[player] then Config.get("Animals").ride.gallop else 1)
+	end
 	speed *= player:GetAttribute("StatusSlow") or 1 -- Phase E20: creature statuses (Lib/EcoAbilities)
 	speed *= player:GetAttribute("HazardSpeed") or 1 -- Phase E7: freezing / toxic water (EnvironmentService)
 	if player:GetAttribute("Chilled") then

@@ -1,0 +1,112 @@
+<roblox version="4">
+	<Item class="Model" referent="RBX0">
+		<Properties>
+			<string name="Name">WarHorse</string>
+		</Properties>
+		<Item class="MeshPart" referent="RBX1">
+			<Properties>
+				<string name="Name">Body</string>
+				<Content name="MeshId"><url>rbxassetid://95683563548172</url></Content>
+				<Content name="TextureID"><url>rbxassetid://135603581731472</url></Content>
+				<Vector3 name="size"><X>4.18369</X><Y>5.81598</Y><Z>8.21922</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.80303</X><Y>1.11634</Y><Z>1.57763</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.0</X><Y>6.31036</Y><Z>0.0</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX2">
+			<Properties>
+				<string name="Name">Head</string>
+				<Content name="MeshId"><url>rbxassetid://132675234653228</url></Content>
+				<Content name="TextureID"><url>rbxassetid://107078315849889</url></Content>
+				<Vector3 name="size"><X>1.62531</X><Y>3.43067</Y><Z>4.33574</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.31197</X><Y>0.6585</Y><Z>0.83222</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.00927</X><Y>8.09161</Y><Z>-2.59269</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX3">
+			<Properties>
+				<string name="Name">FL</string>
+				<Content name="MeshId"><url>rbxassetid://137494665234089</url></Content>
+				<Content name="TextureID"><url>rbxassetid://96540903475791</url></Content>
+				<Vector3 name="size"><X>1.65059</X><Y>4.67835</Y><Z>1.8106</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.31682</X><Y>0.89798</Y><Z>0.34753</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>-0.94902</X><Y>2.34117</Y><Z>-1.66181</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX4">
+			<Properties>
+				<string name="Name">FR</string>
+				<Content name="MeshId"><url>rbxassetid://80829999716625</url></Content>
+				<Content name="TextureID"><url>rbxassetid://107728780614109</url></Content>
+				<Vector3 name="size"><X>1.60655</X><Y>4.67812</Y><Z>1.79862</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.30837</X><Y>0.89794</Y><Z>0.34523</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.97632</X><Y>2.33906</Y><Z>-1.66846</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX5">
+			<Properties>
+				<string name="Name">BL</string>
+				<Content name="MeshId"><url>rbxassetid://71457943797703</url></Content>
+				<Content name="TextureID"><url>rbxassetid://134259081973713</url></Content>
+				<Vector3 name="size"><X>1.62804</X><Y>4.94492</Y><Z>2.19484</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.31249</X><Y>0.94915</Y><Z>0.42129</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>-0.82397</X><Y>2.53652</Y><Z>2.67395</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX6">
+			<Properties>
+				<string name="Name">BR</string>
+				<Content name="MeshId"><url>rbxassetid://86284617816188</url></Content>
+				<Content name="TextureID"><url>rbxassetid://136828890598874</url></Content>
+				<Vector3 name="size"><X>1.63786</X><Y>4.71207</Y><Z>2.18079</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.31438</X><Y>0.90445</Y><Z>0.41859</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.82906</X><Y>2.42646</Y><Z>2.66634</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX7">
+			<Properties>
+				<string name="Name">Tail</string>
+				<Content name="MeshId"><url>rbxassetid://71983168947247</url></Content>
+				<Content name="TextureID"><url>rbxassetid://96576899304351</url></Content>
+				<Vector3 name="size"><X>0.96431</X><Y>5.3771</Y><Z>1.91206</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.18509</X><Y>1.0321</Y><Z>0.36701</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.00607</X><Y>4.11338</Y><Z>4.28341</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+	</Item>
+</roblox>

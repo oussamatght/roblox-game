@@ -455,6 +455,10 @@
 
 ## E69 / E70
 - Parachute, zip line and race were played in worlds 1 and 5; the way of the line, the target and all 180 gates were checked by script in all 18. Four gates have a small tree or rock in them, with room beside it.
-- World 11: the road to the sky lift runs through the landing target.
+- ~~World 11: the road to the sky lift runs through the landing target.~~ Goes around it since E72.
 - The race was run on foot by walking; the car was set down at each gate by a script, not driven around. The rewards for a full page and the full book are covered by tests of the rules, not played.
 - Frame rate on the development laptop (game server and player on one machine): 33 to 44 in the new lands.
+
+## E71 / E72 (animals and survivors)
+- Tested by one player in Studio: taming, scaring, riding, charging into walkers, one whole survivor story (world 1, letter to world 8), all camps, texts in three languages. The other seventeen stories use the same code but were not played through.
+- Not tested: several players around one animal or survivor, a real phone, a real gamepad, saving on the live game, being thrown off by a hard hit, the new TEST buttons by mouse (their commands were).

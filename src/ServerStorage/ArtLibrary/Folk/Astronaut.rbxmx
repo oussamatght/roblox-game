@@ -1,0 +1,67 @@
+<roblox version="4">
+	<Item class="Model" referent="RBX0">
+		<Properties>
+			<string name="Name">Astronaut</string>
+		</Properties>
+		<Item class="MeshPart" referent="RBX1">
+			<Properties>
+				<string name="Name">Body</string>
+				<Content name="MeshId"><url>rbxassetid://138064699033698</url></Content>
+				<Content name="TextureID"><url>rbxassetid://100647419559626</url></Content>
+				<Vector3 name="size"><X>5.10854</X><Y>9.13019</Y><Z>4.15955</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.98133</X><Y>1.75387</Y><Z>0.79903</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>0.0</X><Y>4.5651</Y><Z>0.0</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX2">
+			<Properties>
+				<string name="Name">Head</string>
+				<Content name="MeshId"><url>rbxassetid://79574948886206</url></Content>
+				<Content name="TextureID"><url>rbxassetid://136648131433065</url></Content>
+				<Vector3 name="size"><X>2.72836</X><Y>2.39238</Y><Z>2.40625</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.52411</X><Y>0.45957</Y><Z>0.46223</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>-0.00113</X><Y>8.80381</Y><Z>-0.62016</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX3">
+			<Properties>
+				<string name="Name">RightArm</string>
+				<Content name="MeshId"><url>rbxassetid://123927224967332</url></Content>
+				<Content name="TextureID"><url>rbxassetid://130321125672490</url></Content>
+				<Vector3 name="size"><X>1.45352</X><Y>2.67981</Y><Z>1.75095</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.27921</X><Y>0.51478</Y><Z>0.33635</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>2.18746</X><Y>4.75564</Y><Z>-0.61671</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+		<Item class="MeshPart" referent="RBX4">
+			<Properties>
+				<string name="Name">LeftArm</string>
+				<Content name="MeshId"><url>rbxassetid://125358422705417</url></Content>
+				<Content name="TextureID"><url>rbxassetid://85751857355610</url></Content>
+				<Vector3 name="size"><X>1.45573</X><Y>2.68365</Y><Z>1.74717</Z></Vector3>
+				<Vector3 name="InitialSize"><X>0.27964</X><Y>0.51552</Y><Z>0.33562</Z></Vector3>
+				<CoordinateFrame name="CFrame"><X>-2.19234</X><Y>4.7537</Y><Z>-0.61794</Z><R00>1.0</R00><R01>0.0</R01><R02>0.0</R02><R10>0.0</R10><R11>1.0</R11><R12>0.0</R12><R20>0.0</R20><R21>0.0</R21><R22>1.0</R22></CoordinateFrame>
+				<bool name="Anchored">true</bool>
+				<bool name="CanCollide">false</bool>
+				<bool name="CanQuery">false</bool>
+				<bool name="CanTouch">false</bool>
+				<token name="CollisionFidelity">0</token>
+			</Properties>
+		</Item>
+	</Item>
+</roblox>

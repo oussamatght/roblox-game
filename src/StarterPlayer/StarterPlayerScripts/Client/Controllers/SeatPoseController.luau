@@ -49,6 +49,12 @@ local function allJoints(cfg: any): { string }
 			end
 		end
 	end
+	for name in cfg.riding do
+		if not seen[name] then
+			seen[name] = true
+			table.insert(out, name)
+		end
+	end
 	return out
 end
 
@@ -64,6 +70,7 @@ function SP:Start()
 				local role = seat and seat:GetAttribute("Role")
 				local want = if seat and type(role) == "string"
 					then SeatPose.pick(cfg, role, vehicleClass(seat))
+					elseif p:GetAttribute("Mount") then "riding" -- E71
 					else nil
 				local r = riders[char]
 				if want and not r and hum.RigType == Enum.HumanoidRigType.R15 then
@@ -92,6 +99,14 @@ function SP:Start()
 								return (r.animator :: any).EvaluationThrottled
 							end)
 							throttled = ok and v == true
+						end
+						if r.pose == "riding" and not throttled then
+							for name, angles in cfg.riding do
+								local j = r.joints[name] :: any
+								if j then
+									j.Transform = j.Transform:Lerp(SeatPose.offset(angles, 1), r.weight)
+								end
+							end
 						end
 						local pose = r.pose and cfg.poses[r.pose]
 						if pose and not throttled then

@@ -32,8 +32,11 @@ return {
 			lake = { 205, -175 },
 			flag = { 24, -76 },
 			beacon = { -24, -70 },
-			-- kept open (x, z, radius): balloon pad, treasure board, race board, landing target, watchtower, end of the zip line
+			-- kept open (x, z, radius): meadow of the wild animal (Config/Animals), camp of the
+			-- survivor (Config/Folk), balloon pad, treasure board, race board, landing target, watchtower, end of the zip line
 			free = {
+				{ 130, 0, 32 },
+				{ 66, -60, 14 },
 				{ 95, 95, 24 },
 				{ -44, -88, 10 },
 				{ 46, -86, 10 },

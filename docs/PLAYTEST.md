@@ -519,3 +519,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 1. Balloon: jump out over the target behind the giant. Does the parachute open in time? Is it easy to steer?
 2. Watchtower: winch up, ride down. Race board: once on foot, once with a car. Is gold possible but not easy?
 3. Menu > Explorer's Book: tap a stamp you do not have. Do you understand what to do?
+
+## E71 / E72 quick check
+1. TEST (F8) > New lands > Animal: walk to it slowly and feed it three times. Run at it once: does it flee?
+2. Ride (Y), gallop, jump, shoot from the saddle, run into infected. Get off (Y or crouch). Is the animal's head in the way when you aim?
+3. New lands > Survivor: talk, follow the arrow to the pillar of light, bring the keepsake back, do the hunt, carry the letter.
+4. Phone: is the RIDE button easy to reach? With a friend: do you see each other riding?
