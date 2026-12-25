@@ -14,6 +14,7 @@ R.Deps = { "HUDController", "AudioController" }
 local hud, audio: any
 local queue: { { string } } = {}
 local playing = false
+local cut = false -- the line on air belongs to a place we have left
 
 function R:Init(all)
 	hud, audio = all.HUDController, all.AudioController
@@ -31,6 +32,7 @@ local function pump()
 	task.spawn(function()
 		while #queue > 0 do
 			local item = table.remove(queue, 1) :: { string }
+			cut = false
 			local text = Loc.t(item[2])
 			audio.play(Config.get("Audio").radio.open, nil, 0.4)
 			-- E15b: spoken line when the voice sheets are uploaded; the subtitle stays up as long as the voice
@@ -39,7 +41,10 @@ local function pump()
 			if Players.LocalPlayer:GetAttribute("Setting_subtitles") ~= false then
 				hud.subtitle("[" .. Loc.t(item[1]) .. "] " .. text, hold)
 			end
-			task.wait(hold + 0.4)
+			local till = os.clock() + hold + 0.4
+			while os.clock() < till and not cut do
+				task.wait(0.1)
+			end
 		end
 		playing = false
 	end)
@@ -53,6 +58,11 @@ end
 -- H8: another chapter or place begins: what was still waiting belongs to the old one
 function R.clear()
 	table.clear(queue)
+	if playing then
+		cut = true
+		Voice.stop()
+		hud.subtitle("", 0)
+	end
 end
 
 function R:Start()

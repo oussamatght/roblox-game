@@ -462,3 +462,13 @@
 ## E71 / E72 (animals and survivors)
 - Tested by one player in Studio: taming, scaring, riding, charging into walkers, one whole survivor story (world 1, letter to world 8), all camps, texts in three languages. The other seventeen stories use the same code but were not played through.
 - Not tested: several players around one animal or survivor, a real phone, a real gamepad, saving on the live game, being thrown off by a hard hit, the new TEST buttons by mouse (their commands were).
+
+## H0-H8 (story chapters)
+- What was not tested is listed in TEST_REPORT.md.
+- Without "Allow Mesh / Image APIs" in the published game the levels are plain boxes.
+- For about 20 seconds after a server starts the menu shows the Fort by day, until the station is built.
+- Two story sounds (117535135632035, 127105577064352) are "not approved for the requester" in Studio and stay silent; 203785492 has the wrong type.
+- Tomas and Ines stand still: no idle movement.
+- Other players do not see how far up or down your gun points.
+- In a narrow window the weapon bar covers part of the ammunition number.
+- Studio prints "Setting GuiService.SelectedObject to invalid GuiObject" when some screens open; no effect was seen.

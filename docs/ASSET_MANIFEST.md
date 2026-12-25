@@ -920,3 +920,16 @@ and `Config/Folk`.
 - Keepsakes/Ranger: 72890607251750, 92152354295742
 - Keepsakes/Stargazer: 130135330888538, 118037021352164
 - Keepsakes/Ticket: 111556794993665, 121954701140410
+
+## Story levels made in Blender (H1, H8)
+Made by our own scripts in `tools/blender` with Blender 4.5.9 LTS: original work, no foreign models or textures.
+
+| File in assets_src/levels | Content | Triangles |
+|---|---|---|
+| `Station.blend`, `.glb`, `Station_kit.fbx` | Greywood police station: 15 rooms, 71 kit pieces, 344 placed, 183 colliders | rooms 61,419 + one of each piece 36,917 |
+| `Hospital.blend`, `.glb`, `Hospital_kit.fbx` | St. Halden Hospital: 15 rooms, 94 kit pieces (with the Matron and Tomas), 340 placed, 178 colliders | rooms 52,521 + one of each piece 95,472 |
+
+In the game: `ServerStorage/Levels/Station` (208 meshes) and `Hospital` (290 meshes). They have no asset IDs, because nothing was uploaded.
+
+Made with Roblox Studio's own mesh generator: `ArtLibrary/Creatures/StationWarden.rbxmx`, `ArtLibrary/Folk/Ines.rbxmx`.
+Music of the chapters: DreadA-H and Boss from the table above (licensed library tracks on Roblox).

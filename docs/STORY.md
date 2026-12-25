@@ -45,3 +45,16 @@ Each ending unlocks a unique title, emblem and cosmetic; Dawn Protocol content a
 - Radio briefings (text + voice-placeholder + subtitles), in-world audio logs (40+), documents/notes (60+), dog tags, graffiti, environmental storytelling props, NPC barks, in-engine cutscenes (camera paths with letterbox, skippable, once per player).
 - A Codex menu: Characters, Locations, Infected Types, Documents, Audio Logs, Timeline.
 - Collectibles: 40 audio logs, 60 documents, 25 dog tags, 12 hidden "ECHO Beacons" (unlock a rare cosmetic set).
+
+### Echo's lost nights (chapters made in Blender, H1-H8)
+1. **The Last Call** (Greywood police station). Every night at 3:17 the dead call the emergency line, and dispatcher
+   **Ines Varga** answers, because the Choir leaves the living alone while somebody talks to it. **Anton Weiss**, the
+   Warden, locked the cells to keep the town safe and himself in with them. Ines reveals the first call: two days before the
+   outbreak, a man with the call sign Echo, in the player's own voice. Choice: take Ines along, or let her stay on the line.
+2. **The Night Ward** (St. Halden Hospital, on the hill). The tenth call came from room 214 and asked for Echo by name.
+   **Matron Edda Krall** volunteered to be fed by three pumps and lets nobody leave. The night porter **Tomas Wren** plays the
+   organ so that the patients lie still. He remembers: three weeks ago six members of Echo signed the papers in room 214;
+   AEGIS recorded their voices for four nights, and they do not remember it. The Choir needed a voice nobody would hang up
+   on. Choice: take the reel (proof, but the Choir hunts you), or burn it.
+3. **The Transmitter** (announced). With the reel: a fifth voice on it reads coordinates. Without it: your own voice, now
+   angry, comes from the old transmitter.

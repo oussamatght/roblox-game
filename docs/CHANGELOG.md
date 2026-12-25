@@ -846,3 +846,13 @@
 - E72: camps are built with the land, so hills keep clear of them; trees, rocks and barriers stay out of the race gates (five gates had one). The speech card grows with its text and the tracker line stands under the mission card.
 - World 11: the road to the sky lift goes around the parachute target now.
 - TEST (F8) > New lands: Animal and Survivor per world, every animal for free. Admin commands: `animal <kind>|all|off`, `folk <world> <step>`, `frontier <world> animal|folk|item`.
+
+## 2026-12-25 (H0-H8, branch horror-transformation, not published)
+- H1: Blender pipeline (tools/blender) and the Greywood police station: real 3D level files, baked shadows, in-memory meshes.
+- H2: chapter 1 "The Last Call": nine goals, eight papers, the Warden, Ines, a choice, an escape on time, two endings.
+- H3: five save slots, New Game never overwrites, two confirmations to delete, difficulties Assisted / Normal / Hardcore.
+- H4: cinematic main menu. H5: join a friend's story; the host's save alone moves on.
+- H6: third-person camera (U), bodies hold their guns, graphics Low to Ultra, darker infected indoors, new muzzle flash and blood.
+- H8: chapter 2 "The Night Ward": St. Halden Hospital, the Matron and Tomas modelled in Blender; follows chapter 1 by itself.
+- Fix: the infected could not pass the station's east lobby door. Fix: radio lines of a story went on after leaving it.
+- Specs: Chapter80, Saves81, View82, Hospital83.

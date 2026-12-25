@@ -525,3 +525,13 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Ride (Y), gallop, jump, shoot from the saddle, run into infected. Get off (Y or crouch). Is the animal's head in the way when you aim?
 3. New lands > Survivor: talk, follow the arrow to the pillar of light, bring the keepsake back, do the hunt, carry the letter.
 4. Phone: is the RIDE button easy to reach? With a friend: do you see each other riding?
+
+## H. Story chapters (branch horror-transformation)
+In Studio press Play and wait about 20 seconds; the police station is built behind the menu.
+1. Menu > New Game > choose a free slot > Normal. Play "The Last Call" (code hints are in the papers). Then chapter 2 follows.
+2. Watch for: too dark or too bright rooms, unclear goals, unfair hits, too little ammunition, sounds that are too loud.
+3. Die once after using the tape recorder: you should come back beside it.
+4. Menu > New Game on a used slot: it must ask twice. Load Game must show both stories.
+5. Press U: over the shoulder and back.
+6. Shortcuts: TEST button (F8) has buttons for the chapters; in the admin console `chapter new Hospital`, `chapter next`,
+   `chapter go <mark>`, `chapter leave`.

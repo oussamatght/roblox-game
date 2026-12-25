@@ -383,3 +383,13 @@
 - 2026-12-25 (E71): Legs are separate meshes turned by each client, not a skeleton: nothing to upload, and no mesh with bones to publish.
 - 2026-12-25 (E71): The Explorer's Book keeps its eight stamps; animals and survivors have their own collections.
 - 2026-12-25 (E72): Letters go seven worlds further (18 worlds, one letter each), so every survivor gets exactly one and players see worlds out of order.
+
+- 2026-12-25 (H0): The request speaks of 40 worlds, the project has 18. They stay as they are; chapters are added on top.
+- 2026-12-25 (H0): Two finished chapters instead of many started ones, as the request prefers.
+- 2026-12-25 (H1): Levels are meshes made in memory. The folder for uploads was not approved by the owner, and that is theirs to decide.
+- 2026-12-25 (H1): Shadows are baked into vertex colours: they cost nothing on a phone and need no textures.
+- 2026-12-25 (H3): Slot 1 uses the old key, so everybody keeps their progress.
+- 2026-12-25 (H5): The host's save is the story. Friends take home their own reward, never story progress.
+- 2026-12-25 (H6): First person stays the default; third person is a choice of each player.
+- 2026-12-25 (H8): Chapter 2 is another place of world 1 (the hospital on the hill), because the story goes on the same night.
+- 2026-12-25 (H8): The hospital uses its own green sign with an H. The red cross is a protected emblem.

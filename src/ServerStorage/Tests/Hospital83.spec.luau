@@ -138,6 +138,17 @@ return function(t)
 		t.ok(slopes >= 1, "the ramp of the stairs is there")
 	end)
 
+	t.test("levels: narrow doors stand on whole studs, or the infected find no way through them", function()
+		for _, def in cfg.list do
+			for _, d in (require(ServerStorage.Levels[def.id]) :: any).doors do
+				if d[4] < 6 then
+					local along = if d[3] % 180 == 0 then d[2][1] else d[2][3]
+					t.ok(math.abs(along - math.round(along)) < 0.01, def.id .. " " .. d[1] .. " at " .. along)
+				end
+			end
+		end
+	end)
+
 	t.test("hospital: the way through, step by step", function()
 		local def = L.byId(cfg, "Hospital")
 		local s = L.new()

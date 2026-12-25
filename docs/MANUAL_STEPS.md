@@ -39,3 +39,10 @@
   ID-verified). Without it the game still runs, but arms and legs do not bend.
 - Optional: in Studio's Assistant permissions allow "Publish & manage assets" (asset:write). Then the meshes can be
   uploaded with their bones and the setting above is not needed.
+
+## Story chapters (H1-H8)
+1. Creator Dashboard > the experience > Settings > Security: **Allow Mesh / Image APIs**. Without it the police station and the
+   hospital are plain boxes in the published game.
+2. Say yes to publishing. This branch was not published.
+3. Optional, for normal uploaded meshes: Studio > Assistant settings > MCP Permissions > Local file access, add `assets_src/levels`.
+4. After publishing, try with a friend: Join a Friend from another server, leaving as the host, all five saves.

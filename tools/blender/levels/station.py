@@ -30,11 +30,11 @@ RAMPS = [(56.2, 82.3, 18.2, 27.2, B, 0)]  # x0, x1, y0, y1, low, high
 SOLIDS = [(56, 17.6, -4, 82.4, 18, 3.4)]  # the railing upstairs
 EXTRA = ["item_paper", "item_fuse2", "item_armorykey", "item_shotgun", "item_med", "item_ammo", "riot_shield", "riot_helmet"]
 
-# id, wall axis, wall coordinate, centre along the wall, floor z, width, height, leaf, what it needs
+# id, wall axis, wall coordinate, centre along the wall (whole numbers: narrow doors between them are closed to pathfinding), floor z, width, height, leaf, what it needs
 DOORS = [
     ("LobbyMain", "y", -40.5, 0, 0, 9, 9, "gate_steel", "sealed"),
     ("LobbyBullpen", "x", -24.5, -20, 0, 9.2, 8.4, "door_wood", None),
-    ("LobbyEast", "x", 24.5, -2.5, 0, 4.6, 8.4, "door_wood", None),
+    ("LobbyEast", "x", 24.5, -3, 0, 4.6, 8.4, "door_wood", None),
     ("Captain", "y", .5, -65, 0, 4.6, 8.4, "door_wood", None),
     ("Evidence", "y", .5, -38, 0, 9, 9, "gate_steel", "power"),
     ("Safe", "y", -8.5, 38, 0, 4.6, 8.4, "door_metal", None),
