@@ -50,6 +50,11 @@ function R.say(speakerKey: string, lineKey: string)
 	pump()
 end
 
+-- H8: another chapter or place begins: what was still waiting belongs to the old one
+function R.clear()
+	table.clear(queue)
+end
+
 function R:Start()
 	Voice.warm()
 	Loc.Changed:Connect(Voice.warm)

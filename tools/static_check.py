@@ -75,6 +75,7 @@ for name, (fname, body) in defsrc.items():
 
 # --- configs
 cfg = {p.stem for p in (ROOT/"ReplicatedStorage/Shared/Config").glob("*.luau") if p.stem != "init"}
+cfg |= {p.parent.name for p in (ROOT/"ReplicatedStorage/Shared/Config").glob("*/init.luau")}  # a config in a folder (Chapters)
 for p in luau:
     for name in re.findall(r'Config\.get\("(\w+)"\)', read(p)):
         if name not in cfg: errs.append(f"{p.name}: unknown config {name}")
@@ -94,7 +95,7 @@ for p in luau:
             continue
         if k not in loc["en"]: errs.append(f"{p.name}: loc key not in en: {k}")
 # nameKey references in configs
-for p in (ROOT/"ReplicatedStorage/Shared/Config").glob("*.luau"):
+for p in (ROOT/"ReplicatedStorage/Shared/Config").rglob("*.luau"):
     for k in re.findall(r'nameKey = "(\w+\.[\w.]+)"', read(p)):
         if k.endswith("."):
             if not any(x.startswith(k) for x in loc["en"]): errs.append(f"{p.name}: no loc keys with prefix {k}")

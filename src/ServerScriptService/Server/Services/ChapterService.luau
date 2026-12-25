@@ -139,11 +139,24 @@ local function freePlace(name: string): Site?
 		end
 	end
 	local c = cfg().site
-	if #places >= c.max then
-		return nil
-	end
 	building = true
 	local index = #places
+	if index >= c.max then
+		-- the copy of another chapter that nobody plays makes room (the last one first: the first is the menu's picture)
+		local out = nil
+		for i, pl in places do
+			if not pl.busy then
+				out = i
+			end
+		end
+		if not out then
+			building = false
+			return nil
+		end
+		local old = table.remove(places, out) :: Site
+		index = old.index
+		old.folder:Destroy()
+	end
 	local root = Workspace:FindFirstChild("Chapters")
 	if not root then
 		root = Instance.new("Folder")
@@ -322,7 +335,7 @@ local function setFlag(s: Session, flag: string)
 	tell(s, "flag", flag, goal and goal.id)
 	local line = "ch." .. s.def.id .. ".say." .. flag
 	if require(Shared.Localization).has(line) then
-		radio(s, line)
+		radio(s, line, s.def.voices[flag])
 	end
 end
 
@@ -373,15 +386,17 @@ end
 
 local startBoss: (Session) -> ()
 local finish: (Session) -> ()
+local join: (Session, Player, Vector3?) -> ()
 
+-- the person at the end of the chapter (Ines, Tomas): first a film, then the question to the host
 local function askInes(s: Session, p: Player)
 	if not s.state.flags.warden then
 		return
 	end
 	if not s.state.flags.ines then
-		film(s, "ch_station_ines")
+		film(s, s.def.films.person)
 		setFlag(s, "ines")
-		task.delay(cine.length("ch_station_ines"), function()
+		task.delay(cine.length(s.def.films.person), function()
 			if not s.over and s.host.Parent and not s.state.flags.choice then
 				Net.fire(s.host, "ChapterFx", "choice")
 			end
@@ -436,18 +451,18 @@ function fill(s: Session)
 				Net.fire(p, "Notify", "ch.need." .. tostring(missing))
 				return
 			end
-			if u.id == "shotgun" then
+			if u.id == s.def.gift.use then
 				local prof = data.get(s.host)
 				if prof then
 					prof.owned.weapons[s.def.weapon] = true
 				end
 				for q in s.members do
 					inv.giveWeapon(q, s.def.weapon)
-					ammo.add(q, "shell", 12)
+					ammo.add(q, s.def.gift.ammo, s.def.gift.n)
 				end
 			end
 			setFlag(s, u.gives)
-			if u.id == "power" then
+			if u.gives == "power" then
 				tell(s, "power")
 			end
 		end)
@@ -516,23 +531,36 @@ function fill(s: Session)
 		tell(s, "saved")
 	end)
 	if f.warden then
-		if s.state.choice ~= "take" then
-			local body = Folk.person("Ines", 5.7)
+		local who = s.def.person
+		if not who.goes or s.state.choice ~= who.goes then
+			local body: Model
+			if who.piece then
+				body = LevelMesh.piece(LevelMesh.load(s.def.id), who.piece, false)
+				local bump = Instance.new("Part") -- nobody walks through them
+				bump.Name, bump.Anchored, bump.Transparency = "Bump", true, 1
+				bump.CanQuery, bump.CanTouch = false, false
+				bump.Size = Vector3.new(1.8, who.height, 1.5)
+				bump.CFrame = body:GetPivot() * CFrame.new(0, who.height / 2, 0)
+				bump.Parent = body
+			else
+				body = Folk.person(who.body, who.height)
+			end
 			body.Name = "Ines"
 			body:PivotTo(marks.Ines)
 			body.Parent = s.things
 		end
 		if not f.choice then
-			local part = prompt(s, marks.Ines * CFrame.new(0, 3, -2), "Ines", "ch.ines", "ch.talk", 0.3)
+			local part = prompt(s, marks.Ines * CFrame.new(0, 3, -2), "Ines", who.name, "ch.talk", 0.3)
 			onUse(s, part, function(p)
 				askInes(s, p)
 			end)
 		end
 	end
 	if s.boss then
+		local k = s.def.boss.panel
 		for _, id in s.def.boss.panels do
-			local part = prompt(s, marks[id], id, "ch.panel", "ch.do.panel", 0.5)
-			local spark = Color3.fromRGB(150, 200, 255)
+			local part = prompt(s, marks[id], id, k.name, k.action, k.hold)
+			local spark = Color3.fromRGB(k.color[1], k.color[2], k.color[3])
 			glow(part, spark, if os.clock() >= (s.panels[id] or 0) then 16 else 0)
 			onUse(s, part, function(p)
 				CS.throwPanel(s, p, id)
@@ -541,7 +569,7 @@ function fill(s: Session)
 	end
 end
 
--- the Warden ----------------------------------------------------------------------------------------------------------
+-- the boss ------------------------------------------------------------------------------------------------------------
 local function roomHas(s: Session, room: string, pos: Vector3): boolean
 	local r = s.place.site.rooms[room]
 	local q = s.place.site.at:PointToObjectSpace(pos)
@@ -570,7 +598,7 @@ function startBoss(s: Session)
 	setDoor(s, s.def.arena.door, false)
 	z.model:SetAttribute("Boss", b.kind)
 	z.extra.speedMult = 1
-	z.busyUntil = os.clock() + cine.length("ch_station_warden")
+	z.busyUntil = os.clock() + cine.length(s.def.films.boss)
 	z.extra.resist = function(amount: number, info: any): number
 		local from = info and info.player and rootOf(info.player)
 		local pos = if from then from.Position else info and info.pos
@@ -579,21 +607,23 @@ function startBoss(s: Session)
 		end
 		local k = L.shield(b, z.root.CFrame.LookVector, pos - z.root.Position, bossStunned(s))
 		if k == b.shield then
-			tell(s, "spark", z.root.Position + z.root.CFrame.LookVector * 2.5)
+			tell(s, "spark", z.root.Position + z.root.CFrame.LookVector * 2.5, b.look)
 		end
 		return amount * k
 	end
-	-- his riot shield and helmet, made in Blender
-	for _, g in { { "riot_shield", CFrame.new(-1.1, -0.4, -2.5) }, { "riot_helmet", CFrame.new(0, 2.05, 0) } } do
-		local gear = LevelMesh.piece(LevelMesh.load(s.def.id), g[1] :: string, false)
-		gear.Name = g[1] :: string
-		local follow: BasePart = z.root
-		if g[1] == "riot_helmet" then
-			follow = (z.model:FindFirstChild("Head") or z.root) :: BasePart
-			gear:PivotTo(follow.CFrame)
-		else
-			gear:PivotTo(z.root.CFrame * (g[2] :: CFrame))
+	-- what the boss wears, made in Blender
+	if b.bare and s.place.site.real then
+		for _, d in z.model:GetChildren() do
+			if d:IsA("BasePart") and string.sub(d.Name, 1, 4) == "Art_" then
+				d.Transparency = 1
+			end
 		end
+	end
+	for _, g in b.gear do
+		local gear = LevelMesh.piece(LevelMesh.load(s.def.id), g[1], false)
+		gear.Name = g[1]
+		local follow = (z.model:FindFirstChild(g[2]) or z.root) :: BasePart
+		gear:PivotTo(follow.CFrame * g[3])
 		for _, part in gear:GetDescendants() do
 			if part:IsA("BasePart") then
 				part.Anchored, part.CanCollide, part.CanQuery, part.Massless = false, false, false, true
@@ -613,7 +643,7 @@ function startBoss(s: Session)
 		end
 		Net.fire(p, "BossState", "spawn", b.kind)
 	end
-	film(s, "ch_station_warden")
+	film(s, s.def.films.boss)
 	fill(s)
 	push(s)
 end
@@ -641,25 +671,32 @@ function CS.throwPanel(s: Session, p: Player, id: string): boolean
 		return false
 	end
 	if now < (s.panels[id] or 0) then
-		Net.fire(p, "Notify", "ch.panel.wait", { s = math.ceil(s.panels[id] - now) })
+		Net.fire(p, "Notify", b.panel.wait, { s = math.ceil(s.panels[id] - now) })
 		return false
 	end
 	s.panels[id] = now + b.recharge
+	for q in s.members do
+		for kind, n in b.supply do
+			ammo.add(q, kind, n)
+		end
+	end
 	local at = s.place.site.marks[id]
 	local centre =
 		Vector3.new(at.Position.X, s.place.site.marks.Arena.Position.Y + 0.2, at.Position.Z + b.out)
-	Eco.warn(centre, b.reach, b.warn)
-	tell(s, "panel", centre, b.warn)
+	if not b.cut then
+		Eco.warn(centre, b.reach, b.warn)
+	end
+	tell(s, "panel", if b.cut then at.Position else centre, b.warn)
 	task.delay(b.warn, function()
 		if s.over or s.boss ~= z then
 			return
 		end
-		tell(s, "shock", centre, b.reach)
+		tell(s, "shock", if b.cut then at.Position else centre, b.reach, b.look)
 		local flat = Vector3.new(1, 0, 1)
-		if ((z.root.Position - centre) * flat).Magnitude <= b.reach and z.state ~= "Dead" then
+		if (b.cut or ((z.root.Position - centre) * flat).Magnitude <= b.reach) and z.state ~= "Dead" then
 			s.bossUntil.stun = os.clock() + b.stun
 			zs.stun(z, b.stun)
-			tell(s, "stun", z.model, b.stun)
+			tell(s, "stun", z.model, b.stun, b.look)
 		end
 	end)
 	task.delay(b.recharge, function()
@@ -762,6 +799,15 @@ local function escapeTick(s: Session, now: number, dt: number)
 		s.nextChaser = now + 4
 		tell(s, "alarm", e.seconds)
 		push(s)
+		-- the next chapter's house is put up while they run, so the story can go straight on
+		if s.def.next then
+			task.spawn(function()
+				local pl = freePlace(s.def.next)
+				if pl then
+					pl.busy = false
+				end
+			end)
+		end
 	end
 	local left = (s.escapeAt :: number) - now
 	local exit = s.place.site.marks.ExitZone.Position
@@ -788,7 +834,8 @@ local function escapeTick(s: Session, now: number, dt: number)
 		s.exitFrom = nil
 	end
 	if now >= s.nextChaser and living(s) < e.max then
-		s.nextChaser = now + (if e.seconds - left > e.after then e.every * 0.7 else e.every)
+		local hunted = if e.hunted and s.state.choice == "take" then e.hunted else 1
+		s.nextChaser = now + (if e.seconds - left > e.after then e.every * 0.7 else e.every) * hunted
 		local spots = {}
 		for _, id in e.spots do
 			local at = s.place.site.marks[id].Position
@@ -858,7 +905,7 @@ local function remove(s: Session, p: Player, reason: string, stay: boolean?)
 	end
 end
 
-local function close(s: Session, reason: string)
+local function close(s: Session, reason: string, stay: boolean?)
 	if s.over then
 		return
 	end
@@ -870,7 +917,7 @@ local function close(s: Session, reason: string)
 		s.boss = nil
 	end
 	for p in table.clone(s.members) do
-		remove(s, p, reason)
+		remove(s, p, reason, stay)
 	end
 	s.things:Destroy()
 	s.place.busy = false
@@ -901,6 +948,32 @@ local function pay(s: Session, p: Player)
 	return r
 end
 
+-- the campaign goes on: the same team, the next chapter; everybody keeps the place in the open world they came from
+local function goOn(s: Session)
+	local def = s.def.next and L.byId(cfg(), s.def.next)
+	local prof = data.get(s.host)
+	if not def or not prof or L.done(def, L.read(prof.story.chapters[def.id])) or not up(s.host) then
+		close(s, "done")
+		return
+	end
+	local back = table.clone(s.members)
+	close(s, "done", true)
+	local ok = CS.start(s.host, def.id, false, back[s.host])
+	for p, at in back do
+		if p ~= s.host and p.Parent and not inside[p] then
+			local new = sessions[s.host]
+			if ok and new and up(p) then
+				join(new, p, at)
+			else
+				sendBack(p, at)
+			end
+		end
+	end
+	if not ok and s.host.Parent then
+		sendBack(s.host, back[s.host])
+	end
+end
+
 function finish(s: Session)
 	if s.state.flags.out then
 		return
@@ -909,7 +982,7 @@ function finish(s: Session)
 	s.state.runs += 1
 	s.escapeAt = nil
 	clearFoes(s)
-	local id = "ch_station_end_" .. (if s.state.choice == "take" then "take" else "leave")
+	local id = s.def.films[if s.state.choice == "take" then "take" else "leave"]
 	local members = {}
 	for p in s.members do
 		table.insert(members, p)
@@ -918,13 +991,13 @@ function finish(s: Session)
 	film(s, id)
 	CS.Finished:Fire(s.host, s.def.id, members)
 	task.delay(cine.length(id), function()
-		close(s, "done")
+		goOn(s)
 	end)
 end
 
-local function join(s: Session, p: Player)
+function join(s: Session, p: Player, back: Vector3?)
 	local root = rootOf(p)
-	s.members[p] = if root then root.Position else Vector3.new(0, 10, 0)
+	s.members[p] = back or (if root then root.Position else Vector3.new(0, 10, 0))
 	inside[p] = s
 	p:SetAttribute("Chapter", s.def.id)
 	p:SetAttribute("ChapterHost", s.host.UserId)
@@ -946,7 +1019,7 @@ local function free(p: Player): string?
 end
 
 local starting: { [Player]: boolean } = {}
-function CS.start(p: Player, id: string, again: boolean?): (boolean, string?)
+function CS.start(p: Player, id: string, again: boolean?, back: Vector3?): (boolean, string?)
 	local def = L.byId(cfg(), id)
 	local prof = data.get(p)
 	if not def or not prof then
@@ -1007,7 +1080,7 @@ function CS.start(p: Player, id: string, again: boolean?): (boolean, string?)
 		end
 	end
 	fill(s)
-	join(s, p)
+	join(s, p, back)
 	placeFoes(s, "")
 	if not next(state.flags) then
 		film(s, def.film)
@@ -1106,8 +1179,8 @@ local function tick(s: Session, now: number, dt: number)
 	local f = s.state.flags
 	if s.boss then
 		bossTick(s, now)
-	elseif f.power and not f.warden then
-		-- he wakes when everybody is in his block, or ten seconds after the first one
+	elseif f[s.def.boss.wakes] and not f.warden then
+		-- the boss wakes when everybody is in the arena, or ten seconds after the first one
 		local n, all = 0, 0
 		for p in s.members do
 			local root = up(p)
@@ -1190,7 +1263,7 @@ function CS:Start()
 		end
 		s.state.choice = if take then "take" else "leave"
 		setFlag(s, "choice")
-		radio(s, "ch.Station.say." .. s.state.choice)
+		radio(s, "ch." .. s.def.id .. ".say." .. s.state.choice, s.def.voices[s.state.choice])
 		return { ok = true }
 	end)
 	Net.on("ChapterList", function(p)

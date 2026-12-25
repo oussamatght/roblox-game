@@ -1564,7 +1564,7 @@ data.film = {
 	fade = 0.35, -- black dip at the start / end of every camera shot (s)
 	grade = { contrast = 0.14, saturation = -0.22, brightness = -0.02, tint = { 255, 238, 222 } },
 	focus = { far = 0.3, near = 0, focusDistance = 32, inFocusRadius = 45 },
-	actors = { max = 30, spread = 7, stride = 7, eyes = 0.18 },
+	actors = { max = 30, spread = 7, stride = 7, eyes = 0.18, team = 4.5 }, -- team = studs between the players in a chapter film
 	shake = { frequency = 9, decay = 2.5 },
 	replayZone = "A", -- replays only in the Fort (a playing film protects the player)
 	victoryDelay = 2, -- s after the completion, so a boss_down scene plays first
@@ -2145,6 +2145,11 @@ end
 -- Phase H2: the films of the story chapters (Config/Chapters)
 for id, film in require(script.Parent.Chapters).films do
 	data.cutscenes[id] = film
+end
+for _, films in require(script.Parent.Chapters).later do
+	for id, film in films do
+		data.cutscenes[id] = film
+	end
 end
 
 return {

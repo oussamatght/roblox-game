@@ -13,6 +13,7 @@ sys.modules.setdefault("bpy", types.ModuleType("bpy"))
 sys.modules.setdefault("bmesh", types.ModuleType("bmesh"))
 _mu = types.ModuleType("mathutils")
 _mu.Vector = _mu.Matrix = _mu.Euler = object
+_mu.noise = types.ModuleType("mathutils.noise")
 sys.modules.setdefault("mathutils", _mu)
 _L = __import__("levels." + NAME.lower(), fromlist=["x"])
 R["lights"], R["marks"] = _L.LIGHTS, _L.MARKS

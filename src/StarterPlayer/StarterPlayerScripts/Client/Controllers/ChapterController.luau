@@ -14,19 +14,22 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Loc = require(Shared.Localization)
 local Net = require(Shared.Net.Client)
+local Logic = require(Shared.Logic.Chapter)
 local Mix = require(Shared.Audio.Mix)
 local Profile = require(Shared.Util.Profile)
 local Theme = require(Shared.UI.Theme)
 local C = require(Shared.UI.Components)
 
 local CC = {}
-CC.Deps = { "CameraController", "HUDController", "UIController", "AudioController" }
+CC.Deps = { "CameraController", "HUDController", "UIController", "AudioController", "RadioController" }
 
 local me = Players.LocalPlayer
 local rng = Random.new()
-local camera, hud, ui, audio: any
+local camera, hud, ui, audio, radio: any
 local conns: { RBXScriptConnection } = {}
 local ARROWS = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" }
+
+local DRIP = Color3.fromRGB(176, 230, 110) -- what runs through the hoses of the night ward
 
 local state: any = nil -- the last ChapterState
 local alarmUntil = 0
@@ -51,6 +54,7 @@ local lamps: { [Instance]: Lamp } = {}
 
 function CC:Init(all)
 	camera, hud, ui, audio = all.CameraController, all.HUDController, all.UIController, all.AudioController
+	radio = all.RadioController
 end
 
 local function rootOf(): BasePart?
@@ -272,7 +276,7 @@ local function ring()
 	-- the only phone in town that still works, until somebody picks it up
 	while state do
 		local at = state.at
-		if not state.flags.phone and typeof(at) == "Vector3" and not me:GetAttribute("FilmMusic") then
+		if state.goal == "phone" and typeof(at) == "Vector3" and not me:GetAttribute("FilmMusic") then
 			for _ = 1, 2 do
 				for i = 1, 9 do
 					Mix.play(Config.get("Audio").ui.click, at, 0.9, 2.6 + (i % 2) * 0.35, "world")
@@ -308,7 +312,8 @@ local function music(): string?
 	if near then
 		return "Tension"
 	end
-	return if state.flags.power then "DreadD" else "DreadA"
+	local def = Logic.byId(Config.get("Chapters"), state.id)
+	return def and (if state.flags.power then def.music.later else def.music.calm)
 end
 
 -- something moves where nobody is
@@ -457,7 +462,8 @@ local function showCover(id: string)
 		TextSize = Theme.size(34),
 		Font = Theme.font(true),
 	})
-	C.label(f, Loc.t("ch.loading"), {
+	local loading = "ch." .. id .. ".loading"
+	C.label(f, Loc.t(if Loc.has(loading) then loading else "ch.loading"), {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.54),
 		Size = UDim2.new(0.8, 0, 0, Theme.size(60)),
@@ -623,7 +629,10 @@ function CC:Start()
 	fx.face = function(dir: Vector3)
 		camera.face(dir)
 	end
-	fx.load = showCover
+	fx.load = function(id: string)
+		radio.clear()
+		showCover(id)
+	end
 	fx.begin = function(id: string)
 		task.delay(1.2, hideCover)
 		if state and next(state.flags) then
@@ -632,7 +641,11 @@ function CC:Start()
 	end
 	fx.flag = function(flag: string, nextGoal: string?)
 		audio.ui("notify")
-		if flag == "keycard" or flag == "fuse2" or flag == "armorykey" or flag == "shotgun" then
+		-- "Key card and first fuse": every chapter may have its own words
+		local own = "ch." .. (if state then state.id else "") .. ".taken." .. flag
+		if Loc.has(own) then
+			hud.toast(Loc.t(own), Theme.Color.Amber)
+		elseif Loc.has("ch.taken." .. flag) then
 			hud.toast(Loc.t("ch.taken." .. flag), Theme.Color.Amber)
 		end
 		if nextGoal then
@@ -663,20 +676,33 @@ function CC:Start()
 		Mix.play(Config.get("Audio").radio.close, nil, 0.7, 0.8)
 		hud.toast(Loc.t("ch.saved"), Theme.Color.Green)
 	end
-	fx.spark = function(at: Vector3)
+	fx.spark = function(at: Vector3, look: string?)
+		if look == "drip" then -- the wound closes at once
+			sparks(at, 6, DRIP)
+			Mix.play(Config.get("Audio").footsteps.hard, at, 0.8, 0.7, "world")
+			return
+		end
 		sparks(at, 9, Color3.fromRGB(255, 210, 140))
 		Mix.play(Config.get("Audio").footsteps.metal, at, 1, 1.9, "world")
 	end
 	fx.panel = function(at: Vector3)
 		Mix.play(horror().ambient.electric, at, 1, 1.6, "world")
 	end
-	fx.shock = function(at: Vector3, radius: number)
+	fx.shock = function(at: Vector3, radius: number, look: string?)
+		if look == "drip" then -- the pump bursts
+			Mix.play(horror().collapse, at, 0.7, 1.7, "explosion")
+			camera.addShake(0.2 * flash())
+			for i = 0, 5 do
+				task.delay(i * 0.12, sparks, at + Vector3.new(0, i * 0.3, 0), 16, DRIP)
+			end
+			return
+		end
 		shockUntil = os.clock() + 1.1
 		Mix.play(Config.get("Audio").world.lightBuzz, at, 1, 0.6, "explosion")
 		camera.addShake(0.25 * flash())
 		task.spawn(arcs, at, radius, 0.9)
 	end
-	fx.stun = function(m: Instance?, seconds: number)
+	fx.stun = function(m: Instance?, seconds: number, look: string?)
 		local root = m and m:IsA("Model") and m.PrimaryPart
 		if not root then
 			return
@@ -688,7 +714,7 @@ function CC:Start()
 				sparks(
 					root.Position + Vector3.new(0, rng:NextNumber(-2, 4), 0),
 					6,
-					Color3.fromRGB(160, 205, 255)
+					if look == "drip" then DRIP else Color3.fromRGB(160, 205, 255)
 				)
 				task.wait(0.22)
 			end
@@ -730,6 +756,7 @@ function CC:Start()
 		end
 	end
 	fx.left = function(reason: string)
+		radio.clear()
 		hideCover()
 		if Loc.has("ch.left." .. reason) then
 			hud.toast(Loc.t("ch.left." .. reason), Theme.Color.Amber)

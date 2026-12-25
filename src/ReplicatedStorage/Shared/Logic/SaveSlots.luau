@@ -50,11 +50,12 @@ function S.preview(chapters: any, slot: number, data: any): Preview
 	if not S.used(data) then
 		return { slot = slot, empty = true }
 	end
+	-- the last chapter that was begun: a finished one stays on the card until the next one is started
 	local at, state = chapters.list[1], nil :: any
-	for _, def in chapters.list do
-		at, state = def, Chapter.read(data.story and data.story.chapters and data.story.chapters[def.id])
-		if not Chapter.done(def, state) then
-			break
+	for i, def in chapters.list do
+		local st = Chapter.read(data.story and data.story.chapters and data.story.chapters[def.id])
+		if i == 1 or next(st.flags) ~= nil then
+			at, state = def, st
 		end
 	end
 	local _, step = Chapter.goal(at, state)

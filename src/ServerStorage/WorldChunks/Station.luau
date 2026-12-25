@@ -68,13 +68,16 @@ local function lamp(at: CFrame, row: any, parent: Instance)
 	l.Range, l.Brightness = row[4], row[5]
 	l.Shadows = row[4] >= 20
 	p.CFrame = at * CFrame.new(v3(row[2]))
-	if kind == "moon" then
+	if kind == "moon" or kind == "moon_s" or kind == "moon_e" then
 		-- moonlight falls in through a window: down and into the house
 		l.Angle, l.Face = 75, Enum.NormalId.Front
-		local inside = at
-			* CFrame.new(
-				v3(row[2]) + (if row[2][1] < -76 then Vector3.new(9, -8, 0) else Vector3.new(0, -8, -9))
-			)
+		local way = Vector3.new(0, -8, -9) -- into a house that lies to the north of the window
+		if kind == "moon_s" then
+			way = Vector3.new(0, -8, 9)
+		elseif kind == "moon_e" or row[2][1] < -76 then
+			way = Vector3.new(9, -8, 0)
+		end
+		local inside = at * CFrame.new(v3(row[2]) + way)
 		p.CFrame = CFrame.lookAt(p.Position, inside.Position)
 	elseif kind == "spot" then
 		l.Angle, l.Face = 70, Enum.NormalId.Front

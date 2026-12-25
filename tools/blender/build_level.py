@@ -38,10 +38,9 @@ def openings(axis, c, lo, hi, z, h):
     for d in L.DOORS:
         if d[1] == axis and abs(d[2] - c) < .7 and lo < d[3] < hi and abs(d[4] - z) < 1:
             out.append((d[3] - d[5] / 2 - lo, 0, d[3] + d[5] / 2 - lo, d[6], "door"))
-    if z == 0:
-        for w in L.WINDOWS:
-            if w[0] == axis and abs(w[1] - c) < .7 and lo < w[2] < hi:
-                out.append((w[2] - w[4] / 2 - lo, w[3], w[2] + w[4] / 2 - lo, w[3] + w[5], "window"))
+    for w in L.WINDOWS:
+        if w[0] == axis and abs(w[1] - c) < .7 and lo < w[2] < hi and z <= w[3] < z + h:
+            out.append((w[2] - w[4] / 2 - lo, w[3] - z, w[2] + w[4] / 2 - lo, w[3] + w[5] - z, "window"))
     return sorted(out)
 
 
@@ -76,8 +75,7 @@ def room(name, r):
     if fh:  # the edge of the opening in the floor
         a, b, c, e = fh
         for o, u, l in (((a, b, z), (1, 0, 0), c - a), ((c, e, z), (-1, 0, 0), c - a), ((a, e, z), (0, -1, 0), e - b), ((c, b, z), (0, 1, 0), e - b)):
-            nrm = Vector(u).cross(Vector((0, 0, -1)))
-            m.panel(o, (0, 0, -1), u, 4, l, cc, "Concrete", 3)
+            m.panel(o, u, (0, 0, -1), l, 4, cc, "Concrete", 3)  # faces into the opening
     if fh:
         a, b, c, e = fh
         for q in ((x0, y0, x1, b), (x0, e, x1, y1), (x0, b, a, e), (c, b, x1, e)):
@@ -253,10 +251,12 @@ def outside():
 # build ---------------------------------------------------------------------------------------------------------------------
 shells = {n: room(n, r).to_object("Room_" + n, shell_c) for n, r in L.ROOMS.items()}
 shells["Reveals"] = reveals().to_object("Room_Reveals", shell_c)
-ramp(56.2, 82.3, 18.2, 27.2, L.B, 0)
-solid(56, 17.6, -4, 82.4, 18, 3.4)
-shells["Outside"] = outside().to_object("Room_Outside", shell_c)
-used = sorted({p[0] for p in L.PROPS} | {d[7] for d in L.DOORS} | {"window", "planks"} | {k for k in KIT if k.startswith(("item_", "riot_"))})
+for q in L.RAMPS:
+    ramp(*q)
+for q in L.SOLIDS:
+    solid(*q)
+shells["Outside"] = (L.outside(solid, grime, noise) if hasattr(L, "outside") else outside()).to_object("Room_Outside", shell_c)
+used = sorted({p[0] for p in L.PROPS} | {d[7] for d in L.DOORS} | {"window", "planks"} | set(L.EXTRA))
 kit = {}
 for k in used:
     kit[k] = KIT[k]().to_object("Kit_" + k, kit_c)

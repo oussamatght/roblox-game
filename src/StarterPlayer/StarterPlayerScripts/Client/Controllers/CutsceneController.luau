@@ -531,7 +531,16 @@ local function playFx(f: Fx)
 	end
 end
 
-type Actor = { rig: Resident.Rig, from: Vector3, to: Vector3, speed: number, phase: number, kind: string }
+type Actor = {
+	rig: Resident.Rig?,
+	from: Vector3,
+	to: Vector3,
+	speed: number,
+	phase: number,
+	kind: string,
+	body: Model?, -- H8: a copy of a player's own character
+	high: number?, -- from its feet to its pivot
+}
 
 local function infectedLook(world: number?): any
 	local eco = world and Config.get("Ecosystems").worlds[world]
@@ -550,6 +559,88 @@ local SOLDIER =
 	{ uniform = Color3.fromRGB(86, 94, 70), vest = Color3.fromRGB(58, 64, 50), hat = "helmet", rifle = true }
 local SKINS = { Color3.fromRGB(234, 192, 160), Color3.fromRGB(198, 146, 108), Color3.fromRGB(141, 95, 66) }
 
+-- H8: in a story chapter the soldiers of a film are the people who play it: copies of their characters, with what they
+-- wear and hold, walking with their own walk animation
+local function team(parent: Instance, a: ActorSpec): { Actor }
+	local out: { Actor } = {}
+	local me = Players.LocalPlayer
+	local dir = (a.to - a.from) * Vector3.new(1, 0, 1)
+	local ahead = if dir.Magnitude > 0.1 then dir.Unit else Vector3.zAxis
+	local side = ahead:Cross(Vector3.yAxis)
+	local gap = Config.get("Story").film.actors.team
+	for _, p in Players:GetPlayers() do
+		local char = p.Character
+		local host = p:GetAttribute("ChapterHost")
+		if not char or not host or host ~= me:GetAttribute("ChapterHost") then
+			continue
+		end
+		local was = char.Archivable
+		char.Archivable = true
+		local body = char:Clone()
+		char.Archivable = was
+		local root = body:FindFirstChild("HumanoidRootPart")
+		local hum = body:FindFirstChildOfClass("Humanoid")
+		if not root or not root:IsA("BasePart") or not hum then
+			body:Destroy()
+			continue
+		end
+		local walk = body:FindFirstChild("walk", true)
+		local anim = walk and walk:FindFirstChildWhichIsA("Animation")
+		local id = if anim then anim.AnimationId else ""
+		for _, d in body:GetDescendants() do
+			if d:IsA("BaseScript") or d:IsA("ProximityPrompt") or d:IsA("Sound") or d:IsA("Light") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.CanCollide, d.CanQuery, d.CanTouch, d.LocalTransparencyModifier = false, false, false, 0
+				if d ~= root and d.Transparency >= 1 and (d.Name == "Head" or d.Parent == body) then
+					local real = char:FindFirstChild(d.Name)
+					d.Transparency = if real and real:IsA("BasePart")
+						then real.Transparency
+						else d.Transparency
+				end
+			end
+		end
+		body.Name = "Actor"
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.EvaluateStateMachine = false
+		root.Anchored = true
+		local i = #out
+		local off = side * (((i % 3) - 1) * gap * (if i == 0 then 0 else 1)) - ahead * (i * gap * 0.8)
+		if i == 0 then
+			off = Vector3.zero
+		end
+		local from, to = ground(a.from + off), ground(a.to + off)
+		local high = hum.HipHeight + root.Size.Y / 2
+		body:PivotTo(CFrame.lookAt(from, from + ahead) + Vector3.new(0, high, 0))
+		body.Parent = parent
+		if id ~= "" then
+			local an = Instance.new("Animation")
+			an.AnimationId = id
+			local animator = (
+				hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
+			) :: Animator
+			local ok, track = pcall(function()
+				return animator:LoadAnimation(an)
+			end)
+			if ok then
+				track.Looped = true
+				track:Play(0)
+			end
+		end
+		table.insert(out, {
+			rig = nil,
+			from = from,
+			to = to,
+			speed = 1,
+			phase = 0,
+			kind = a.kind,
+			body = body,
+			high = high,
+		})
+	end
+	return out
+end
+
 local function spawnActors(specs: { ActorSpec }, world: number?, scale: number): { Actor }
 	local out: { Actor } = {}
 	local parent = set
@@ -560,6 +651,14 @@ local function spawnActors(specs: { ActorSpec }, world: number?, scale: number):
 	local rng = Random.new(#specs * 7919 + (world or 0))
 	local count = 0
 	for _, a in specs do
+		if a.kind == "soldier" and Players.LocalPlayer:GetAttribute("Chapter") then
+			local seen = team(parent, a)
+			if #seen > 0 then
+				table.move(seen, 1, #seen, #out + 1, out)
+				count += #seen
+				continue
+			end
+		end
 		local dir = a.to - a.from
 		local side = if dir.Magnitude > 0.1 then dir.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
 		local spread = film.actors.spread * math.max(1, scale * 0.5)
@@ -630,6 +729,11 @@ local function poseActors(actors: { Actor }, a: number, el: number)
 		local dir = ac.to - ac.from
 		local flat = Vector3.new(dir.X, 0, dir.Z)
 		local facing = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
+		if ac.body then
+			local at = pos + Vector3.new(0, ac.high or 3, 0)
+			ac.body:PivotTo(CFrame.lookAt(at, at + facing))
+			continue
+		end
 		local w = el * stride * ac.speed + ac.phase
 		local swing = math.sin(w) * 0.6
 		local rot: { [string]: CFrame }
@@ -653,8 +757,9 @@ local function poseActors(actors: { Actor }, a: number, el: number)
 		end
 		local bob = math.abs(math.sin(w)) * 0.25
 		local root = CFrame.lookAt(pos + Vector3.new(0, bob, 0), pos + Vector3.new(0, bob, 0) + facing)
-		local list = Resident.solve(ac.rig, root, rot)
-		for i, part in ac.rig.parts do
+		local rig = ac.rig :: Resident.Rig
+		local list = Resident.solve(rig, root, rot)
+		for i, part in rig.parts do
 			table.insert(parts, part)
 			table.insert(cfs, list[i])
 		end

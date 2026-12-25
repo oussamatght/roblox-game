@@ -7,7 +7,11 @@
 --   foes   : infected at a mark; from = flag that brings them ("" = there from the beginning), awake = they come at once
 --   doors  : what the `needs` of a door in the level means: the flag that opens it ("" = never by hand)
 -- Every number of the boss and of the escape is here too. Rules: Logic/Chapter. Runs in ChapterService.
-local chapters = {
+-- Optional: next = the chapter that follows, films = { boss, person, take, leave } film ids, music = { calm, later },
+--   person = who waits at the mark Ines (body = ArtLibrary/Folk, or piece = a figure from the level's Blender kit), voices = { [flag] = speaker of ch.<id>.say.<flag> }, gift = weapon found inside,
+--   boss.wakes / gear / panel / cut / look. Further chapters: one child module each (Hospital).
+local Hospital = require(script.Hospital)
+local chapters: { any } = {
 	{
 		id = "Station",
 		n = 1,
@@ -17,6 +21,16 @@ local chapters = {
 		safe = "SafeSpawn",
 		save = "Save",
 		film = "ch_station_open",
+		films = {
+			boss = "ch_station_warden",
+			person = "ch_station_ines",
+			take = "ch_station_end_take",
+			leave = "ch_station_end_leave",
+		},
+		next = "Hospital",
+		music = { calm = "DreadA", later = "DreadD" },
+		person = { body = "Ines", name = "ch.ines", height = 5.7, goes = "take" }, -- goes = the choice that takes her along
+		voices = {},
 		goals = {
 			{ id = "phone", flag = "phone", mark = "Phone" },
 			{ id = "safe", flag = "keycard", mark = "SafeBox" },
@@ -102,6 +116,19 @@ local chapters = {
 		arena = { door = "GenCells", room = "Cells" },
 		boss = {
 			kind = "StationWarden",
+			wakes = "power",
+			panel = {
+				name = "ch.panel",
+				action = "ch.do.panel",
+				wait = "ch.panel.wait",
+				hold = 0.5,
+				color = { 150, 200, 255 },
+			},
+			look = "current",
+			gear = { -- his riot shield and helmet, made in Blender
+				{ "riot_shield", "Root", CFrame.new(-1.1, -0.4, -2.5) },
+				{ "riot_helmet", "Head", CFrame.new() },
+			},
 			at = "Warden",
 			panels = { "Panel1", "Panel2", "Panel3" },
 			shield = 0.12, -- what gets through the shield from the front
@@ -112,6 +139,7 @@ local chapters = {
 			reach = 13, -- and is this wide (radius)
 			warn = 0.7,
 			recharge = 16,
+			supply = { light = 24, shell = 4 }, -- for everybody with each panel: nobody gets stuck without bullets
 			slam = { every = 7, warn = 1.2, radius = 10, damage = 34, range = 34 },
 			rage = 0.45, -- health share at which he calls for help and gets faster
 			rageSpeed = 1.3,
@@ -137,9 +165,11 @@ local chapters = {
 			reach = 12, -- studs from the exit mark
 		},
 		weapon = "COYOTE",
+		gift = { use = "shotgun", ammo = "shell", n = 12 },
 		reward = { credits = 2500, xp = 900, tokens = 5 },
 		again = { credits = 400, xp = 150, tokens = 0 }, -- every further time
 	},
+	Hospital.def,
 }
 
 local C = {}
@@ -241,11 +271,11 @@ C.films = {
 				free = true,
 				from = { -30, 9, 70 },
 				to = { -44, 16, 100 },
-				look = { 0, 12, 40 },
+				look = { -5, 7, 46 },
 				t = 7,
 				caption = "ch.Station.place",
 				line = "ch.film.end.take.1",
-				actors = { { kind = "soldier", n = 3, from = { -20, 0, 60 }, to = { -34, 0, 88 } } },
+				actors = { { kind = "soldier", n = 3, from = { 0, 0.3, 50 }, to = { -18, 0.3, 70 } } },
 				fx = { { kind = "fire", at = { 20, 1, 46 } } },
 			},
 			{ card = "ch.Station.next", body = "ch.film.end.take.2", t = 8 },
@@ -259,11 +289,11 @@ C.films = {
 				free = true,
 				from = { -30, 9, 70 },
 				to = { -44, 16, 100 },
-				look = { 0, 12, 40 },
+				look = { -5, 7, 46 },
 				t = 7,
 				caption = "ch.Station.place",
 				line = "ch.film.end.leave.1",
-				actors = { { kind = "soldier", n = 3, from = { -20, 0, 60 }, to = { -34, 0, 88 } } },
+				actors = { { kind = "soldier", n = 3, from = { 0, 0.3, 50 }, to = { -18, 0.3, 70 } } },
 				fx = { { kind = "fire", at = { 20, 1, 46 } } },
 			},
 			{ card = "ch.Station.next", body = "ch.film.end.leave.2", t = 8 },
@@ -294,6 +324,7 @@ C.creatures = {
 		minThreat = 99,
 		nightOnly = false,
 	},
+	WardMatron = Hospital.creatures.WardMatron,
 }
 
 return {
@@ -312,7 +343,7 @@ return {
 	data = {
 		list = chapters,
 		-- levels stand far south of every world; each running story gets its own copy
-		site = { at = { 0, 60, -5000 }, gap = 420, max = 3, early = 4 },
+		site = { at = { 0, 60, -5000 }, gap = 420, max = 4, early = 4 },
 		-- the calm screen of a chapter: parts of the open world's HUD that are put away meanwhile (Gui or Gui/Child)
 		hud = {
 			hide = {
@@ -351,8 +382,10 @@ return {
 				saturation = -0.16,
 				tint = { 236, 244, 246 },
 			},
+			Hospital = Hospital.look,
 		},
 	},
-	films = C.films,
+	films = C.films, -- chapter 1
+	later = { Hospital.films }, -- the chapters after it
 	creatures = C.creatures,
 }
