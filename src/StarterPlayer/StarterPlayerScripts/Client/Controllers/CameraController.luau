@@ -229,7 +229,12 @@ function Cam:Start()
 		end
 		hideDirty = false
 		for _, descendant in character:GetDescendants() do
-			if descendant:IsA("BasePart") and characterTransparency[descendant] == nil then
+			-- OwnView (E69): things hung on the body that its own player should see, like the parachute overhead
+			if
+				descendant:IsA("BasePart")
+				and characterTransparency[descendant] == nil
+				and not descendant:GetAttribute("OwnView")
+			then
 				characterTransparency[descendant] = descendant.LocalTransparencyModifier
 				descendant.LocalTransparencyModifier = 1
 			end

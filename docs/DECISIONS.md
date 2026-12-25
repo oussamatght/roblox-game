@@ -376,3 +376,6 @@
 - 2026-12-25 (E67): The new lands belong to the zone of their world (music, weather, creatures), so nothing had to be made twice.
 - 2026-12-25 (E67): The mountains are meshes now; the old wedges looked like tents from the higher ground.
 - 2026-12-25 (E68): Players stand freely in the balloon's basket (no seat), so they can shoot from it, and also jump out.
+- 2026-12-25 (E69): The parachute needs no key, so it works on a phone and nobody forgets it.
+- 2026-12-25 (E69): The race counts one kind of medal but separate best times on foot and with a car; entering a car once makes it a car race.
+- 2026-12-25 (E70): Grass in patches instead of no grass: the meadows keep their look and cost half.

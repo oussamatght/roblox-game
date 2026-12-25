@@ -16,6 +16,7 @@ return {
 		amp = "table",
 		noise = "table",
 		overgrow = "table",
+		blades = "table",
 		soft = "table",
 		colors = "table",
 		baseSize = "number",
@@ -35,6 +36,9 @@ return {
 		noise = { seed = 50.7, long = 1 / 92, short = 1 / 31, shortShare = 0.3 },
 		-- asphalt and concrete worlds: weeds and earth break through where the noise is high enough
 		overgrow = { scale = 1 / 38, above = 0.16, height = 1.6, minCells = 2 },
+		-- E70: 3D grass blades cost more than all other things in a meadow together. They grow in patches where the noise is
+		-- above `above` (about a third of the ground); between them lies `open`, a flat grass of the same colour
+		blades = { scale = 1 / 44, above = 0.14, open = "LeafyGrass" },
 		-- ground material of a zone -> terrain surface (anything else = paved)
 		soft = {
 			Grass = "grass",

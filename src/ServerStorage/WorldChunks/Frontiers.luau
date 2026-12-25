@@ -12,6 +12,7 @@ local MF = ServerStorage.ModelFactory
 local Factory = require(MF.Frontiers)
 local RuinFactory = require(MF.Ruins)
 local AdventureFactory = require(MF.Adventures)
+local ThrillFactory = require(MF.Thrills)
 local WonderFactory = require(MF.Wonders) :: any
 local B = require(MF.Build)
 
@@ -62,6 +63,18 @@ function W.build(root: Instance): (Folder, number)
 		local pad = AdventureFactory.pad(Color3.fromRGB(s.light[1], s.light[2], s.light[3]))
 		pad:PivotTo(o * CFrame.new(spot[1], 0, spot[2]))
 		pad.Parent = f
+		-- E69: the watchtower with its zip line, the painted target, the board of the race
+		local thrills = Config.get("Thrills")
+		local light = Color3.fromRGB(s.light[1], s.light[2], s.light[3])
+		local zip = ThrillFactory.zip(thrills.zip, light)
+		zip:PivotTo(o)
+		zip.Parent = f
+		local target = ThrillFactory.target(thrills.target, light)
+		target:PivotTo(o * CFrame.new(thrills.target.spot[1], 0.05, thrills.target.spot[2]))
+		target.Parent = f
+		local race = ThrillFactory.rally(light)
+		race:PivotTo(o * CFrame.new(thrills.rally.board[1], 0.05, thrills.rally.board[2]))
+		race.Parent = f
 		local beacon = Factory.beacon(s)
 		beacon:PivotTo(o * CFrame.new(cfg.spots.beacon[1], 0.05, cfg.spots.beacon[2]))
 		beacon:SetAttribute("Frontier", s.id)
@@ -178,6 +191,11 @@ function W.finish(): number
 				rng:NextNumber(0.7, 1.4),
 				tint
 			)
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.CastShadow = false -- flowers and ferns: nobody misses their shadow
+				end
+			end
 			m.Parent = green
 		end)
 		scatter(cfg.plants.groves, 14, function(at)

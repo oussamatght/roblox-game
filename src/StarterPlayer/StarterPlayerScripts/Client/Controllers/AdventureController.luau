@@ -41,6 +41,10 @@ function AC:Start()
 			audio.play(a.world.doorBreak, at, 0.5, 1.6, "explosion")
 		elseif kind == "chest" then
 			audio.play(a.world.doorOpen, at, 1, 0.8, "world")
+		elseif kind == "chute" then
+			audio.play(a.world.windGust, at, 1, 1.7, "world")
+		elseif kind == "zip" then
+			audio.play(a.world.windGust, at, 1, 2.2, "world")
 		elseif kind == "burner" or kind == "cross" then
 			audio.play(a.world.windGust, at, 0.9, 1, "world")
 		end

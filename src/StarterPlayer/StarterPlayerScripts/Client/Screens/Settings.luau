@@ -62,9 +62,10 @@ local function choice(
 )
 	local row = C.row(list, Theme.size(44), { LayoutOrder = i })
 	C.label(row, label, { Size = UDim2.new(0.5, 0, 1, 0), LayoutOrder = C.order(1) })
-	local show = display or function(v: string): string
-		return v
-	end
+	local show = display
+		or function(v: string): string
+			return if Loc.has("set.v." .. v) then Loc.t("set.v." .. v) else v
+		end
 	local b: TextButton
 	b = C.button(row, show(get()), function()
 		local idx = table.find(options, get()) or 1

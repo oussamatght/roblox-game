@@ -69,6 +69,7 @@ return {
 				{ screen = "Inventory", action = "Inventory", key = "hud.bar.inventory" },
 				{ screen = "Operator", action = "Operator", key = "hud.bar.profile" },
 				{ screen = "Map", action = "Map", key = "hud.bar.map" },
+				{ screen = "Explorer", key = "hud.bar.explorer" }, -- E70
 				{ screen = "Missions", action = "Missions", key = "hud.bar.missions" },
 				{ screen = "Party", key = "hud.bar.squad" },
 				{ screen = "Settings", key = "hud.bar.settings" },

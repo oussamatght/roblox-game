@@ -32,7 +32,15 @@ return {
 			lake = { 205, -175 },
 			flag = { 24, -76 },
 			beacon = { -24, -70 },
-			free = { { 95, 95, 24 }, { -44, -88, 10 } }, -- kept open: balloon pad, treasure board (x, z, radius)
+			-- kept open (x, z, radius): balloon pad, treasure board, race board, landing target, watchtower, end of the zip line
+			free = {
+				{ 95, 95, 24 },
+				{ -44, -88, 10 },
+				{ 46, -86, 10 },
+				{ 0, 165, 18 },
+				{ -150, 14, 14 },
+				{ -26, 158, 8 },
+			},
 		},
 		-- wider and higher hills than inside the old wall
 		relief = {

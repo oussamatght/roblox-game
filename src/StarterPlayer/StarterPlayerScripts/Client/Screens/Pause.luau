@@ -43,6 +43,7 @@ return function(ctx: any)
 						"Party",
 						"Guide",
 						"Worlds",
+						"Explorer",
 						"Story",
 						"Operator",
 						"Settings",

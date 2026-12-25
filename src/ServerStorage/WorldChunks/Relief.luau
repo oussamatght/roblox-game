@@ -17,6 +17,13 @@ local NONE, GRASS, SNOW, GROUND, PAVED = 0, 1, 2, 3, 4
 local KIND = { grass = GRASS, snow = SNOW, ground = GROUND }
 local MATERIAL =
 	{ [GRASS] = Enum.Material.Grass, [SNOW] = Enum.Material.Snow, [GROUND] = Enum.Material.Ground }
+-- meadows: blades in patches, flat grass between them
+local function turf(cfg: any, mat: Enum.Material, x: number, z: number): Enum.Material
+	if mat ~= Enum.Material.Grass or Logic.blades(cfg.blades, x, z) then
+		return mat
+	end
+	return (Enum.Material :: any)[cfg.blades.open]
+end
 local MOVABLE_MODEL = { PROP_TREE = true, PROP_ROCK = true }
 local MOVABLE_PART = { ZombieSpawn = true, LootSpawn = true, Rock = true, Pebble = true }
 local BLOCK = 64
@@ -32,6 +39,7 @@ function R.build(root: Instance): number
 		terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromRGB(c[1], c[2], c[3]))
 	end
 	local fr = Config.get("Frontiers")
+	local open: Enum.Material = (Enum.Material :: any)[cfg.blades.open]
 	for name, c in fr.colors do
 		terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromRGB(c[1], c[2], c[3]))
 	end
@@ -269,10 +277,11 @@ function R.build(root: Instance): number
 							local shore = fr.lake.radius + wobble * fr.lake.wobble + fr.lake.bank
 							h = cfg.skin + (h - cfg.skin) * math.clamp((dist - shore) / 60, 0, 1)
 						end
+						local top = turf(cfg, on.mat, x, z)
 						for y = 1, layers do
 							local f = Logic.fillAt(h, S, y)
 							if f > 0 then
-								put(y, z1, on.mat, f)
+								put(y, z1, top, f)
 							end
 						end
 						continue
@@ -280,8 +289,11 @@ function R.build(root: Instance): number
 					if r == 0 then
 						-- under built things the earth goes on just below the flat ground, so hills run out smoothly
 						-- into it instead of ending in a step
-						m1[z1], o1[z1] =
-							if on and k ~= PAVED then on.mat else MATERIAL[k] or Enum.Material.Ground, buried
+						-- (and without blades: nobody sees them under a road)
+						local hidden = if on and k ~= PAVED
+							then on.mat
+							else MATERIAL[k] or Enum.Material.Ground
+						m1[z1], o1[z1] = if hidden == Enum.Material.Grass then open else hidden, buried
 						any = true
 						continue
 					end
@@ -305,7 +317,7 @@ function R.build(root: Instance): number
 							elseif k == SNOW then cfg.amp.snow
 							else cfg.amp.ground
 						h = Logic.height(cfg, amp, r, x, z)
-						mat = MATERIAL[k]
+						mat = turf(cfg, MATERIAL[k], x, z)
 					end
 					any = true
 					filled += 1

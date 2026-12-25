@@ -35,6 +35,8 @@
 | E66 | Softer infected, every world open from the start | done |
 | E67 | A second land for all 18 worlds (frontiers), new outer wall and mountains | done |
 | E68 | Balloon rides, treasure hunts, fishing | done |
+| E69 | Parachute, zip lines, gate races | done |
+| E70 | Explorer's Book, lighter grass | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

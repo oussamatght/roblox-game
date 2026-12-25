@@ -67,6 +67,19 @@ return {
 		end,
 	},
 	-- Phase E68: small effects of the frontier activities (what, position)
+	-- Phase E69: the parachute (true = open, false = let go; ChuteService checks the height)
+	Chute = {
+		kind = "event",
+		rate = 3,
+		burst = 6,
+		check = function(open: any)
+			return V.bool(open)
+		end,
+	},
+	-- Phase E70: the Explorer's Book of this player: { [world] = { [stamp] = true } }
+	ExplorerBook = { kind = "func", rate = 1, burst = 3 },
+	-- Phase E69: a race: (site id or nil, next gate, server time of the start or nil, result { medal, seconds } or nil)
+	RallyState = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	AdventureFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },
 	-- Phase E63: what a surprise does right now (site, what, position or number, seconds or number)
 	SurpriseFx = { kind = "event", rate = 0, burst = 0, serverToClient = true },

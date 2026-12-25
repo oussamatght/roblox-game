@@ -21,7 +21,7 @@ local Factory = require(ServerStorage.ModelFactory.Adventures)
 local log = Logger.new("Balloon")
 local BS = {}
 BS.Deps = { "CombatService", "EconomyService", "ProgressionService", "AntiExploitService", "WorldService" }
-BS.Landed = Signal.new() -- (siteId)
+BS.Landed = Signal.new() -- (siteId, passengers)
 
 type Ride = {
 	site: any,
@@ -210,7 +210,7 @@ local function land(r: Ride)
 	clearLanterns(r)
 	r.state, r.t = "rest", os.clock()
 	look(r)
-	BS.Landed:Fire(r.site.id)
+	BS.Landed:Fire(r.site.id, who)
 	log:info("%s: balloon down (%.1f studs off, %d lanterns)", r.site.id, off.Position.Magnitude, r.hit)
 end
 

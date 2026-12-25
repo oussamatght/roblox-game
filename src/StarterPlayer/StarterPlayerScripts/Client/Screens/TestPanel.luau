@@ -507,7 +507,20 @@ return function(ctx: any)
 				for i, s in Config.get("Frontiers").sites do
 					heading(list, s.world .. " · " .. Loc.t("frontier." .. s.art), 10 + i * 2)
 					local g = grid(list, 11 + i * 2, 150)
-					for k, what in { "flag", "beacon", "balloon", "board", "dig", "pier", "village" } do
+					for k, what in
+						{
+							"flag",
+							"beacon",
+							"balloon",
+							"board",
+							"dig",
+							"pier",
+							"village",
+							"zip",
+							"race",
+							"chute",
+						}
+					do
 						button(g, Loc.t("test.frontier." .. what), k, function()
 							admin("frontier", tostring(s.world), what)
 							ctx.close()

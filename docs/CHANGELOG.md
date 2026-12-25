@@ -832,3 +832,10 @@
 - E67: a second land of 700 x 700 studs for each of the 18 worlds (Config/Frontiers): a giant sight, two infested villages, a gang camp, a lake with a pier, hills, woods, a fifth checkpoint flag (90 in all) and a beacon to defend. The outer wall and the mountains moved outwards; the sky island moved east.
 - E68: things to do there (Config/Adventures): balloon rides with sky lanterns to shoot, treasure maps with cold / warm / hot, fishing with 8 kinds of fish (one lives only in its world).
 - TEST > New lands: go to the flag, beacon, balloon, map board, pier, village or treasure of every world.
+
+## 2026-12-25 (E69, E70)
+- E69: parachute (opens by itself when you fall from high up, jump lets go) with a painted landing target; watchtower with a zip line; a race through ten gates with medals and saved best times. All in every one of the 18 new lands (Config/Thrills).
+- E70: Explorer's Book (menu column, Pause): eight stamps per world, a reward for each stamp, each full page and the whole book. Old progress counts.
+- E70: 3D grass grows in patches (Config/Relief.blades) and never under roads: 40-60% fewer triangles in the new lands.
+- TEST > New lands: zip line, race, parachute.
+- Settings: the values Hold / Toggle and the colour vision names are translated.

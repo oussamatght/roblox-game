@@ -452,3 +452,9 @@
 - Beacon, treasure, fishing and the balloon were played in worlds 1 and 2 only; the other worlds use the same code and were checked with tests and photos.
 - With several players in one balloon or at one beacon: not tried yet.
 - The numbers of Balance.ease are a first choice; say if it is too easy now.
+
+## E69 / E70
+- Parachute, zip line and race were played in worlds 1 and 5; the way of the line, the target and all 180 gates were checked by script in all 18. Four gates have a small tree or rock in them, with room beside it.
+- World 11: the road to the sky lift runs through the landing target.
+- The race was run on foot only, not yet with a car. The rewards for a full page and the full book are covered by tests of the rules, not played.
+- Frame rate on the development laptop (game server and player on one machine): 33 to 44 in the new lands.

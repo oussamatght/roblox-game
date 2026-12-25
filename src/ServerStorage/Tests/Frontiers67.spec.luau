@@ -168,4 +168,20 @@ return function(t)
 		old.story.frontiers = nil :: any
 		t.ok(Schema.migrate(old).story.frontiers ~= nil, "old save")
 	end)
+
+	t.test("ground: grass blades grow in patches, on a part of every meadow", function()
+		local Relief = require(ReplicatedStorage.Shared.Logic.Relief)
+		local c = Config.get("Relief")
+		t.ok(c.colors[c.blades.open] or cfg.colors[c.blades.open], "the open grass has its colour")
+		for _, s in cfg.sites do
+			local n, all = 0, 0
+			for x = -340, 340, 20 do
+				for z = -340, 340, 20 do
+					all += 1
+					n += if Relief.blades(c.blades, s.center[1] + x, s.center[2] + z) then 1 else 0
+				end
+			end
+			t.ok(n / all > 0.12 and n / all < 0.6, s.id .. " share " .. math.floor(n / all * 100))
+		end
+	end)
 end

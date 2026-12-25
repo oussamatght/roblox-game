@@ -62,4 +62,9 @@ function R.fillAt(h: number, size: number, layer: number): number
 	return math.clamp((h + size / 2) / size - (layer - 1), 0, 1)
 end
 
+-- do 3D grass blades grow at (x, z)? (rules: Config/Relief.blades)
+function R.blades(c: any, x: number, z: number): boolean
+	return math.noise(x * c.scale, z * c.scale, 21.7) > c.above
+end
+
 return R

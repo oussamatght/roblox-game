@@ -552,10 +552,10 @@ commands.surprise = function(p, n, what)
 	c:PivotTo(cf)
 	return "ok"
 end
--- E67 / E68 frontier <world> flag|beacon|balloon|board|pier|village|dig|light: stand at a place of the land behind the
+-- E67 / E68 frontier <world> flag|beacon|balloon|board|pier|village|dig|light|zip|race|chute: stand at a place of the land behind the
 -- old wall (dig = at the hidden treasure, light = light its beacon)
 commands.frontier = function(p, n, what)
-	local fr, adv = Config.get("Frontiers"), Config.get("Adventures")
+	local fr, adv, thrills = Config.get("Frontiers"), Config.get("Adventures"), Config.get("Thrills")
 	local site, c = Frontiers.ofWorld(fr, tonumber(n) or 1), p.Character
 	if not site or not c then
 		return "world 1-18"
@@ -569,6 +569,10 @@ commands.frontier = function(p, n, what)
 		balloon = { adv.balloon.spot[1] - 9.5, adv.balloon.spot[2] },
 		board = { adv.treasure.board[1], adv.treasure.board[2] - 5 },
 		village = { fr.spots.villages[1][1] + 30, fr.spots.villages[1][2] + 30 },
+		-- E69
+		zip = { thrills.zip.tower[1] + 4.4, thrills.zip.tower[2] - 12 },
+		race = { thrills.rally.board[1], thrills.rally.board[2] - 5 },
+		chute = { thrills.target.spot[1] + 40, thrills.target.spot[2] },
 	}
 	local q = spots[what or "flag"] or spots.flag
 	local x, z = Frontiers.toWorld(site, q[1], q[2])
@@ -595,7 +599,8 @@ commands.frontier = function(p, n, what)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { c }
 	local hit = workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -70, 0), params)
-	c:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + 3.2, z))
+	-- chute = 150 studs up in the air beside the painted target
+	c:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + (if what == "chute" then 150 else 3.2), z))
 	return "ok"
 end
 -- E61 basebuild all [1-3] | hurt | wreck | clear | go <plot>: the base you can build (go = stand at a plot's board)

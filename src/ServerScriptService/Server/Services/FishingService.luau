@@ -20,7 +20,7 @@ local Factory = require(ServerStorage.ModelFactory.Adventures)
 local log = Logger.new("Fishing")
 local Fish = {}
 Fish.Deps = { "ZombieService", "EconomyService", "ProgressionService", "DataService", "WorldService" }
-Fish.Caught = Signal.new() -- (player, fishId)
+Fish.Caught = Signal.new() -- (player, fishId, world)
 
 type Spot = {
 	world: number,
@@ -144,7 +144,7 @@ local function catch(s: Spot, p: Player, kind: string)
 			end
 		end
 	end
-	Fish.Caught:Fire(p, id)
+	Fish.Caught:Fire(p, id, s.world)
 end
 
 -- `roll` (0..1) is only given by the specs and the admin test

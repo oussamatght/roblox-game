@@ -514,3 +514,8 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 2. Let one infected hit you: about 5 health a bite. Walk away: the bleeding stops, health comes back slowly.
 3. TEST (F8) > New lands: choose a world, then beacon (3 waves), balloon (shoot the lanterns), map board (follow cold / warm / hot), pier (pull when the float dives).
 4. Is the way from the old part of a world to its new land easy to find?
+
+## E69 / E70 quick check
+1. Balloon: jump out over the target behind the giant. Does the parachute open in time? Is it easy to steer?
+2. Watchtower: winch up, ride down. Race board: once on foot, once with a car. Is gold possible but not easy?
+3. Menu > Explorer's Book: tap a stamp you do not have. Do you understand what to do?

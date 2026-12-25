@@ -24,6 +24,7 @@ FS.Deps = {
 	"DataService",
 	"WorldService",
 }
+FS.Seen = Signal.new() -- (player, siteId): first visit
 FS.Held = Signal.new() -- (siteId, players)
 
 type Stand = {
@@ -258,6 +259,7 @@ local function discover(s: Stand)
 					{ name = "frontier." .. s.def.art, credits = f.credits }
 				)
 				Net.fire(p, "Notify", "frontier." .. s.def.art .. ".d")
+				FS.Seen:Fire(p, s.def.id)
 			end
 		end
 	end
