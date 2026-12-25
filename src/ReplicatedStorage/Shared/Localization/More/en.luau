@@ -1123,8 +1123,8 @@ return {
 	["guide.hint"] = "New here? Open How to play in the Pause menu (P / Menu button).",
 	["guide.move"] = "Move",
 	["guide.move.title"] = "Moving around",
-	["guide.move.1"] = "Keyboard: WASD to walk, Space to jump, Left Shift to run (you never get tired), Left Ctrl to crouch.",
-	["guide.move.2"] = "Gamepad: left stick to move, A to jump, click the left stick to run, B to crouch.",
+	["guide.move.1"] = "Keyboard: WASD to walk, Space to jump, Left Shift to run (you never get tired), Left Ctrl to crouch. Crouch while running, or press L, to dodge: blows miss for a moment.",
+	["guide.move.2"] = "Gamepad: left stick to move, A to jump, click the left stick to run, B to crouch. Crouch while running: dodge.",
 	["guide.move.3"] = "Phone: the left side of the screen moves you, drag the right side to look; RUN and ▼ buttons run and crouch.",
 	["guide.move.4"] = "Crouching makes you harder for the infected to spot. Running makes noise.",
 	["guide.weapons"] = "Weapons",
@@ -2698,4 +2698,6 @@ return {
 	["ch.door.railway"] = "The cable railway is locked. Jonas in the studio can open it",
 	["zombie.TheCantor"] = "The Cantor",
 	["zombie.TheCantor.d"] = "Viktor Amsel, chief engineer, has built himself into his transmitter. While he sings through a horn, nothing hurts him. Find the horn that glows, cut its line, then shoot.",
+	["key.Dodge"] = "Dodge",
+	["touch.dodge"] = "DODGE",
 }

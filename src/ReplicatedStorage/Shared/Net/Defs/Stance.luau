@@ -18,6 +18,7 @@ return {
 			return V.bool(on)
 		end,
 	},
+	Dodge = { kind = "event", rate = 2, burst = 2 },
 	UseAbility = { kind = "event", rate = 2, burst = 3 },
 	-- server -> client: ability result ("ok" | "cooldown" | "nothing", abilityId, readyAt server time)
 	AbilityResult = { kind = "event", rate = 0, burst = 0, serverToClient = true },

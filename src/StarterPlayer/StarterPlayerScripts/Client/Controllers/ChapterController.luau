@@ -465,6 +465,46 @@ local function title(text: string, small: string)
 end
 
 -- a black sheet while the level is being built and streamed in
+-- H9: the people of the story breathe, shift their weight and turn a little towards you. Their bodies stand still on
+-- the server; this moves only what is on this screen.
+local person: { body: Model, rest: CFrame, turn: number }? = nil
+local function idle(dt: number)
+	local site = if state then state.folder :: Instance? else nil
+	local things = site and site:FindFirstChild("Things")
+	local body: Model? = nil
+	for _, d in if things then things:GetChildren() else {} do
+		if d.Name == "Ines" and d:IsA("Model") then
+			body = d
+		end
+	end
+	if not body then
+		person = nil
+		return
+	end
+	if not person or person.body ~= body then
+		person = { body = body, rest = body:GetPivot(), turn = 0 }
+	end
+	local p = person :: { body: Model, rest: CFrame, turn: number }
+	local cfg, root = Config.get("Chapters").idle, rootOf()
+	local to = if root then p.rest:PointToObjectSpace(root.Position) else Vector3.zero
+	if to.Magnitude > cfg.range then
+		return
+	end
+	local want = if root and to.Magnitude > 0.5
+		then math.clamp(math.atan2(-to.X, -to.Z), -math.rad(cfg.turn), math.rad(cfg.turn))
+		else 0
+	p.turn += (want - p.turn) * math.min(1, 1.5 * dt)
+	local now = os.clock()
+	p.body:PivotTo(
+		p.rest
+			* CFrame.Angles(
+				math.rad(cfg.breath) * math.sin(now * 1.7),
+				p.turn,
+				math.rad(cfg.sway) * (math.sin(now * 0.63) + 0.4 * math.sin(now * 1.41))
+			)
+	)
+end
+
 local cover: ScreenGui? = nil
 local function hideCover()
 	local g = cover
@@ -653,6 +693,7 @@ function CC:Start()
 			if state or me:GetAttribute("MenuScene") then
 				lampStep(dt)
 			end
+			idle(dt)
 		end))
 	)
 	task.spawn(function()

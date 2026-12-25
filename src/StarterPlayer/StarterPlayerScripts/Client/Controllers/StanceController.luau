@@ -13,6 +13,8 @@ local Net = require(Shared.Net.Client)
 local Config = require(Shared.Config)
 local Loc = require(Shared.Localization)
 local Theme = require(Shared.UI.Theme)
+local Mix = require(Shared.Audio.Mix)
+local DodgeLogic = require(Shared.Logic.Dodge)
 
 local St = {}
 St.Deps = { "InputController", "CameraController", "HUDController", "NightVisionController" }
@@ -126,12 +128,72 @@ local function survivalText(player: Player): (string, boolean)
 	return table.concat(parts, "   "), urgent
 end
 
+-- H9: the quick step: pushes our own body for a moment; the server decides whether blows miss meanwhile
+local lastDodge: number? = nil
+local function dodge()
+	local cfg, now = Config.get("Dodge"), Workspace:GetServerTimeNow()
+	local player = Players.LocalPlayer
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if
+		not root
+		or not hum
+		or hum.Health <= 0
+		or hum.SeatPart
+		or root.Anchored
+		or player:GetAttribute("Downed")
+		or player:GetAttribute("Mount")
+		or player:GetAttribute("UIOpen")
+		or camera.isOverridden()
+		or not DodgeLogic.ready(cfg, lastDodge, now)
+	then
+		return
+	end
+	lastDodge = now
+	Net.fire("Dodge")
+	local at = root:FindFirstChild("RootAttachment") or root:FindFirstChild("RootRigAttachment")
+	local own = not at
+	if not at then
+		at = Instance.new("Attachment")
+		at.Parent = root
+	end
+	local push = Instance.new("LinearVelocity")
+	push.Attachment0 = at :: Attachment
+	push.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	push.PrimaryTangentAxis, push.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	local way = DodgeLogic.way(hum.MoveDirection, root.CFrame.LookVector) * cfg.speed
+	push.PlaneVelocity = Vector2.new(way.X, way.Z)
+	push.MaxForce = root.AssemblyMass * 900
+	push.Parent = root
+	camera.setCrouch(cfg.dip)
+	Mix.play(Config.get("Audio").gunfire.melee, nil, 0.5, 0.7)
+	task.delay(cfg.time, function()
+		push:Destroy()
+		if own then
+			at:Destroy()
+		end
+		camera.setCrouch(if input.isDown("Crouch") then Config.get("Controls").crouchCameraDrop else 0)
+	end)
+end
+
+local function moving(): boolean
+	local char = Players.LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	return hum ~= nil and hum.MoveDirection.Magnitude > 0.1
+end
+
 function St:Start()
 	local player = Players.LocalPlayer
 	local ctl = Config.get("Controls")
 
 	input.ActionBegan:Connect(function(action: string)
-		if action == "Crouch" then
+		if action == "Dodge" then
+			dodge()
+		elseif action == "Crouch" and input.isDown("Sprint") and moving() then
+			dodge() -- the way that works on every device
+			input.set("Crouch", false)
+		elseif action == "Crouch" then
 			Net.fire("Crouch", true)
 			camera.setCrouch(ctl.crouchCameraDrop)
 		elseif action == "Flashlight" then

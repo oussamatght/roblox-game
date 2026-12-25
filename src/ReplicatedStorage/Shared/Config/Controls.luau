@@ -44,6 +44,7 @@ return {
 				category = "move",
 				touch = true,
 			},
+			Dodge = { key = "L", mode = "press", category = "move", touch = true }, -- H9; everywhere: crouch while running
 			-- combat
 			Fire = {
 				key = "MouseButton1",
@@ -133,6 +134,7 @@ return {
 			"Jump",
 			"Sprint",
 			"Crouch",
+			"Dodge",
 			"Fire",
 			"Aim",
 			"Reload",

@@ -5,13 +5,16 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
 local Net = require(ReplicatedStorage.Shared.Net.Server)
 local Config = require(ReplicatedStorage.Shared.Config)
+local DodgeLogic = require(ReplicatedStorage.Shared.Logic.Dodge)
 
 local Stance = {}
 Stance.Deps = { "VitalsService" }
 
 local vitals: any
+local dodged: { [Player]: number } = {} -- when they last stepped aside
 
 function Stance:Init(all)
 	vitals = all.VitalsService
@@ -89,6 +92,26 @@ function Stance.setCrouch(player: Player, on: boolean)
 	end
 end
 
+-- H9: a quick step. The body is moved by its own client; here only the time in which blows miss is given out.
+function Stance.dodge(player: Player): boolean
+	local cfg = Config.get("Dodge")
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local now = Workspace:GetServerTimeNow()
+	if
+		not hum
+		or hum.Health <= 0
+		or hum.SeatPart ~= nil
+		or player:GetAttribute("Downed")
+		or player:GetAttribute("Mount")
+		or not DodgeLogic.ready(cfg, dodged[player], now)
+	then
+		return false
+	end
+	dodged[player] = now
+	player:SetAttribute("DodgeUntil", now + cfg.safe)
+	return true
+end
+
 function Stance.setFlashlight(player: Player, on: boolean)
 	if on and (player:GetAttribute("Battery") or 100) <= 0 then
 		Net.fire(player, "Notify", "survival.batteryDead")
@@ -119,6 +142,12 @@ function Stance:Start()
 	end
 	Net.on("Crouch", function(player: Player, on: boolean)
 		Stance.setCrouch(player, on)
+	end)
+	Net.on("Dodge", function(player: Player)
+		Stance.dodge(player)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		dodged[player] = nil
 	end)
 	Net.on("Flashlight", function(player: Player, on: boolean)
 		Stance.setFlashlight(player, on)

@@ -6,12 +6,12 @@ key presses; where a test tool moved the character this is said.
 ## Automatic
 | Check | Result |
 |---|---|
-| Unit tests at start of the game (all old ones kept) | 500 passed, 0 failed |
+| Unit tests at start of the game (all old ones kept) | 503 passed, 0 failed |
 | `tools/static_check.py`, `tools/check_utf8.py`, stylua, selene | no errors (selene: 46 old warnings) |
 | `rojo build default.project.json` | builds |
 | Search for secrets before each push | nothing found |
 
-New test files: Chapter80, Saves81, View82, Hospital83, Transmitter84.
+New test files: Chapter80, Saves81, View82, Hospital83, Transmitter84, Dodge85.
 
 ## Played by one player
 | What | Result |
@@ -24,6 +24,8 @@ New test files: Chapter80, Saves81, View82, Hospital83, Transmitter84.
 | Both endings of chapter 3, with film, reward and return to the open world | work (the boss fight was skipped by command in these two runs) |
 | Tape recorder saves; dying brings you back at the recorder after about 8 s | works |
 | New Game, Continue, Load, second confirmation, delete, switching between saves | work, with Studio's temporary memory |
+| Dodge: run + crouch moves 10 studs; crouch alone still crouches; with two infected attacking, health falls without it and not during it (time of the dodge held open by command) | works |
+| Jonas breathes and turns; weapon bar and ammunition apart in a small window | works |
 | Third person, four graphics presets | work |
 
 ## Can every place be reached on foot?
@@ -41,7 +43,8 @@ the host leaving does no harm.
 
 ## Not tested
 - Real saving on Roblox servers and joining across servers (needs a published game).
-- A real phone, a real gamepad.
+- A real phone, a real gamepad (also: the dodge on them).
+- The two-player run was made before the dodge was added.
 - Four and six players (this PC has not enough memory for so many clients).
 - Loudness and mood of music and sounds (a person has to listen).
 - Frame rate on an ordinary phone or PC.

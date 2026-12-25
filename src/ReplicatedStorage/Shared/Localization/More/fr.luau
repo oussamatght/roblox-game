@@ -1123,8 +1123,8 @@ return {
 	["guide.hint"] = "Nouveau ? Ouvrez Comment jouer dans le menu Pause (P / bouton Menu).",
 	["guide.move"] = "Déplacement",
 	["guide.move.title"] = "Se déplacer",
-	["guide.move.1"] = "Clavier : ZQSD/WASD pour marcher, Espace pour sauter, Maj gauche pour courir (jamais fatigué), Ctrl gauche pour s'accroupir.",
-	["guide.move.2"] = "Manette : stick gauche pour bouger, A pour sauter, clic stick gauche pour courir, B pour s'accroupir.",
+	["guide.move.1"] = "Clavier : ZQSD/WASD pour marcher, Espace pour sauter, Maj gauche pour courir (jamais fatigué), Ctrl gauche pour s'accroupir. S'accroupir en courant, ou touche L : esquive, les coups vous manquent un instant.",
+	["guide.move.2"] = "Manette : stick gauche pour bouger, A pour sauter, clic stick gauche pour courir, B pour s'accroupir. S'accroupir en courant : esquive.",
 	["guide.move.3"] = "Téléphone : la gauche de l'écran vous déplace, glissez à droite pour regarder ; RUN et ▼ pour courir et s'accroupir.",
 	["guide.move.4"] = "Accroupi, les infectés vous repèrent moins. Courir fait du bruit.",
 	["guide.weapons"] = "Armes",
@@ -2698,4 +2698,6 @@ return {
 	["ch.door.railway"] = "Le téléphérique est fermé. Jonas, au studio, peut l'ouvrir",
 	["zombie.TheCantor"] = "Le Chantre",
 	["zombie.TheCantor.d"] = "Viktor Amsel, ingénieur en chef, s'est greffé à son émetteur. Tant qu'il chante par un haut-parleur, rien ne le blesse. Trouvez celui qui brille, coupez sa ligne, puis tirez.",
+	["key.Dodge"] = "Esquiver",
+	["touch.dodge"] = "ESQUIVE",
 }

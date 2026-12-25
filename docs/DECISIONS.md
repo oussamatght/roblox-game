@@ -396,3 +396,4 @@
 - 2026-12-25 (H9): The three wheels are one row in `use` with `dials = true`, so the old test "every goal is given by something" holds unchanged.
 - 2026-12-25 (H9): The horn he sings through is chosen by the server and shown by light, rings and sound, never by sound alone.
 - 2026-12-25 (H9): The Cantor's health was doubled after the first test fight, which was over in two pauses of his song.
+- 2026-12-25 (H9): Dodge is crouch while running, because it works on every device; L is the spare key. V stays free: old tests use it as the free key.

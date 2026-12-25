@@ -342,6 +342,7 @@ return {
 		reach = "number",
 		tick = "number",
 		calm = "number",
+		idle = "table",
 	},
 	data = {
 		list = chapters,
@@ -365,6 +366,7 @@ return {
 		},
 		link = { map = "EchoStories", ttl = 75, every = 25 }, -- StoryLinkService: cards of running stories
 		prompt = 9,
+		idle = { range = 60, breath = 0.5, sway = 0.7, turn = 9 }, -- H9: Ines, Tomas and Jonas, in degrees
 		reach = 15,
 		tick = 0.3,
 		calm = 0.75, -- infected inside are this fast: narrow rooms need time to react

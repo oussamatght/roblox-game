@@ -22,6 +22,7 @@ Roblox as real meshes. The other worlds are not story chapters yet. The live gam
 | Join a friend's story | See "How friends join" | `StoryLinkService`, `ChapterService` |
 | Difficulty | Assisted, Normal, Hardcore, chosen per save | `Config/SaveSlots` |
 | Camera | First person, and third person over the shoulder (key U, or Settings) | `CameraController`, `Config/ThirdPerson` |
+| Dodge | Crouch while running, key L or a phone button: a 10 stud step, blows of the infected miss for 0.4 s, then 1.4 s wait | `Config/Dodge`, `StanceService`, `StanceController` |
 | Graphics | Low, Medium, High, Ultra | `GraphicsController`, `Config/Graphics` |
 | Test tools | TEST button (F8) with chapter buttons, admin command `chapter` | `TestPanel`, `AdminService` |
 
@@ -45,5 +46,5 @@ Roblox as real meshes. The other worlds are not story chapters yet. The live gam
 - The user's text speaks of 40 worlds; the project has 18. None was removed.
 - Music is licensed library music that Roblox offers in games, not composed for us. Spoken lines of the chapters are subtitles
   with Roblox's own speech where available.
-- Dodge and a trailer were not made.
+- A trailer was not made. There is no separate vault move; low things are jumped.
 - See docs/KNOWN_ISSUES.md (H0-H9) for faults and docs/MANUAL_STEPS.md for what only the owner can do.

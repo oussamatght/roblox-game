@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net.Server)
 local Config = require(Shared.Config)
 local PartyLogic = require(Shared.Logic.Party)
+local Dodge = require(Shared.Logic.Dodge)
 local Perks = require(Shared.Logic.Perks)
 local Signal = require(Shared.Util.Signal)
 
@@ -85,6 +86,16 @@ function Vitals.damage(player: Player, amount: number, sourcePos: Vector3?, caus
 		return 0
 	end
 	if Vitals.DamageRedirect and Vitals.DamageRedirect(player, amount, cause) then
+		return 0
+	end
+	-- H9: stepped aside in time
+	amount *= Dodge.share(
+		Config.get("Dodge"),
+		cause,
+		player:GetAttribute("DodgeUntil"),
+		Workspace:GetServerTimeNow()
+	)
+	if amount <= 0 then
 		return 0
 	end
 	-- E33: a bigger party takes a little harder hits (Config/Party.scaling by the victim's online party size)

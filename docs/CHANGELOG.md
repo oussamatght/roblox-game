@@ -861,3 +861,4 @@
   horns and is almost untouchable until the right one is silenced; a wrong horn gives a shock. Jonas Reke, the sixth member of Echo,
   two endings. Falling snow. Follows chapter 2 by itself.
 - H9: the code lock takes number keys and Backspace as well as clicks. Film subtitles have an outline.
+- H9: a dodge; the story's people breathe and turn to you; the weapon bar makes room for the ammunition in small windows.

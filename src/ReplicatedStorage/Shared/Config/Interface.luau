@@ -34,6 +34,7 @@ return {
 			left = {
 				{ action = "Sprint", label = "touch.run", x = 190, y = 150, size = 60 },
 				{ action = "Crouch", label = "touch.crouch", x = 260, y = 110, size = 52 },
+				{ action = "Dodge", label = "touch.dodge", x = 260, y = 170, size = 48 }, -- H9
 			},
 			-- one row under the wallet, right to left
 			row = {
@@ -51,6 +52,7 @@ return {
 			ammoTop = 92, -- ammo block (top-right) under the row
 			deltasRight = 160, -- money pop-ups go left of the wallet instead of under it
 			slotWidth = 66, -- HUD weapon bar slots (102 on PC)
+			barSides = 240, -- PC: kept free left and right of the weapon bar in a narrow window (H9)
 			barShift = -60, -- weapon bar moved left of centre, clear of the right thumb cluster
 			textSize = 13,
 			-- a touch must start right of this share of the screen width to turn the camera (the left side is the

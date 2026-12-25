@@ -317,7 +317,9 @@ function HUD:Init(all)
 			am.AnchorPoint, am.Position = Vector2.new(1, 1), UDim2.new(1, -16, 1, -16)
 			deltas.Position = UDim2.new(1, -16, 0, 54)
 		end
-		local w = if on then tc.slotWidth else 102
+		-- H9: a narrow window leaves the bars on the left and the ammunition on the right free
+		local room = (gui.AbsoluteSize.X / Theme.Scale - 2 * tc.barSides) / #slotIds - 6
+		local w = if on then tc.slotWidth else math.clamp(math.floor(room), tc.slotWidth, 102)
 		for _, slot in refs.weaponSlots do
 			slot.Size = UDim2.fromOffset(w, 58)
 		end
@@ -327,6 +329,11 @@ function HUD:Init(all)
 	end
 	input.TouchLayoutChanged:Connect(touchLayout)
 	touchLayout(input.isTouch())
+	local function again()
+		touchLayout(input.isTouch())
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(again)
+	Theme.ScaleChanged:Connect(again)
 
 	-- crosshair + hit marker
 	local ch = make("Frame", {

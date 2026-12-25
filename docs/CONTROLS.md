@@ -84,5 +84,8 @@ Takeoff: full throttle, hold until airspeed passes `rotate`, pull back. Below `s
 | Whole world / back to me | "Whole map" / "Me" buttons | same |
 | World info | click a coloured world (without dragging) | select |
 
+## Dodge (everywhere)
+- **Crouch while running** (Ctrl + Shift, gamepad: B while the left stick is pressed), **L**, or DODGE on a phone.
+
 ## Story chapters
 - **U**: first / third person (also in Settings). **E** (hold) uses, reads, opens. The menu holds saves and friends.

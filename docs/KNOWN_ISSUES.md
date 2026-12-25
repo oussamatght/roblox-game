@@ -468,7 +468,6 @@
 - Without "Allow Mesh / Image APIs" in the published game the levels are plain boxes.
 - For about 20 seconds after a server starts the menu shows the Fort by day, until the station is built.
 - Two story sounds (117535135632035, 127105577064352) are "not approved for the requester" in Studio and stay silent; 203785492 has the wrong type.
-- Tomas, Ines and Jonas stand still: no idle movement.
+- Tomas, Ines and Jonas only breathe and turn a little; their arms and mouths do not move.
 - Other players do not see how far up or down your gun points.
-- In a narrow window the weapon bar covers part of the ammunition number.
 - Studio prints "Setting GuiService.SelectedObject to invalid GuiObject" when some screens open; no effect was seen.
