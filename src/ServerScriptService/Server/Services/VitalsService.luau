@@ -98,6 +98,12 @@ function Vitals.damage(player: Player, amount: number, sourcePos: Vector3?, caus
 		end
 	end
 	amount *= Config.get("Balance").ease.damage[cause] or 1 -- E66
+	-- H3: the difficulty of the save, or of the story you are a guest in
+	local hard =
+		Config.get("SaveSlots").difficulties[player:GetAttribute("StoryDifficulty") or player:GetAttribute(
+			"Difficulty"
+		) or "Normal"]
+	amount *= hard and hard.damage or 1
 	local armor: number = player:GetAttribute("Armor") or 0
 	local absorbed = math.min(armor, amount * 0.6)
 	if absorbed > 0 then

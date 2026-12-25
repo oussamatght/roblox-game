@@ -6,6 +6,16 @@ import sys, pickle, struct, base64, os, json, shutil, math
 import zstandard
 R = pickle.load(open(sys.argv[1], "rb"))
 NAME = R["name"]
+# lights and marks always come fresh from the level file: changing them needs no Blender run
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import types
+sys.modules.setdefault("bpy", types.ModuleType("bpy"))
+sys.modules.setdefault("bmesh", types.ModuleType("bmesh"))
+_mu = types.ModuleType("mathutils")
+_mu.Vector = _mu.Matrix = _mu.Euler = object
+sys.modules.setdefault("mathutils", _mu)
+_L = __import__("levels." + NAME.lower(), fromlist=["x"])
+R["lights"], R["marks"] = _L.LIGHTS, _L.MARKS
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "ServerStorage", "Levels", NAME)
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
@@ -70,7 +80,13 @@ def flush():
         block = bytearray()
 
 
+# Roblox's Brick has white joints that glow on dark painted walls inside; painted block walls are smooth concrete
+INSIDE = {"Brick": "Concrete"}
+
+
 def add(kind, name, mat, g):
+    if kind == "shell" and name != "Outside":
+        mat = INSIDE.get(mat, mat)
     global block
     for piece in split(g):
         e, c, s = encode(piece)
@@ -115,7 +131,7 @@ body += "\t-- piece, position, turn (degrees), solid\n" + rows("props", [(k, rb(
 body += "\t-- id, position of the foot, turn, width, height, leaf, needs\n" + rows("doors", [
     (d[0], rb((d[3], d[2], d[4]) if d[1] == "y" else (d[2], d[3], d[4])), 0 if d[1] == "y" else 90, d[5], d[6], d[7], d[8] or "") for d in R["doors"]])
 body += "\t-- kind, position, colour, range, brightness, group, flicker\n" + rows("lights", [(l[0], rb(l[1:4]), l[4], l[5], l[6], l[7], l[8]) for l in R["lights"]])
-body += "\t-- centre, size, material\n" + rows("solids", [(rb(c[:3]), (c[3], c[5], c[4]), c[8]) for c in R["colliders"]])
+body += "\t-- centre, size, material, slope (degrees, + = higher to the east)\n" + rows("solids", [(rb(c[:3]), (c[3], c[5], c[4]), c[8], c[7]) for c in R["colliders"]])
 body += "\tmarks = {\n" + "".join("\t\t%s = { %s, %s },\n" % (m[0], lua(rb(m[1:4])), lua(m[4])) for m in R["marks"]) + "\t},\n"
 body += "\t-- low corner, high corner\n\trooms = {\n" + "".join(
     "\t\t%s = { %s, %s },\n" % (n, lua((r[0], r[4], -r[3])), lua((r[2], r[4] + r[5], -r[1]))) for n, r in R["rooms"].items()) + "\t},\n}\n"

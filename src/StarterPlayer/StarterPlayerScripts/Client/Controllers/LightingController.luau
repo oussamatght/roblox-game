@@ -73,6 +73,14 @@ local function glowOf(id: string): Color3
 	return rgb(s.mist)
 end
 
+-- H2: the look of the chapter this player is in, or of the picture behind the main menu
+local function storyLook(): any
+	local p = Players.LocalPlayer
+	return Config.get("Chapters").look[p:GetAttribute("Chapter") or (if p:GetAttribute("MenuScene")
+		then "Station"
+		else "")]
+end
+
 function C:Init()
 	-- E15b realism (Config/Environment.look): reflections + bounce light, soft shadows, warm sun, sky, clouds, sun rays
 	local look = Config.get("Environment").look
@@ -118,6 +126,17 @@ function C:Start()
 	CollectionService:GetInstanceAddedSignal("NightLight"):Connect(function(p)
 		setLight(p, isNightLit)
 	end)
+	-- the server writes the clock every second; a chapter keeps its own night over it
+	local function keepNight()
+		local story = storyLook()
+		if story and math.abs(Lighting.ClockTime - story.clock) > 0.01 then
+			Lighting.ClockTime = story.clock
+		end
+	end
+	Lighting:GetPropertyChangedSignal("ClockTime"):Connect(keepNight)
+	for _, name in { "Chapter", "MenuScene" } do
+		player:GetAttributeChangedSignal(name):Connect(keepNight)
+	end
 	task.spawn(function()
 		while true do
 			local clock = Lighting.ClockTime
@@ -173,6 +192,16 @@ function C:Start()
 				)
 				Lighting.OutdoorAmbient = Lighting.Ambient
 			end
+			-- H2: a chapter's level has its own air and night (Config/Chapters.look)
+			local story = storyLook()
+			if story then
+				Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale =
+					story.diffuse, story.specular
+				atmosphere.Density, atmosphere.Haze, atmosphere.Color =
+					story.density, story.haze, rgb(story.fog)
+				Lighting.Brightness = story.brightness
+				Lighting.Ambient, Lighting.OutdoorAmbient = rgb(story.ambient), rgb(story.outdoor)
+			end
 			-- region grade: cross-fade towards the zone's tint/saturation so borders don't pop
 			local zcfg = zoneId and zoneId ~= "" and Config.get("Zones")[zoneId] or nil
 			local zt = zcfg and zcfg.tint
@@ -192,6 +221,9 @@ function C:Start()
 				e.Rate = snowing and (Workspace:GetAttribute("Blizzard") and 900 or 260) or 0
 			end
 			cc.Contrast = 0.08 + nightFactor * 0.08
+			if story then
+				cc.TintColor, cc.Saturation, cc.Contrast = rgb(story.tint), story.saturation, story.contrast
+			end
 			local nowNight = nightFactor > 0.5
 			if nowNight ~= isNightLit then
 				isNightLit = nowNight

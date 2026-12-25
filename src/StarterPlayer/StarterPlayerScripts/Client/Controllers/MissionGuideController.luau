@@ -389,7 +389,14 @@ function G:Start()
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		local driving = hum ~= nil and hum.SeatPart ~= nil
 		local m = mc.current()
-		if root and goal and not film and not driving and me:GetAttribute("Setting_guideTrail") ~= false then
+		if
+			root
+			and goal
+			and not film
+			and not driving
+			and not me:GetAttribute("Chapter") -- H2: a chapter has its own goal line
+			and me:GetAttribute("Setting_guideTrail") ~= false
+		then
 			local flat = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z).Magnitude
 			local floors = math.abs(goal.Y - root.Position.Y) > cfg.trail.climb
 			if flat > cfg.trail.hide and not (floors and flat < cfg.here) then

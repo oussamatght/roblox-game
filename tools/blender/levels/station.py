@@ -325,16 +325,18 @@ def light(kind, x, y, z, c, r, b, group, flicker=0):
 
 
 for x, y in ((-14, -18), (14, -18), (0, -30), (0, -6)):
-    light("point", x, y, 19, COLD, 34, 1.0, "grid")
+    light("point", x, y, 17, COLD, 38, .75, "grid")
 for y in (-34, 8):
-    light("point", -22.6, y, 8.9, WARM, 20, .8, "night", 1 if y == 8 else 0)
-light("point", 22.6, -14, 8.9, WARM, 20, .8, "night", 2)
+    light("point", -21.6, y, 8.9, WARM, 24, .75, "night", 1 if y == 8 else 0)
+light("point", 21.6, -14, 8.9, WARM, 24, .75, "night", 2)
+light("point", 0, -5, 7, WARM, 22, .8, "night")
 for x in (-34, -70):
     light("point", x, -20, 10.5, COLD, 26, .9, "grid", 1 if x == -70 else 0)
 light("point", -65, 12, 10.5, WARM, 24, .9, "night")
 light("point", -38, 13, 10.5, COLD, 26, .8, "grid")
 for x in (33, 76):
     light("point", x, -2.5, 10.5, COLD, 26, .8, "grid", 1 if x == 76 else 0)
+light("point", 58, -2.5, 9, WARM, 24, 1.1, "night", 1)
 light("point", 82, -2.5, 6, (240, 200, 160), 14, .8, "night", 2)
 light("point", 38.5, -25, 10.5, WARM, 34, 1.2, "night")
 light("point", 27, -33, 8.4, WARM, 16, .7, "night")
@@ -342,14 +344,15 @@ light("point", 62, -28, 10.5, COLD, 26, .7, "grid", 1)
 light("point", 39, 16, 10.5, COLD, 26, .8, "grid")
 light("point", 69, 10, 10.5, COLD, 26, .7, "night", 1)
 for x in (-12, 12):
-    light("point", x, 30, 10.5, (160, 210, 220), 26, .8, "night")
+    light("point", x, 30, 9.5, (160, 210, 220), 30, 1, "night")
 light("point", 69, 10, B + 9.5, COLD, 24, .7, "night", 2)
 light("point", 43, 13, B + 9.5, COLD, 24, .7, "grid")
 light("point", 32, -4, B + 9.5, WARM, 26, .8, "night", 1)
 light("point", 32, -28, B + 9.5, COLD, 26, .8, "grid")
 for x in (-30, -14, 2):
     light("point", x, -6, B + 9.5, COLD, 28, .9, "grid", 1 if x == -14 else 0)
-light("point", -59, 0, B + 9.5, COLD, 28, .9, "grid")
+light("point", -59, 0, B + 9.5, COLD, 34, 1.2, "grid")
+light("point", -59, 14, B + 8, WARM, 26, 1.2, "night", 1)
 for p in PROPS:
     if p[0] == "lamp_red":
         import math
@@ -359,8 +362,10 @@ for ax, c, at, sill, w, h in WINDOWS:
     if ax == "y" and c < 0 and abs(at) in (17, 58, 34, 45, 60) or ax == "x" and at == 12:
         light("moon", at if ax == "y" else c - 3, c - 3 if ax == "y" else at, sill + 9, MOON, 34, 2.2, "night")
 for x in (-60, -20, 20, 60):
-    light("point", x, -61, 15.6, (255, 206, 140), 34, 1.0, "night", 1 if x == 20 else 0)
+    light("point", x, -61, 15.2, (255, 196, 124), 52, 4.6, "night", 1 if x == 20 else 0)
 light("spot", 14, -70, 3, (230, 230, 210), 40, 2, "night", 2)
+light("point", 0, -46.4, 10.5, (255, 190, 118), 30, 3.2, "night", 0)  # over the entrance
+light("point", 14, -58, 8, (70, 110, 255), 34, 3.4, "night", 2)  # what is left of the patrol car's blue light
 
 # markers: name, x, y, z, facing (degrees, 0 = north)
 MARKS = [

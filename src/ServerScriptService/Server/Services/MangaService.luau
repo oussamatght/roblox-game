@@ -29,7 +29,10 @@ end
 
 function MangaService:Start()
 	local cfg = Config.get("Manga")
-	playerSvc.Ready:Connect(function(p: Player)
+	playerSvc.Ready:Connect(function(p: Player, prof: any)
+		if not prof.slot.created then
+			return -- H3: an empty slot
+		end
 		show({ p }, cfg.first)
 	end)
 	missions.Completed:Connect(function(id: string, players: { Player })

@@ -16,6 +16,7 @@ local OpenGround = require(script.Parent.Parent.Lib.OpenGround)
 local log = Logger.new("Admin")
 local Admin = {}
 Admin.Deps = {
+	"ChapterService",
 	"SiegeService",
 	"RuinService",
 	"HumanService",
@@ -1002,6 +1003,50 @@ commands.cs = function(p, id, subject)
 		Net.fire(p, "Cutscene", id)
 	end
 	return "playing " .. id
+end
+-- H2: chapter state | start | new | leave | next (sets the flag of the next goal) | go <mark> | flag <flag>
+commands.chapter = function(p, what, arg)
+	local ch = svc.ChapterService
+	if what == "leave" then
+		return tostring(ch.leave(p))
+	elseif what == "go" then
+		return tostring(ch.go(p, arg or "Start"))
+	elseif what == "flag" then
+		return tostring(ch.setFlag(p, arg or ""))
+	elseif what == "state" then
+		local s = ch.sessionOf(p)
+		if not s then
+			return "no story"
+		end
+		local list, docs, loot = {}, 0, 0
+		for k in s.state.flags do
+			table.insert(list, k)
+		end
+		for _ in s.state.docs do
+			docs += 1
+		end
+		for _ in s.state.loot do
+			loot += 1
+		end
+		table.sort(list)
+		return string.format(
+			"%s | docs %d loot %d safe %s",
+			table.concat(list, " "),
+			docs,
+			loot,
+			tostring(s.state.safe)
+		)
+	elseif what == "next" then
+		local s = ch.sessionOf(p)
+		local goal = s and require(Shared.Logic.Chapter).goal(s.def, s.state)
+		if not goal then
+			return "?"
+		end
+		ch.go(p, goal.mark)
+		return goal.id .. " " .. tostring(ch.setFlag(p, goal.flag))
+	end
+	local ok, why = ch.start(p, arg or "Station", what == "new")
+	return if ok then "ok" else tostring(why)
 end
 commands.heal = function(p)
 	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")

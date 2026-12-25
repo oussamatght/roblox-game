@@ -233,6 +233,9 @@ function Story:Start()
 	local story = Config.get("Story")
 	playerSvc.Ready:Connect(function(p: Player, prof: any)
 		prof.story.seen = prof.story.seen or {}
+		if not prof.slot.created then
+			return -- H3: an empty slot; the story starts when the player begins one (SaveService)
+		end
 		if not prof.story.seen.intro then
 			prof.story.seen.intro = true
 			Net.fire(p, "Cutscene", "intro")

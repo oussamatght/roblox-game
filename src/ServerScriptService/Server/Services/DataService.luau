@@ -14,6 +14,7 @@ local Config = require(Shared.Config)
 local ProfileSchema = require(Shared.Logic.ProfileSchema)
 local Table = require(Shared.Util.Table)
 local ProfileStore = require(script.Parent.Parent.Lib.ProfileStore)
+local Slots = require(Shared.Logic.SaveSlots)
 
 local log = Logger.new("DataService")
 local Data = {}
@@ -28,10 +29,27 @@ local store: any = nil
 -- E64: players in test mode (FreeTestService): their real progress as it was. Only this copy is ever saved.
 local real: { [Player]: any } = {}
 
+-- H3: the slot each player plays in, since when (for the time played), and the slots of temporary players
+local slots: { [Player]: number } = {}
+local since: { [Player]: number } = {}
+local switching: { [Player]: boolean } = {}
+local vault: { [number]: { [number]: any } } = {}
+
 local saveSoonAt: { [Player]: number } = {} -- E39 Data.saveSoon: when the pending save runs
+
+-- H3: writes the time played into the save
+local function stamp(player: Player, profile: any)
+	local now = os.clock()
+	if type(profile.slot) == "table" then
+		profile.slot.time = (profile.slot.time or 0) + (now - (since[player] or now))
+		profile.slot.saved = os.time()
+	end
+	since[player] = now
+end
 
 -- what gets written for this player: the live profile, or in test mode the untouched copy (settings are kept)
 local function toSave(player: Player, profile: any): any
+	stamp(player, profile)
 	local copy = real[player]
 	if copy then
 		copy.settings = Table.deepClone(profile.settings)
@@ -41,7 +59,7 @@ local function toSave(player: Player, profile: any): any
 end
 
 local function key(p: Player): string
-	return "u_" .. p.UserId
+	return Slots.key(p.UserId, slots[p] or 1)
 end
 
 -- Phase E13: the player-visible "progress not saving" flag. The attribute replicates; the HUD shows a badge while
@@ -134,7 +152,12 @@ end
 local function onJoin(player: Player)
 	local profile, reason
 	if store then
+		-- H3: the slot played last
+		local last = store:pointer(Slots.pointer(player.UserId))
+		slots[player] = if Slots.valid(Config.get("SaveSlots"), last) then last else 1
 		profile, reason = store:load(key(player))
+	else
+		slots[player] = 1
 	end
 	if not player.Parent then
 		-- left while loading: release the lock we may have just taken
@@ -150,7 +173,126 @@ local function onJoin(player: Player)
 		flagUnsaved(player, reason or "nostore")
 	end
 	profiles[player] = profile
+	since[player] = os.clock()
 	Data.Loaded:Fire(player, profile, temporary[player] == true)
+end
+
+-- H3 save slots -------------------------------------------------------------------------------------------------------
+function Data.slotOf(player: Player): number
+	return slots[player] or 1
+end
+
+-- the save in a slot as it is now: the live profile, or what is stored. nil = nothing there. Never changes anything.
+function Data.peek(player: Player, slot: number): (any?, string?)
+	if slot == Data.slotOf(player) then
+		return Data.saved(player), nil
+	end
+	if temporary[player] or not store then
+		local mine = vault[player.UserId]
+		return mine and mine[slot], nil
+	end
+	return store:peek(Slots.key(player.UserId, slot))
+end
+
+-- attributes the services set from a profile and only ever add
+local STALE = { "^Base_", "^Skill_", "^Ending$", "^TestMode$" }
+
+-- Puts the player into another slot (make = nil), or begins a new story there (make returns the fresh profile).
+-- The other save is loaded and locked before the current one is let go, so a failure leaves everything as it was.
+function Data.switch(player: Player, slot: number, make: (() -> any)?): (boolean, string?)
+	local old, from = profiles[player], Data.slotOf(player)
+	if not old or switching[player] then
+		return false, "busy"
+	end
+	if slot == from and not make then
+		return true, nil
+	end
+	switching[player] = true
+	local temp = temporary[player] == true or store == nil
+	local fresh: any, why: string? = nil, nil
+	if slot ~= from then
+		if temp then
+			local mine = vault[player.UserId] or {}
+			fresh = mine[slot] or ProfileSchema.default()
+		else
+			fresh, why = store:load(Slots.key(player.UserId, slot))
+		end
+	else
+		fresh = old
+	end
+	if not fresh or not player.Parent or profiles[player] ~= old then
+		switching[player] = nil
+		if fresh and slot ~= from and not temp then
+			store:save(Slots.key(player.UserId, slot), fresh, true)
+		end
+		return false, why or "busy"
+	end
+	if make then
+		fresh = make()
+	end
+	-- everybody lets go of the old save first (a running story writes its state)
+	Data.Unloading:Fire(player)
+	if slot ~= from then
+		local keep = toSave(player, old)
+		if temp then
+			vault[player.UserId] = vault[player.UserId] or {}
+			vault[player.UserId][from] = Table.deepClone(keep)
+		else
+			local ok, bad, info = store:save(Slots.key(player.UserId, from), keep, true)
+			report(player, ok, bad, info, true)
+			if not ok then
+				-- nothing may be lost: stay in the old save
+				store:save(Slots.key(player.UserId, slot), fresh, true)
+				switching[player] = nil
+				Data.Loaded:Forget(player)
+				Data.Loaded:Fire(player, old, false)
+				return false, "datastore"
+			end
+		end
+	end
+	Data.Loaded:Forget(player)
+	real[player] = nil
+	for name in player:GetAttributes() do
+		for _, pattern in STALE do
+			if string.find(name, pattern) then
+				player:SetAttribute(name, nil)
+			end
+		end
+	end
+	if not player.Parent then
+		-- left meanwhile: onLeave has saved the old one, let go of the new one
+		if not temp and slot ~= from then
+			store:save(Slots.key(player.UserId, slot), fresh, true)
+		end
+		switching[player] = nil
+		return false, "left"
+	end
+	slots[player], profiles[player], since[player] = slot, fresh, os.clock()
+	switching[player] = nil
+	Data.Loaded:Fire(player, fresh, temp)
+	if not temp then
+		task.spawn(function()
+			store:pointer(Slots.pointer(player.UserId), slot)
+		end)
+	end
+	Data.saveSoon(player)
+	log:info("%s plays in slot %d", player.Name, slot)
+	return true, nil
+end
+
+-- empties a slot that is not being played
+function Data.erase(player: Player, slot: number): (boolean, string?)
+	if slot == Data.slotOf(player) then
+		return false, "current"
+	end
+	if temporary[player] or not store then
+		local mine = vault[player.UserId]
+		if mine then
+			mine[slot] = nil
+		end
+		return true, nil
+	end
+	return store:erase(Slots.key(player.UserId, slot))
 end
 
 local function onLeave(player: Player)
@@ -168,6 +310,8 @@ local function onLeave(player: Player)
 	end
 	real[player] = nil
 	temporary[player] = nil
+	slots[player], since[player], switching[player] = nil, nil, nil
+	vault[player.UserId] = nil
 end
 
 function Data.saveAll(release: boolean)

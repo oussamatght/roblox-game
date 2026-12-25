@@ -64,6 +64,14 @@ function Cam.kick(pitchDeg: number, yawDeg: number)
 	lastKick = os.clock()
 end
 
+-- H2: turns the view to a direction in the world (a chapter puts the player somewhere)
+function Cam.face(dir: Vector3)
+	if dir.Magnitude > 0.01 then
+		local d = dir.Unit
+		yaw, pitch = math.atan2(-d.X, -d.Z), math.asin(math.clamp(d.Y, -1, 1))
+	end
+end
+
 function Cam.nudge(yawDelta: number, pitchDelta: number)
 	yaw += yawDelta
 	pitch += pitchDelta
@@ -183,6 +191,14 @@ end
 
 function Cam:Start()
 	local player = Players.LocalPlayer
+	if RunService:IsStudio() then -- play tests look at things through this
+		player:GetAttributeChangedSignal("TestLook"):Connect(function()
+			local v = player:GetAttribute("TestLook")
+			if typeof(v) == "Vector3" then
+				Cam.face(v)
+			end
+		end)
+	end
 	local characterTransparency: { [BasePart]: number } = {}
 	local firstPersonHidden = false
 	local hiddenCharacter: Model? = nil

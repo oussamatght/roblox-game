@@ -37,6 +37,7 @@ return {
 			halvorsen = { sex = "m", pitch = -3, speed = 0.92 },
 			lena = { sex = "f", pitch = 2, speed = 0.9 },
 			survivor = { sex = "m", pitch = 1, speed = 1.1 },
+			ines = { sex = "f", pitch = -0.5, speed = 0.92 }, -- H2: the dispatcher of Greywood
 			medic = { sex = "f", pitch = 0.5, speed = 1.05 },
 			-- the thing that talks at every horror gate
 			devil = { sex = "m", pitch = -11, speed = 0.78 },

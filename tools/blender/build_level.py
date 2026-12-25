@@ -256,7 +256,7 @@ shells["Reveals"] = reveals().to_object("Room_Reveals", shell_c)
 ramp(56.2, 82.3, 18.2, 27.2, L.B, 0)
 solid(56, 17.6, -4, 82.4, 18, 3.4)
 shells["Outside"] = outside().to_object("Room_Outside", shell_c)
-used = sorted({p[0] for p in L.PROPS} | {d[7] for d in L.DOORS} | {"window", "planks"})
+used = sorted({p[0] for p in L.PROPS} | {d[7] for d in L.DOORS} | {"window", "planks"} | {k for k in KIT if k.startswith(("item_", "riot_"))})
 kit = {}
 for k in used:
     kit[k] = KIT[k]().to_object("Kit_" + k, kit_c)

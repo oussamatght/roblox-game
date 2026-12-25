@@ -26,6 +26,9 @@ local AIR: { [string]: any } = {
 local PLANT: { [string]: { len: number, trunk: number? } } = {
 	Cherry = { len = 13, trunk = 0.8 },
 	Willow = { len = 14, trunk = 1 },
+	Pine = { len = 15, trunk = 0.7 },
+	DeadOak = { len = 15, trunk = 0.7 },
+	DeadBirch = { len = 10, trunk = 0.6 },
 	Shrooms = { len = 4.2 },
 	Flowers = { len = 5 },
 	Ferns = { len = 5 },
@@ -40,6 +43,10 @@ local function crystals(m: Instance, at: Vector3, color: Color3, yaw: number, bi
 		big,
 		Vector3.new(color.R / 0.78, color.G / 0.6, color.B / 0.95)
 	)
+end
+
+function W.knows(kind: string): boolean
+	return kind == "Crystals" or PLANT[kind] ~= nil
 end
 
 -- one plant; meshes are cheap, a trunk is an invisible post

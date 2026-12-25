@@ -947,3 +947,130 @@ def tape():
             m.face([(p[0], p[1], p[2]), (q[0], q[1], q[2]), (q[0], q[1], q[2] + .3), (p[0], p[1], p[2] + .3)], c, P)
             m.face([(p[0], p[1] + .02, p[2] + .3), (q[0], q[1] + .02, q[2] + .3), (q[0], q[1] + .02, q[2]), (p[0], p[1] + .02, p[2])], c, P)
     return m
+
+
+# things to take -------------------------------------------------------------------------------------------------------
+@kit
+def item_paper():
+    m = Mesh(70)
+    m.push(0, 0, .01, rz=14)
+    m.box(0, 0, 0, .72, .96, .015, PAPER, P)
+    for i in range(8):
+        m.box(-.05 + (i % 3) * .02, .32 - i * .085, .016, .5 - (i % 3) * .07, .018, .003, col(60, 58, 54), P)
+    m.pop()
+    m.push(.12, -.08, .0, rz=-9)
+    m.box(0, 0, 0, .72, .96, .012, tuple(q * .9 for q in PAPER), P)
+    m.pop()
+    return m
+
+
+@kit
+def item_fuse2():
+    m = Mesh(71)
+    m.cyl(-.55, 0, .2, .2, 1.1, col(206, 200, 184), P, n=16, axis="x")
+    for x in (-.72, .42):
+        m.cyl(x, 0, .2, .235, .3, BRASS, M, n=16, axis="x")
+    for x in (-.95, .72):
+        m.box(x, 0, .17, .3, .1, .06, BRASS, M)
+    m.box(0, 0, .39, .6, .16, .015, RED, P)
+    return m
+
+
+@kit
+def item_armorykey():
+    m = Mesh(72)
+    ring = [(math.cos(a / 14 * math.tau) * .22, math.sin(a / 14 * math.tau) * .22, .06) for a in range(15)]
+    m.tube(ring, .025, STEEL, M)
+    for i, a in enumerate((-30, 5, 48)):
+        m.push(.22, 0, .03 + i * .02, rz=a)
+        m.cyl(0, 0, .02, .035, .52, BRASS if i == 1 else STEEL, M, n=8, axis="x")
+        m.box(.46, -.07, 0, .1, .12, .04, BRASS if i == 1 else STEEL, M)
+        m.pop()
+    m.box(-.36, .05, .01, .42, .26, .05, RED, P, .02)
+    return m
+
+
+@kit
+def item_shotgun():
+    """fictional pump gun lying on its side, 3.6 long"""
+    m = Mesh(73)
+    m.cyl(-.3, .1, .12, .055, 2.2, IRON, M, n=12, axis="x")
+    m.cyl(-.3, -.03, .12, .05, 1.7, IRON, M, n=12, axis="x")
+    m.box(.65, -.03, .02, .7, .22, .2, WALNUT, W, .04)
+    m.box(-.62, .03, .03, .72, .3, .18, IRON, M, .03)
+    m.push(-.95, 0, .03, rz=9)
+    m.box(-.72, -.08, 0, 1.3, .32, .17, WALNUT, W, .05)
+    m.box(-1.4, -.09, 0, .08, .36, .18, BLACK, P)
+    m.pop()
+    return m
+
+
+@kit
+def item_med():
+    m = Mesh(74)
+    m.box(0, 0, 0, .95, .62, .42, col(196, 200, 192), P, .06)
+    m.box(0, -.315, .13, .34, .01, .1, RED, P)
+    m.box(0, -.315, .02 + .06, .1, .01, .22, RED, P)
+    m.box(0, 0, .42, .3, .08, .07, IRON, M)
+    m.cyl(.7, .1, 0, .2, .26, BONE, F, n=14)
+    return m
+
+
+@kit
+def item_ammo():
+    m = Mesh(75)
+    m.box(0, 0, 0, .8, .5, .4, OLIVE, M, .03)
+    m.box(0, -.26, .12, .5, .01, .16, col(206, 190, 120), P)
+    for i in range(5):
+        m.cyl(.62 + (i % 2) * .14, -.2 + i * .11, 0, .045, .2, BRASS, M, n=8)
+    return m
+
+
+@kit
+def riot_shield():
+    """held in front of the body, the outside looks to +Y; origin = the grip in the middle"""
+    m = Mesh(76)
+    n = 7
+    for i in range(n):
+        a = (i - (n - 1) / 2) * 7
+        m.push(math.sin(math.radians(a)) * 5.2, math.cos(math.radians(a)) * 5.2 - 5.2, 0, rz=-a)
+        shade = (.92, 1.06, .97, 1.0, 1.08, .94, 1.02)[i]
+        m.box(0, 0, -2.5, .66, .13, 3.35, tuple(q * shade for q in col(58, 64, 72)), M)
+        m.box(0, 0, 1.55, .66, .13, .85, tuple(q * shade for q in col(58, 64, 72)), M)
+        m.box(0, 0, .85, .66, .07, .7, col(120, 140, 146), "Glass")
+        m.box(0, .02, -2.62, .68, .2, .16, BLACK, P)
+        m.box(0, .02, 2.36, .68, .2, .16, BLACK, P)
+        m.pop()
+    for x in (-2.2, 2.2):
+        m.push(x, -.45, 0, rz=-x * 11)
+        m.box(0, 0, -2.6, .16, .2, 5.1, BLACK, P)
+        m.pop()
+    # dents, dried stains and days scratched into the paint
+    for i in range(9):
+        m.push(m.rng.uniform(-1.6, 1.6), .075 - m.rng.uniform(0, .12), m.rng.uniform(-2.2, .4), rx=-90)
+        m.cyl(0, 0, 0, m.rng.uniform(.08, .2), .03, col(38, 40, 44), M, n=8)
+        m.pop()
+    for i in range(11):
+        m.box(-1.1 + i * .17, .09, -.55, .035, .02, .5, col(176, 178, 180), M)
+    for i in range(6):
+        m.box(m.rng.uniform(-1, 1), .085, m.rng.uniform(-2, -1), .1, .02, m.rng.uniform(.4, 1.1), col(66, 18, 16), P)
+    m.tube([(-.5, -.35, 0), (0, -.6, 0), (.5, -.35, 0)], .07, IRON, M)
+    return m
+
+
+@kit
+def riot_helmet():
+    """sits on a head 1.2 wide; the visor looks to +Y"""
+    m = Mesh(77)
+    m.lathe(0, 0, [(.98, -.35), (1.02, 0), (.98, .4), (.8, .8), (.45, 1.04), (0, 1.12)], col(40, 46, 58), P, n=20)
+    for i in range(7):
+        a = -54 + i * 18
+        m.push(math.sin(math.radians(a)) * 1.07, math.cos(math.radians(a)) * 1.07, -.62, rz=-a)
+        m.box(0, 0, 0, .36, .05, .92, col(96, 110, 116), "Glass")
+        m.box(0, .01, .9, .37, .08, .1, BLACK, P)
+        m.pop()
+    m.box(.2, 1.12, -.3, .02, .02, .5, col(200, 204, 206), P)
+    m.box(-.15, 1.12, -.1, .02, .02, .35, col(200, 204, 206), P)
+    m.cyl(-1.02, 0, .15, .17, .14, IRON, M, n=12, axis="x")
+    m.cyl(.92, 0, .15, .17, .14, IRON, M, n=12, axis="x")
+    return m

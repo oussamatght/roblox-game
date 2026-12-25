@@ -205,7 +205,7 @@ local function expand(def: any, ctx: Ctx, depth: number?): { Shot }
 				fx = fx,
 				actors = actors,
 				fall = shot.fall == true,
-				clamp = true,
+				clamp = shot.free ~= true, -- free: a chapter's camera in the open, looking at a wall on purpose
 			})
 		elseif shot.showcase then
 			local sc = Config.get("Story").showcase
@@ -892,6 +892,11 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 		for j = index + 1, #shots do
 			if not shots[j].card then
 				streamAround(shots[j].to)
+				-- behind a title card the camera already stands where the next shot begins: the engine needs a few
+				-- seconds to light a place it has not shown yet
+				if (shot.card or shot.page) and cam and not shots[j].page then
+					cam.CFrame = CFrame.lookAt(shots[j].from, shots[j].look)
+				end
 				break
 			end
 		end

@@ -3,6 +3,8 @@
 local Table = require(script.Parent.Parent.Util.Table)
 local Config = require(script.Parent.Parent.Config)
 
+local Slots = require(script.Parent.SaveSlots)
+
 local S = {}
 S.CURRENT_VERSION = 1
 
@@ -64,6 +66,8 @@ function S.default(): any
 			folk = {}, -- E72: survivors { ["w<world>"] = { s = step, h = infected put down } } (Logic/Folk)
 			animals = {}, -- E71: animals tamed { [kind] = true }
 			mount = "", -- E71: the animal ridden last
+			chapters = {}, -- H2: story chapters { [chapterId] = state } (Logic/Chapter)
+			paid = {}, -- H2: chapter rewards taken { [chapterId] = true, ["guest_" .. chapterId] = true }
 			frontiers = {}, -- E67: frontiers held { ["FR<world>"] = true }
 			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
 			lairs = {}, -- E44: mini-boss lairs cleared at least once { [lairId] = true }
@@ -79,6 +83,8 @@ function S.default(): any
 		outposts = {},
 		storage = {}, -- Phase E3 warehouse: { [itemId] = count }
 		cosmetic = { helmet = "", vest = "" }, -- Phase E3 equipped operator gear
+		-- H3: this save slot (Logic/SaveSlots). created = a story was begun here; time = seconds played
+		slot = { created = false, difficulty = "Normal", time = 0, saved = 0 },
 		supplies = { have = {}, left = {} }, -- E41 vehicle supply crates: count per crate id, rest in the opened one
 		checkpoint = { world = 0, x = 0, y = 0, z = 0 }, -- E42: the last world checkpoint used (world 0 = none)
 		vehiclePaint = {}, -- Phase E5: { [vehicleId] = { owned = { [paintId] = true }, current = paintId } }
@@ -106,6 +112,9 @@ function S.migrate(data: any): any
 			m(data)
 		end
 		data.version = v
+	end
+	if type(data.slot) ~= "table" then
+		data.slot = { created = Slots.used(data) } -- H3: saves from before the slots
 	end
 	Table.reconcile(data, S.default())
 	return data

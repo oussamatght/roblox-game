@@ -231,6 +231,7 @@ function Spawner:Start()
 						not z.extra.siegeGoal
 						and not z.extra.nemesis -- E59: NemesisService takes it away itself
 						and not z.extra.trial
+						and not z.extra.chapter -- H2: belongs to a story (ChapterService)
 						and not z.extra.flee
 						and cull.tiers[z.cfg.tier]
 					then

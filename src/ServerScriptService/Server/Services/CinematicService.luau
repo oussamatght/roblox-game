@@ -135,6 +135,7 @@ local function calm(p: Player): boolean
 		or p:GetAttribute("VehicleRole")
 		or p:GetAttribute("Downed")
 		or p:GetAttribute("HorrorSite")
+		or p:GetAttribute("Chapter")
 	then
 		return false
 	end

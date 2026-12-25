@@ -365,6 +365,7 @@ function Checkpoint.travel(player: Player, id: string): (boolean, string?)
 		or player:GetAttribute("Carrying")
 		or player:GetAttribute("Trial")
 		or player:GetAttribute("HorrorSite")
+		or player:GetAttribute("Chapter")
 	then
 		return false, "busy"
 	end

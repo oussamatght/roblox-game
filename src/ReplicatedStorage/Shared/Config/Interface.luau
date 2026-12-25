@@ -86,7 +86,19 @@ return {
 			orbitSpeed = 0.05, -- radians per second
 			lookHeight = 8,
 			-- buttons, top to bottom; "deploy" closes the menu, the rest open a screen over it
-			buttons = { "deploy", "Party", "Guide", "Operator", "Missions", "Settings", "Codex" }, -- E33: Party = multiplayer lobby
+			-- H4: deploy = Continue; the other old buttons live in Extras
+			buttons = { "deploy", "NewGame", "LoadGame", "JoinFriend", "Party", "Settings", "Extras" }, -- E33: Party = lobby
+			-- the picture behind the menu, studs from the middle of the police station (x east, y up, z south)
+			scene = {
+				enabled = true,
+				seconds = 46,
+				lightning = 13, -- seconds between two far flashes
+				from = { -30, 4, 88 },
+				to = { -6, 5, 76 },
+				look = { -4, 10, 40 },
+				look2 = { -14, 8, 40 },
+				fov = 62,
+			},
 			languages = { "en", "ar", "fr" },
 			-- E45: a viewport shorter than this (phones in landscape) keeps the menu under Roblox's top bar and puts
 			-- the buttons after Deploy two per row

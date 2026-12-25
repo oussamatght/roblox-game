@@ -24,7 +24,8 @@ Death.Deps = {
 	"AntiExploitService",
 	"VitalsService",
 }
-Death.LazyDeps = { "CheckpointService" } -- E42: respawn at the world checkpoint
+-- E42: respawn at the world checkpoint; H2: inside the story chapter
+Death.LazyDeps = { "CheckpointService", "ChapterService" }
 Death.Died = Signal.new() -- (player, report)
 
 local data, economy, inv, shelter, anti, vitals: any
@@ -133,7 +134,8 @@ local function onDied(player: Player, pos: Vector3?)
 		end
 	end
 	local dropped = (mode.dropItems and pos) and dropCache(player, pos :: Vector3) or 0
-	local at = Coop.respawnPoint(mode, pos, shelter.securedSpots())
+	local story = services.ChapterService
+	local at = (story and story.respawnAt(player)) or Coop.respawnPoint(mode, pos, shelter.securedSpots())
 	local cps = services.CheckpointService
 	if not at and cps then
 		at = cps.respawnAt(player, pos) -- E42: died in the world of your checkpoint: back at the flag

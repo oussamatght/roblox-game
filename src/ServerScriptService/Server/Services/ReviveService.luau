@@ -57,7 +57,9 @@ local function others(player: Player): boolean
 		return true
 	end
 	for _, p in Players:GetPlayers() do
-		if p ~= player and up(p) then
+		-- H2: only somebody in the same story (or outside like you) can come and help
+		local near = p:GetAttribute("ChapterHost") == player:GetAttribute("ChapterHost")
+		if p ~= player and near and up(p) then
 			return true
 		end
 	end

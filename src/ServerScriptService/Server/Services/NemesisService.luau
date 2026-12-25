@@ -76,7 +76,14 @@ end
 local function reachable(p: Player): BasePart?
 	local root = rootOf(p)
 	local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-	if not root or not hum or hum.Health <= 0 or p:GetAttribute("Downed") or p:GetAttribute("HorrorSite") then
+	if
+		not root
+		or not hum
+		or hum.Health <= 0
+		or p:GetAttribute("Downed")
+		or p:GetAttribute("HorrorSite")
+		or p:GetAttribute("Chapter")
+	then
 		return nil
 	end
 	if root.Position.Y < -40 or zones.playerInSafeZone(p) then

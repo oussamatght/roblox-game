@@ -14,6 +14,8 @@ local Signal = require(Shared.Util.Signal)
 local Config = require(Shared.Config)
 
 local UI = {}
+-- H4: these screens show their name in the top line
+local TITLED = { NewGame = true, LoadGame = true, JoinFriend = true, Extras = true }
 UI.Deps = { "CameraController", "InputController" }
 UI.Opened = Signal.new()
 UI.Closed = Signal.new()
@@ -99,6 +101,9 @@ function UI.open(name: string, args: any?)
 		Size = UDim2.fromOffset(100, 34),
 		ZIndex = 5,
 	})
+	if TITLED[name] then
+		C.heading(panel, Loc.t("pause.open." .. name), { Size = UDim2.new(1, -130, 0, 34) })
+	end
 	local body = C.frame(panel, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 1, -44) })
 	current = { name = name, args = args, frame = shade }
 	camera.setUiOpen(true)

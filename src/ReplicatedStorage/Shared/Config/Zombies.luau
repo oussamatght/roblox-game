@@ -519,6 +519,16 @@ do
 end
 -- Phase E48: the horror places' bosses and fiends (Config/Horror)
 require(script.Parent.Parent.Logic.Horror).creatures(require(script.Parent.Horror).data, data)
+-- Phase H2: creatures of the story chapters (Config/Chapters)
+for id, c in require(script.Parent.Chapters).creatures do
+	local e = table.clone(data[c.like])
+	for key, v in c :: any do
+		if key ~= "like" then
+			e[key] = v
+		end
+	end
+	data[id] = e
+end
 -- Phase E49: the armoured giants that need a tank (Config/Siege)
 require(script.Parent.Parent.Logic.Siege).creatures(require(script.Parent.Siege).data, data)
 -- Phase E20: the 160 creatures and 12 new bosses of the 20 worlds (Config/Ecosystems)

@@ -2142,6 +2142,11 @@ do
 	end
 end
 
+-- Phase H2: the films of the story chapters (Config/Chapters)
+for id, film in require(script.Parent.Chapters).films do
+	data.cutscenes[id] = film
+end
+
 return {
 	schema = {
 		chapters = "table",

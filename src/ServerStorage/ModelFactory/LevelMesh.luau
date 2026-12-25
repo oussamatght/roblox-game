@@ -169,7 +169,7 @@ function L.build(level: Level, at: CFrame, parent: Instance)
 	local shell = Instance.new("Folder")
 	shell.Name = "Shell"
 	for _, s in level.shell do
-		local p = s.piece.part
+		local p = s.piece.part:Clone() -- the same level can stand more than once
 		p.Name = s.name
 		p.CFrame = at * CFrame.new(s.piece.center)
 		p.Parent = shell

@@ -130,4 +130,49 @@ function ProfileStore:save(key: string, data: any, release: boolean): (boolean, 
 	return true, nil, info
 end
 
+-- H3: reads a record without taking the lock and without writing. Returns data | nil, reason ("datastore").
+function ProfileStore:peek(key: string): (any?, string?)
+	local found: any = nil
+	local ok = self:_update(key, function(old)
+		found = old and old.data
+		return nil
+	end)
+	if not ok then
+		return nil, "datastore"
+	end
+	return found, nil
+end
+
+-- H3: a small value next to the profiles (which slot was used last). set = nil only reads.
+function ProfileStore:pointer(key: string, set: number?): number?
+	local value: number? = nil
+	self:_update(key, function(old)
+		value = old and tonumber(old.last)
+		if set == nil or set == value then
+			return nil
+		end
+		value = set
+		return { last = set }
+	end)
+	return value
+end
+
+-- H3: empties a record that this server holds or nobody holds. The old data stays in `was` until something new is saved.
+function ProfileStore:erase(key: string): (boolean, string?)
+	local job, now, lockFor = self._job, self._now, self._lock
+	local free = true
+	local ok = self:_update(key, function(old)
+		free = true
+		if old and old.lock and old.lock.job ~= job and now() - old.lock.t < lockFor then
+			free = false
+			return nil
+		end
+		return { was = old and old.data }
+	end)
+	if not ok then
+		return false, "datastore"
+	end
+	return free, if free then nil else "locked"
+end
+
 return ProfileStore

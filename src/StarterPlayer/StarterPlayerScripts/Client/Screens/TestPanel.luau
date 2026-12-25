@@ -383,6 +383,37 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase H2: the story chapters: start, jump to the next goal, places inside
+			label = Loc.t("test.tab.story"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.storyHint"), 1)
+				for i, def in Config.get("Chapters").list do
+					heading(list, Loc.t("ch." .. def.id .. ".card"), i * 10)
+					local g = grid(list, i * 10 + 1, 220)
+					local rows = {
+						{ "test.story.start", "start", def.id },
+						{ "test.story.new", "new", def.id },
+						{ "test.story.next", "next" },
+						{ "test.story.leave", "leave" },
+					}
+					for j, r in rows do
+						button(g, Loc.t(r[1]), j, function()
+							admin("chapter", r[2], r[3])
+							ctx.close()
+						end, if j == 1 then Theme.Color.Amber else nil)
+					end
+					local places = grid(list, i * 10 + 2, 150)
+					for j, goal in def.goals do
+						button(places, tostring(j) .. " · " .. goal.mark, j, function()
+							admin("chapter", "go", goal.mark)
+							ctx.close()
+						end)
+					end
+				end
+			end,
+		},
+		{
 			-- Phase E20: the 20 ecosystems
 			label = Loc.t("test.tab.eco"),
 			build = function(content: Frame)

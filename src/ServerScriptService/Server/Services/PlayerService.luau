@@ -39,6 +39,11 @@ function PlayerService:Start()
 		)
 		check(player)
 	end)
+	-- H3: another save slot is about to be loaded: everybody hears of the player again
+	data.Unloading:Connect(function(player)
+		profileReady[player] = nil
+		PlayerService.Ready:Forget(player)
+	end)
 	Net.on("ClientReady", function(player)
 		clientReady[player] = true
 		check(player)

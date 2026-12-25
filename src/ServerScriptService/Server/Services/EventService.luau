@@ -265,7 +265,9 @@ local function finish()
 				economy.add(p, "credits", ev.def.reward.credits, "event:" .. ev.id)
 			end
 			progression.addXp(p, ev.def.reward.xp, "event")
-			Net.fire(p, "Notify", "ev.ended", { credits = ev.def.reward.credits })
+			if not p:GetAttribute("Chapter") then -- H2: nothing from the worlds outside while a story is played
+				Net.fire(p, "Notify", "ev.ended", { credits = ev.def.reward.credits })
+			end
 		end
 	end
 	Net.fireAll("EventState", nil)
