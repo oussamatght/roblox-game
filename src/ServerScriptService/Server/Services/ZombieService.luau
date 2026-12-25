@@ -13,6 +13,7 @@ local Logger = require(Shared.Util.Logger)
 local Factory = require(ServerStorage.ModelFactory.Zombies)
 local Ecosystem = require(Shared.Logic.Ecosystem)
 local ZoneLogic = require(Shared.Logic.Zones)
+local Frontiers = require(Shared.Logic.Frontiers)
 local Wounds = require(Shared.Logic.Wounds)
 local Pose = require(Shared.Logic.CreaturePose)
 local Net = require(Shared.Net.Server)
@@ -190,6 +191,7 @@ end
 function Zs.worldAt(pos: Vector3): number?
 	local zones, eco = Config.get("Zones"), Config.get("Ecosystems")
 	local id = ZoneLogic.zoneAt(zones, pos.X, pos.Z)
+		or Frontiers.homeAt(Config.get("Frontiers"), pos.X, pos.Z) -- E67
 	if id then
 		return Ecosystem.worldOfZone(eco, id)
 	end
@@ -304,6 +306,7 @@ function Zs.spawn(typeId: string, position: Vector3, opts: { [string]: any }?): 
 	if cfg.tier ~= "boss" then
 		hpMult *= PartyLogic.scale(Config.get("Party").scaling, Zs.teamNear(position)).zombieHp
 	end
+	hpMult *= balance.ease.health[cfg.tier] or 1 -- E66
 	local pay: number = opts and opts.rewardMult or 1
 	local red = Workspace:GetAttribute("BloodMoon") == true -- E59
 	if red then

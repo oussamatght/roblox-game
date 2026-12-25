@@ -76,7 +76,9 @@ local function settle(profile: any): any
 	local save = WorldProgression.ensure(profile.story.worlds)
 	profile.story.worlds = save
 	for n = 1, final() do
-		if not WorldProgression.isUnlocked(save, n) then
+		if camp().openWorlds then
+			save.unlocked[n] = true -- E66: worlds may be finished in any order
+		elseif not WorldProgression.isUnlocked(save, n) then
 			break
 		end
 		local done, need = missionProgress(profile, n)
@@ -143,7 +145,7 @@ local function catalogFor(player: Player): { any }
 			missionsNeed = need,
 			weapons = weapons,
 			attachments = attachments,
-			unlocked = save ~= nil and WorldProgression.isUnlocked(save, world.id) or false,
+			unlocked = Campaign.unlocked(player, world.id),
 			completed = save ~= nil and save.completed[world.id] == true or false,
 		})
 	end
@@ -163,8 +165,20 @@ local function nextStep(player: Player): any
 	if cp then
 		return cp
 	end
+	-- E66: with every world open, the world you stand in comes first, then the first unfinished one
+	local order: { number } = {}
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if camp().openWorlds and root then
+		local here = worldOfZone(MapData.zoneAt(root.Position.X, root.Position.Z)) or 0
+		if here >= 1 and here <= final() then
+			table.insert(order, here)
+		end
+	end
 	for n = 1, final() do
-		if not WorldProgression.isUnlocked(save, n) then
+		table.insert(order, n)
+	end
+	for _, n in order do
+		if not Campaign.unlocked(player, n) then
 			return nil
 		end
 		if not save.completed[n] then
@@ -195,9 +209,12 @@ end
 
 local function completeWorld(player: Player, worldId: number)
 	local save = saveFor(player)
+	if save and camp().openWorlds and worldId <= final() then
+		save.unlocked[worldId] = true
+	end
 	if save and WorldProgression.complete(save, worldId, final()) then
 		Net.fire(player, "Notify", "world.completed", { world = worldId })
-		if worldId < final() then
+		if worldId < final() and not camp().openWorlds then
 			Net.fire(player, "Notify", "world.unlocked", { world = worldId + 1 })
 		end
 		player:SetAttribute("WorldsUnlocked", unlockedCount(save))
@@ -221,6 +238,9 @@ function Campaign.unlocked(player: Player, worldId: number): boolean
 		return true -- the Fort hub
 	end
 	local save = saveFor(player)
+	if save and camp().openWorlds then
+		return worldId <= final()
+	end
 	return save ~= nil and WorldProgression.isUnlocked(save, worldId)
 end
 
@@ -260,6 +280,9 @@ end
 
 function Campaign.travelAnywhere(player: Player): boolean
 	local save = saveFor(player)
+	if save and camp().openWorlds then
+		return true
+	end
 	return save ~= nil and unlockedCount(save) >= camp().travel.expandedAt
 end
 

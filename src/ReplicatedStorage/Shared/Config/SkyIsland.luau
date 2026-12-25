@@ -19,8 +19,8 @@ return {
 	},
 	data = {
 		zone = "O",
-		ground = { 1345, 1600 }, -- ground station: east of the Quarry, inside the wall
-		landing = { 1810, 1600 }, -- on the island's west edge (Config.Roads.entrances.O)
+		ground = { 2205, 1600 }, -- ground station: at the end of the road through world 11's frontier, inside the wall
+		landing = { 2670, 1600 }, -- on the island's west edge (Config.Roads.entrances.O)
 		liftRange = 10, -- studs from the lift console
 		cooldown = 4, -- seconds between rides per player
 		fallBelow = 70, -- studs under the island's ground: caught (players) / removed (infected)

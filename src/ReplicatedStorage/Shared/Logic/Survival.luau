@@ -12,6 +12,19 @@ function Survival.addBleed(cfg: any, stacks: number): number
 	return math.min(cfg.bleedMaxStacks, stacks + 1)
 end
 
+-- E66: stacks left when the last wound is `since` seconds old; one closes every `closes` seconds
+function Survival.woundsLeft(closes: number, stacks: number, since: number): number
+	return math.max(0, stacks - math.floor(math.max(since, 0) / closes))
+end
+
+-- E66: health that comes back by itself in `dt` seconds (rules: Balance.ease.recover)
+function Survival.recover(rules: any, health: number, max: number, since: number, dt: number): number
+	if since < rules.delay then
+		return 0
+	end
+	return math.clamp(max * rules.upTo - health, 0, rules.perSecond * dt)
+end
+
 function Survival.bleedDamage(cfg: any, stacks: number, dt: number): number
 	return cfg.bleedDps * math.max(stacks, 0) * dt
 end

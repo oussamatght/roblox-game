@@ -57,6 +57,9 @@ function S.default(): any
 			replay = {},
 			resume = {}, -- E41: { [missionId] = objective index reached } (checkpoint after a failed / left run)
 			flags = {}, -- E65: checkpoint flags found { ["<world>:<kind>"] = true }
+			treasures = {}, -- E68: treasures dug up { ["FR<world>"] = how many }
+			fish = {}, -- E68: catch { [fish] = how many }; "w<world>" = the fish of that world
+			frontiers = {}, -- E67: frontiers held { ["FR<world>"] = true }
 			passages = {}, -- E43: secret underground entrances found { [entranceId] = true }
 			lairs = {}, -- E44: mini-boss lairs cleared at least once { [lairId] = true }
 		},

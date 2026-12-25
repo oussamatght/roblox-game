@@ -40,6 +40,7 @@ return {
 		fireJitterSlack = "number",
 		reloadConfirmGrace = "number",
 		zombieMotion = "table",
+		ease = "table",
 		nightVision = "table",
 	},
 	data = {
@@ -79,12 +80,33 @@ return {
 		},
 		-- bleeding / battery / trading (SurvivalService, Logic.Survival)
 		survival = {
-			bleedBase = 0.12, -- chance per infected hit ...
+			bleedBase = 0.08, -- chance per infected hit ...
 			bleedPerDamage = 0.006, -- ... plus this per point of damage
 			bleedMaxStacks = 3,
 			bleedDps = 1.5, -- per stack
 			batteryDrain = 0.28, -- %/s with the light on (full battery = ~6 min)
 			giveRange = 10, -- studs between players to hand over an item
+		},
+		-- E66 (owner: "the zombies are strong and do too much damage, make this less"): one place that softens the whole
+		-- game. damage = share of a hit that reaches the player, by cause (Vitals.damage); health = share of the health
+		-- in Config/Zombies an infected gets (bosses less soft: they should last). 1 = the old, hard game.
+		ease = {
+			damage = {
+				zombie = 0.4,
+				boss = 0.45,
+				hazard = 0.5,
+				human = 0.5,
+				bleed = 0.5,
+				dot = 0.5,
+				explosion = 0.6,
+				surprise = 0.6,
+				toxic = 0.6,
+				cold = 0.6,
+			},
+			health = { normal = 0.6, special = 0.65, miniboss = 0.7, boss = 0.7 },
+			woundCloses = 7, -- s without a new wound until one bleeding stack stops by itself (a bandage stops all at once)
+			-- health comes back slowly when nothing hurt you for `delay` s, up to this share (medkits do the rest)
+			recover = { delay = 6, perSecond = 2.5, upTo = 0.6 },
 		},
 		settingsMax = 80, -- per-profile settings keys (rebinds are stored as key_<Action>)
 		maxActiveZombies = 30,

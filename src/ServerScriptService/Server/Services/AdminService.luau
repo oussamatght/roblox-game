@@ -9,6 +9,7 @@ local TextChatService = game:GetService("TextChatService")
 local TestCommands = require(Shared.Logic.TestCommands)
 local Net = require(Shared.Net.Server)
 local Config = require(Shared.Config)
+local Frontiers = require(Shared.Logic.Frontiers)
 local Logger = require(Shared.Util.Logger)
 local OpenGround = require(script.Parent.Parent.Lib.OpenGround)
 
@@ -35,6 +36,9 @@ Admin.Deps = {
 	"FortDefenseService",
 	"FortBuildService",
 	"SurpriseService",
+	"FrontierService",
+	"TreasureService",
+	"FishingService",
 	"TrainingService",
 	"VehicleService",
 	"WorldProgressionService",
@@ -546,6 +550,52 @@ commands.surprise = function(p, n, what)
 		p:RequestStreamAroundAsync(cf.Position, 4)
 	end)
 	c:PivotTo(cf)
+	return "ok"
+end
+-- E67 / E68 frontier <world> flag|beacon|balloon|board|pier|village|dig|light: stand at a place of the land behind the
+-- old wall (dig = at the hidden treasure, light = light its beacon)
+commands.frontier = function(p, n, what)
+	local fr, adv = Config.get("Frontiers"), Config.get("Adventures")
+	local site, c = Frontiers.ofWorld(fr, tonumber(n) or 1), p.Character
+	if not site or not c then
+		return "world 1-18"
+	end
+	if what == "light" then
+		return tostring(svc.FrontierService.light(p, site.id))
+	end
+	local spots: { [string]: { number } } = {
+		flag = { fr.spots.flag[1], fr.spots.flag[2] - 5 },
+		beacon = { fr.spots.beacon[1], fr.spots.beacon[2] - 7 },
+		balloon = { adv.balloon.spot[1] - 9.5, adv.balloon.spot[2] },
+		board = { adv.treasure.board[1], adv.treasure.board[2] - 5 },
+		village = { fr.spots.villages[1][1] + 30, fr.spots.villages[1][2] + 30 },
+	}
+	local q = spots[what or "flag"] or spots.flag
+	local x, z = Frontiers.toWorld(site, q[1], q[2])
+	if what == "dig" then
+		local h = svc.TreasureService.hunt(site.id)
+		if not h or not h.at then
+			return "read the map first"
+		end
+		x, z = h.at.X + 3, h.at.Z
+	elseif what == "pier" then
+		for _, s in svc.FishingService.spots() do
+			if s.world == site.world then
+				local at = s.call.CFrame:PointToWorldSpace(Vector3.new(0, 0, 1.6))
+				x, z = at.X, at.Z
+				break
+			end
+		end
+	end
+	commands.worlds(p)
+	svc.AntiExploitService.exempt(p, 5)
+	pcall(function()
+		p:RequestStreamAroundAsync(Vector3.new(x, 0, z), 4)
+	end)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { c }
+	local hit = workspace:Raycast(Vector3.new(x, 60, z), Vector3.new(0, -70, 0), params)
+	c:PivotTo(CFrame.new(x, (hit and hit.Position.Y or 0) + 3.2, z))
 	return "ok"
 end
 -- E61 basebuild all [1-3] | hurt | wreck | clear | go <plot>: the base you can build (go = stand at a plot's board)

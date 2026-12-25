@@ -92,6 +92,7 @@ function Vitals.damage(player: Player, amount: number, sourcePos: Vector3?, caus
 			amount *= s.bossDamage
 		end
 	end
+	amount *= Config.get("Balance").ease.damage[cause] or 1 -- E66
 	local armor: number = player:GetAttribute("Armor") or 0
 	local absorbed = math.min(armor, amount * 0.6)
 	if absorbed > 0 then

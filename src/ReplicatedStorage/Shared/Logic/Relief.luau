@@ -57,4 +57,9 @@ function R.fill(h: number, size: number): (number, number, number)
 	return math.clamp(f, 0, 1), math.clamp(f - 1, 0, 1), math.clamp(f - 2, 0, 1)
 end
 
+-- E67: the same for any number of layers: fill of the voxel `layer` (1 = the one from -size to 0)
+function R.fillAt(h: number, size: number, layer: number): number
+	return math.clamp((h + size / 2) / size - (layer - 1), 0, 1)
+end
+
 return R

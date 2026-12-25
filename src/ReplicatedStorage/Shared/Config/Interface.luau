@@ -159,6 +159,7 @@ return {
 				{ id = "haven", glyph = "♥", color = { 110, 220, 150 } }, -- E51 survivors who come along
 				{ id = "surprise", glyph = "?", color = { 200, 130, 255 } }, -- E63 something strange
 				{ id = "wonder", glyph = "✿", color = { 255, 170, 205 } }, -- E65 landmark plazas
+				{ id = "frontier", glyph = "★", color = { 120, 225, 255 } }, -- E67 the giants of the frontiers
 				{ id = "miniboss", glyph = "✖", color = { 255, 140, 60 } }, -- E44 mini-boss lairs
 				{ id = "npc", glyph = "☺", color = { 140, 200, 255 } }, -- E15b people you can talk to
 				{ id = "station", glyph = "◘", color = { 240, 205, 90 } }, -- Fort / market stations

@@ -165,6 +165,7 @@ end
 return {
 	schema = {
 		finalWorld = "number",
+		openWorlds = "boolean",
 		finalBoss = "string",
 		worlds = "table",
 		weaponWorld = "table",
@@ -185,6 +186,9 @@ return {
 		-- fast travel between unlocked worlds opens once this many worlds are unlocked; it is used at a travel point
 		-- (the Fort or a captured outpost) and lands at the region's road entrance
 		-- E31: teleport between unlocked worlds from anywhere (the map's Travel button); locked worlds stay refused
+		-- E66 (owner: "the player does not need to complete missions, he can travel to any world"): every world is open
+		-- from the start, for travel, walking, missions and trials. false = the old way, one world after the other.
+		openWorlds = true,
 		travel = { expandedAt = 1, pointRange = 40, arrivalHeight = 6, cooldown = 20 },
 		-- position checks: how often, how far behind the border a turned-back player is put, notice throttle
 		access = { checkEvery = 0.5, noticeEvery = 4 },
@@ -200,6 +204,7 @@ return {
 			height = 600,
 			width = 6,
 			range = 2600,
+			lairRange = 900, -- E66: boss lairs further away than this get no beam (every world is open)
 			near = 60,
 			colors = {
 				main = { 255, 214, 64 },

@@ -211,6 +211,36 @@ return function(ctx: any)
 		fit(subl, Theme.size(11))
 	end
 
+	-- E67: the frontiers, in a lighter shade of their home world
+	local fr = Config.get("Frontiers")
+	for _, s in fr.sites do
+		local col = mcfg.zoneColors[s.zone]
+		local r = C.frame(canvas, {
+			Position = frac(s.center[1] + fr.size / 2, s.center[2] + fr.size / 2),
+			Size = UDim2.fromScale(fr.size / spanX, fr.size / spanZ),
+			BackgroundTransparency = 0.68,
+			BackgroundColor3 = col and rgb(col) or Theme.Color.Steel,
+		})
+		local stroke = Instance.new("UIStroke")
+		stroke.Color, stroke.Transparency, stroke.Thickness =
+			Color3.fromRGB(s.light[1], s.light[2], s.light[3]), 0.45, 1.5
+		stroke.Parent = r
+		local head =
+			C.label(r, Loc.t("zone.world", { n = s.world }) .. " · " .. Loc.t("frontier." .. s.art), {
+				Size = UDim2.new(1, -8, 0, 18),
+				Position = UDim2.fromOffset(4, 4),
+				TextSize = Theme.size(13),
+				TextColor3 = Color3.fromRGB(150, 225, 245),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextStrokeTransparency = 0.3,
+				TextScaled = true,
+			})
+		head.ZIndex = 4
+		local k = Instance.new("UITextSizeConstraint")
+		k.MaxTextSize, k.MinTextSize = Theme.size(13), 7
+		k.Parent = head
+	end
+
 	-- roads
 	local roads = Config.get("Roads")
 	local rc = mcfg.roadColor

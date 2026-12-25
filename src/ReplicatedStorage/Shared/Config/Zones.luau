@@ -196,7 +196,7 @@ return {
 		O = {
 			nameKey = "zone.O",
 			world = 14,
-			center = { 2050, 1600 },
+			center = { 2910, 1600 }, -- E67: moved east with the wall (was 2050)
 			size = { 560, 560 },
 			altitude = 520,
 			threat = 7,

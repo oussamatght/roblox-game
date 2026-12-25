@@ -446,3 +446,9 @@
 - Not tested: several real players, a real phone, a real gamepad. The free shop was tried as a tester, not as a public player.
 - Not looked at: the new place of the world 6 landmark (moved out from under the reservoir), 13 of the 17 new films.
 - The German tanks are stylised: their hulls are shorter than the real ones.
+
+## E66 / E67 / E68
+- The bigger map takes about 26 s to build when a server starts (the terrain alone 11 s).
+- Beacon, treasure, fishing and the balloon were played in worlds 1 and 2 only; the other worlds use the same code and were checked with tests and photos.
+- With several players in one balloon or at one beacon: not tried yet.
+- The numbers of Balance.ease are a first choice; say if it is too easy now.

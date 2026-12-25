@@ -825,3 +825,10 @@
 - E65: a manga page after each of worlds 1-17, 34 new drawings (tools/manga/panels.py).
 - E65: a landmark plaza in every world and 90 flowering groves (Config/Wonders).
 - UI: more than eight tabs use two rows, also right to left.
+
+## 2026-12-25 (E66, E67, E68)
+- E66: softer game (Balance.ease): infected hit for 40%, bosses 45%, normal infected have 60% of their health, bosses 70%. Wounds close by themselves after 7 s each; health comes back up to 60% when nothing hurt you for 6 s.
+- E66: every world is open from the start (Campaign.openWorlds): travel, missions and levels. Missions still follow each other inside a world.
+- E67: a second land of 700 x 700 studs for each of the 18 worlds (Config/Frontiers): a giant sight, two infested villages, a gang camp, a lake with a pier, hills, woods, a fifth checkpoint flag (90 in all) and a beacon to defend. The outer wall and the mountains moved outwards; the sky island moved east.
+- E68: things to do there (Config/Adventures): balloon rides with sky lanterns to shoot, treasure maps with cold / warm / hot, fishing with 8 kinds of fish (one lives only in its world).
+- TEST > New lands: go to the flag, beacon, balloon, map board, pier, village or treasure of every world.

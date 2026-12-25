@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ZoneLogic = require(ReplicatedStorage.Shared.Logic.Zones)
+local Frontiers = require(ReplicatedStorage.Shared.Logic.Frontiers)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
 local ZoneService = {}
@@ -12,6 +13,7 @@ ZoneService.Changed = Signal.new() -- (player, newZone, oldZone)
 
 function ZoneService.zoneAt(pos: Vector3): string?
 	return ZoneLogic.zoneAt(Config.get("Zones"), pos.X, pos.Z)
+		or Frontiers.homeAt(Config.get("Frontiers"), pos.X, pos.Z)
 end
 
 function ZoneService.isSafe(pos: Vector3): boolean

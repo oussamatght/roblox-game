@@ -36,7 +36,21 @@ return {
 		-- asphalt and concrete worlds: weeds and earth break through where the noise is high enough
 		overgrow = { scale = 1 / 38, above = 0.16, height = 1.6, minCells = 2 },
 		-- ground material of a zone -> terrain surface (anything else = paved)
-		soft = { Grass = "grass", Snow = "snow", Ground = "ground", Pebble = "ground", Sand = "ground" },
+		soft = {
+			Grass = "grass",
+			Snow = "snow",
+			Ground = "ground",
+			Pebble = "ground",
+			Sand = "ground",
+			-- E67: the plates of the frontiers
+			LeafyGrass = "grass",
+			Glacier = "snow",
+			Mud = "ground",
+			Salt = "ground",
+			Basalt = "ground",
+			Sandstone = "ground",
+			CrackedLava = "ground",
+		},
 		colors = {
 			Grass = { 74, 90, 48 },
 			Ground = { 98, 82, 62 },

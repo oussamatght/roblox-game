@@ -54,6 +54,15 @@ local function firstPlace(objectives: { any }): Vector3?
 	return nil
 end
 
+local function near(x: number, z: number): boolean
+	local c = Players.LocalPlayer.Character
+	if not c then
+		return false
+	end
+	local p = c:GetPivot().Position
+	return (Vector2.new(x, z) - Vector2.new(p.X, p.Z)).Magnitude < cfg().lairRange
+end
+
 local function refresh()
 	local new: { [string]: Spot } = {}
 	-- boss lairs of unlocked, unfinished worlds
@@ -69,7 +78,8 @@ local function refresh()
 			end
 		end
 		for _, m in MapData.extras() do
-			if m.kind == "boss" and open[m.id] then
+			-- E66: every world is open, so only the lairs near this player get a beam, not all eighteen at once
+			if m.kind == "boss" and open[m.id] and near(m.x, m.z) then
 				new[m.id] = { kind = "boss", x = m.x, z = m.z }
 			end
 		end

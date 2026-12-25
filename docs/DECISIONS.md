@@ -371,3 +371,8 @@
 - 2026-12-24 (E64): The free shop lends, it does not give: nothing taken in test mode is saved, so real progress and the leaderboards stay honest.
 - 2026-12-24 (E64): The owner of a published game counts as admin there (PublicTest.ownerIsAdmin).
 - 2026-12-24 (E65): World 4 has its fourth flag at the surprise, because the horror gate stands beside the first flag.
+- 2026-12-25 (E66): The old, hard numbers stay in their configs; Balance.ease multiplies them in one place. The old locked campaign is still there: Campaign.openWorlds = false.
+- 2026-12-25 (E66): Missions of one world keep their order, because each tells the next part of its story.
+- 2026-12-25 (E67): The new lands belong to the zone of their world (music, weather, creatures), so nothing had to be made twice.
+- 2026-12-25 (E67): The mountains are meshes now; the old wedges looked like tents from the higher ground.
+- 2026-12-25 (E68): Players stand freely in the balloon's basket (no seat), so they can shoot from it, and also jump out.

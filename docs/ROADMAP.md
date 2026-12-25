@@ -32,6 +32,9 @@
 | E63 | A surprise in every world | done |
 | E64 | Eight more German tanks, free test shop for every player | done |
 | E65 | Checkpoint network (72 flags), 17 manga films, a landmark in every world | done |
+| E66 | Softer infected, every world open from the start | done |
+| E67 | A second land for all 18 worlds (frontiers), new outer wall and mountains | done |
+| E68 | Balloon rides, treasure hunts, fishing | done |
 
 ## Game-of-the-Year checklist (Definition of Done)
 - [ ] First 10 minutes are clear, exciting and skippable; no player is lost.

@@ -508,3 +508,9 @@ The ending starts when the last story mission, **The Choir** (`aegis_prototype`,
 1. TEST (F8) > Free shop: take a German tank, then another one: the vehicle is swapped. The badge says TEST MODE. Rejoin: the old progress is back.
 2. Walk to a flag, hold the prompt: saved, healed, list of flags. Travel to a green one.
 3. Win a world: its manga page plays after the victory film (also TEST > Manga).
+
+## E66 - E68 quick check
+1. New player: open the map (M), travel to any world. Start its first mission.
+2. Let one infected hit you: about 5 health a bite. Walk away: the bleeding stops, health comes back slowly.
+3. TEST (F8) > New lands: choose a world, then beacon (3 waves), balloon (shoot the lanterns), map board (follow cold / warm / hot), pier (pull when the float dives).
+4. Is the way from the old part of a world to its new land easy to find?

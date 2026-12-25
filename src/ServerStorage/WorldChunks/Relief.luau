@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Pois = require(ReplicatedStorage.Shared.Logic.Pois)
 local Logic = require(ReplicatedStorage.Shared.Logic.Relief)
+local Frontiers = require(ReplicatedStorage.Shared.Logic.Frontiers)
 
 local R = {}
 
@@ -28,6 +29,10 @@ function R.build(root: Instance): number
 	local terrain = Workspace.Terrain
 	terrain:Clear()
 	for name, c in cfg.colors do
+		terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromRGB(c[1], c[2], c[3]))
+	end
+	local fr = Config.get("Frontiers")
+	for name, c in fr.colors do
 		terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromRGB(c[1], c[2], c[3]))
 	end
 	local pause = os.clock()
@@ -153,7 +158,12 @@ function R.build(root: Instance): number
 		end
 	)
 	for id, at in Pois.all() do
-		if math.abs(at.Y) < 5 and string.sub(id, 1, 5) ~= "zone_" and string.sub(id, 1, 2) ~= "RN" then
+		if
+			math.abs(at.Y) < 5
+			and string.sub(id, 1, 5) ~= "zone_"
+			and string.sub(id, 1, 2) ~= "RN"
+			and string.sub(id, 1, 2) ~= "FV"
+		then
 			cover(CFrame.new(at), Vector3.one, cfg.poiFlat, block)
 		end
 	end
@@ -163,7 +173,34 @@ function R.build(root: Instance): number
 	Logic.distances(room, W, D)
 	breathe()
 
-	-- 3. voxels: one full layer under the surface, two above
+	-- E67: which frontier a cell lies in (0 = none); its ground has its own surface, higher hills and a lake
+	local land = buffer.create(W * D)
+	type Land = { mat: Enum.Material, amp: number, cfg: any, lx: number, lz: number }
+	local lands: { Land } = {}
+	for i, s in fr.sites do
+		local lx, lz = Frontiers.toWorld(s, fr.spots.lake[1], fr.spots.lake[2])
+		lands[i] = {
+			mat = (Enum.Material :: any)[s.terrain],
+			amp = s.hills,
+			cfg = {
+				skin = cfg.skin,
+				rise = fr.relief.rise,
+				noise = {
+					seed = cfg.noise.seed + i,
+					long = fr.relief.long,
+					short = fr.relief.short,
+					shortShare = fr.relief.shortShare,
+				},
+			},
+			lx = lx,
+			lz = lz,
+		}
+		cover(CFrame.new(s.center[1], 0, s.center[2]), Vector3.new(fr.size, 1, fr.size), -S / 2, function(c)
+			buffer.writeu8(land, c, i)
+		end)
+	end
+
+	-- 3. voxels: one full layer under the surface, two above (more where a frontier's hills need them)
 	local n = cfg.noise
 	local buried = Logic.fill(cfg.buried, S)
 	local filled = 0
@@ -174,9 +211,29 @@ function R.build(root: Instance): number
 			local mats: { { { Enum.Material } } } = table.create(w)
 			local occ: { { { number } } } = table.create(w)
 			local any = false
+			local noMat: { Enum.Material }, noOcc: { number } = table.create(d, air), table.create(d, 0)
+			local layers = 3
+			for _, c in { 0, w - 1 } do
+				for _, e in { 0, d - 1, math.floor(d / 2) } do
+					if buffer.readu8(land, (bz + e) * W + bx + c) > 0 then
+						layers = fr.relief.layers
+					end
+				end
+			end
 			for ix = 0, w - 1 do
-				local m1, m2, m3 = table.create(d, air), table.create(d, air), table.create(d, air)
-				local o1, o2, o3 = table.create(d, 0), table.create(d, 0), table.create(d, 0)
+				-- most cells need one layer: the layers above share one column of air until something is written in them
+				local ms, os_ = table.create(layers), table.create(layers)
+				ms[1], os_[1] = table.create(d, air), table.create(d, 0)
+				for y = 2, layers do
+					ms[y], os_[y] = noMat, noOcc
+				end
+				local function put(y: number, z1: number, mat: Enum.Material, f: number)
+					if ms[y] == noMat then
+						ms[y], os_[y] = table.clone(noMat), table.clone(noOcc)
+					end
+					ms[y][z1], os_[y][z1] = mat, f
+				end
+				local m1, o1 = ms[1], os_[1]
 				for iz = 0, d - 1 do
 					local i = (bz + iz) * W + bx + ix
 					local k = buffer.readu8(kind, i)
@@ -185,10 +242,46 @@ function R.build(root: Instance): number
 						continue
 					end
 					local z1 = iz + 1
+					local on = lands[buffer.readu8(land, i)]
+					if on and k ~= PAVED and r > 0 then
+						local x, z = x0 + (bx + ix + 0.5) * S, z0 + (bz + iz + 0.5) * S
+						local dist = math.sqrt((x - on.lx) ^ 2 + (z - on.lz) ^ 2)
+						local wobble = math.clamp(math.noise(x / 38, z / 38, 7.3) * 1.6, -1, 1)
+						local bank, water = Frontiers.lakeAt(fr, dist, wobble)
+						any = true
+						filled += 1
+						if water then
+							-- the bed is the old flat ground; the water stands inside its banks
+							m1[z1], o1[z1] = Enum.Material.Ground, buried
+							for y = 2, layers do
+								local f = Logic.fillAt(fr.lake.level, S, y)
+								if f > 0 then
+									put(y, z1, Enum.Material.Water, f)
+								end
+							end
+							continue
+						end
+						local h = Logic.height(on.cfg, on.amp, r, x, z)
+						if bank then
+							h = math.max(bank, cfg.skin)
+						else
+							-- hills begin behind the banks
+							local shore = fr.lake.radius + wobble * fr.lake.wobble + fr.lake.bank
+							h = cfg.skin + (h - cfg.skin) * math.clamp((dist - shore) / 60, 0, 1)
+						end
+						for y = 1, layers do
+							local f = Logic.fillAt(h, S, y)
+							if f > 0 then
+								put(y, z1, on.mat, f)
+							end
+						end
+						continue
+					end
 					if r == 0 then
 						-- under built things the earth goes on just below the flat ground, so hills run out smoothly
 						-- into it instead of ending in a step
-						m1[z1], o1[z1] = MATERIAL[k] or Enum.Material.Ground, buried
+						m1[z1], o1[z1] =
+							if on and k ~= PAVED then on.mat else MATERIAL[k] or Enum.Material.Ground, buried
 						any = true
 						continue
 					end
@@ -219,17 +312,22 @@ function R.build(root: Instance): number
 					local f1, f2, f3 = Logic.fill(h, S)
 					m1[z1], o1[z1] = mat, f1
 					if f2 > 0 then
-						m2[z1], o2[z1] = mat, f2
+						put(2, z1, mat, f2)
 					end
 					if f3 > 0 then
-						m3[z1], o3[z1] = mat, f3
+						put(3, z1, mat, f3)
 					end
 				end
-				mats[ix + 1], occ[ix + 1] = { m1, m2, m3 }, { o1, o2, o3 }
+				mats[ix + 1], occ[ix + 1] = ms, os_
 			end
 			if any then
 				local from = Vector3.new(x0 + bx * S, -S, z0 + bz * S)
-				terrain:WriteVoxels(Region3.new(from, from + Vector3.new(w * S, 3 * S, d * S)), S, mats, occ)
+				terrain:WriteVoxels(
+					Region3.new(from, from + Vector3.new(w * S, layers * S, d * S)),
+					S,
+					mats,
+					occ
+				)
 			end
 			breathe()
 		end

@@ -146,10 +146,12 @@ function Missions.availability(player: Player, id: string): (boolean, string?)
 			return false, why
 		end
 	end
-	if p.level < m.level then
+	local camp = Config.get("Campaign")
+	if not Rules.levelOk(camp, m, p.level) then
 		return false, "level"
 	end
-	if m.requires and not p.story.missions[m.requires] then
+	local need = Rules.requirement(camp, defs(), id)
+	if need and not p.story.missions[need] then
 		return false, "locked"
 	end
 	local ok, reason = Rules.replay(m, p.story.missions[id] == true, p.story.replay[id], os.time())

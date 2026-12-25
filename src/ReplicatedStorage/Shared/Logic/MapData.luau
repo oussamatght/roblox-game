@@ -3,6 +3,7 @@
 -- Each marker: { id, kind, x, z, locKey }. Kinds and their glyphs/colours live in Config.Interface.map.kinds.
 local Config = require(script.Parent.Parent.Config)
 local Pois = require(script.Parent.Pois)
+local Frontiers = require(script.Parent.Frontiers)
 local Underworld = require(script.Parent.Underworld)
 
 local M = {}
@@ -86,7 +87,13 @@ function M.clampToRim(v: Vector2, r: number): (Vector2, boolean)
 end
 
 -- Phase E15: which zone a world position is in (nil = open ground between zones)
+-- E67: the land behind the old wall belongs to its home world (Config/Frontiers): same zone id, but its ground is on
+-- the map's floor even when the home is up in the sky, so heights use M.coreAt.
 function M.zoneAt(x: number, z: number): string?
+	return M.coreAt(x, z) or Frontiers.homeAt(Config.get("Frontiers"), x, z)
+end
+
+function M.coreAt(x: number, z: number): string?
 	for id, zc in Config.get("Zones") do
 		if math.abs(x - zc.center[1]) <= zc.size[1] / 2 and math.abs(z - zc.center[2]) <= zc.size[2] / 2 then
 			return id
@@ -97,7 +104,7 @@ end
 
 -- Phase E26: height of the ground of the region at (x, z): a sky region's altitude, else 0
 function M.altitudeAt(x: number, z: number): number
-	local id = M.zoneAt(x, z)
+	local id = M.coreAt(x, z)
 	local zc = id and Config.get("Zones")[id]
 	return zc and zc.altitude or 0
 end
@@ -310,6 +317,16 @@ function M.extras(): { Marker }
 				{ id = "wo_" .. s.id, kind = "wonder", x = at.X, z = at.Z, locKey = "wonder." .. s.art }
 			)
 		end
+	end
+	-- E67: the giant sight of every frontier
+	for _, s in Config.get("Frontiers").sites do
+		table.insert(out, {
+			id = "fr_" .. s.id,
+			kind = "frontier",
+			x = s.center[1],
+			z = s.center[2],
+			locKey = "frontier." .. s.art,
+		})
 	end
 	-- E44: mini-boss lairs on the surface (underground ones are found by exploring)
 	for _, l in Config.get("MiniBosses").lairs do

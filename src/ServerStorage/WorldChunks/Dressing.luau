@@ -7,6 +7,7 @@
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Frontiers = require(ReplicatedStorage.Shared.Logic.Frontiers)
 local B = require(script.Parent.Parent.ModelFactory.Build)
 local K = require(script.Parent.Parent.ModelFactory.Kits)
 local Art = require(script.Parent.Parent.ModelFactory.PropArt)
@@ -374,31 +375,55 @@ function D.build(root: Instance): number
 	overlap.FilterDescendantsInstances = { ground, folder }
 	local placed = 0
 	local layer = 0
+	-- E67: the frontiers get the dressing of their home world, a share of it
+	type Area = { id: string, z: any, folder: string, seed: number, share: number, site: any? }
+	local areas: { Area } = {}
 	for id, z in zones do
-		if type(z) ~= "table" or not z.center or z.safe then
-			continue
+		if type(z) == "table" and z.center and not z.safe then
+			table.insert(areas, { id = id, z = z, folder = "Zone" .. id, seed = string.byte(id), share = 1 })
 		end
+	end
+	local fr = Config.get("Frontiers")
+	local shore = fr.lake.radius + fr.lake.wobble + fr.lake.bank / 2
+	for i, s in fr.sites do
+		table.insert(areas, {
+			id = s.zone,
+			z = { center = s.center, size = { fr.size, fr.size } },
+			folder = s.id,
+			seed = 700 + i,
+			share = fr.dressing,
+			site = s,
+		})
+	end
+	for _, a in areas do
+		local id, z = a.id, a.z
 		local floorY = z.altitude or 0 -- E26: a sky region's ground height
 		local styleName = cfg.zoneStyle[id] or "default"
 		local style: Style = cfg.styles[styleName]
 		local mult = cfg.styleMult[styleName] or {}
 		local area = (z.size[1] * z.size[2]) / (cfg.refSize * cfg.refSize)
-		local rng = Random.new(cfg.seed + string.byte(id))
+		local rng = Random.new(cfg.seed + a.seed)
 		local zoneFolder = Instance.new("Folder")
-		zoneFolder.Name = "Zone" .. id
+		zoneFolder.Name = a.folder
 		zoneFolder.Parent = folder
 		for kind, base in cfg.counts do
 			-- E50: the terrain (Config/Relief) grows real grass; clumps of parts are only for ground without it
 			if kind == "grass" and Config.get("Relief").enabled and not z.altitude then
 				continue
 			end
-			local n = math.floor(base * area * (mult[kind] or 1))
+			local n = math.floor(base * area * (mult[kind] or 1) * a.share)
 			local tries = 0
 			local done = 0
 			while done < n and tries < n * cfg.triesPerItem do
 				tries += 1
 				local x = z.center[1] + rng:NextNumber(-0.5, 0.5) * z.size[1]
 				local zz = z.center[2] + rng:NextNumber(-0.5, 0.5) * z.size[2]
+				if a.site then
+					local lx, lz = Frontiers.toWorld(a.site, fr.spots.lake[1], fr.spots.lake[2])
+					if (Vector2.new(x, zz) - Vector2.new(lx, lz)).Magnitude < shore then
+						continue
+					end
+				end
 				local hit = Workspace:Raycast(
 					Vector3.new(x, floorY + cfg.rayTop, zz),
 					Vector3.new(0, -cfg.rayTop - 10, 0),

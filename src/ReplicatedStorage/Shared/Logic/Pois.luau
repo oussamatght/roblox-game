@@ -5,6 +5,7 @@ local Underworld = require(script.Parent.Underworld)
 local Siege = require(script.Parent.Siege)
 local Ruins = require(script.Parent.Ruins)
 local Wonders = require(script.Parent.Wonders)
+local Frontiers = require(script.Parent.Frontiers)
 local Surprises = require(script.Parent.Surprises)
 local P = {}
 
@@ -119,6 +120,17 @@ local function build(): { [string]: Vector3 }
 	end
 	for _, s in wo.sites do
 		keys[s.id] = "wonder." .. s.art
+	end
+	-- Phase E67: the frontiers behind the old wall, their villages and camps
+	local fr = Config.get("Frontiers")
+	for id, at in Frontiers.places(fr) do
+		out[id] = at
+	end
+	for _, s in fr.sites do
+		keys[s.id] = "frontier." .. s.art
+	end
+	for _, s in Frontiers.ruins(fr) do
+		keys[s.id] = "ruin." .. s.kind
 	end
 	for id, z in zones do
 		out["zone_" .. id] = Vector3.new(z.center[1], z.altitude or 0, z.center[2])

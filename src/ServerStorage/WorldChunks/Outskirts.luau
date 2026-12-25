@@ -12,6 +12,7 @@ local B = require(Factory.Build)
 local Kits = require(Factory.Kits)
 local Buildings = require(Factory.Buildings)
 local Palette = require(Factory.Palette)
+local Art = require(Factory.PropArt)
 local C, M = Palette.Color, Palette.Mat
 
 local O = {}
@@ -589,6 +590,14 @@ local function inZone(x: number, z: number, margin: number): boolean
 			return true
 		end
 	end
+	-- E67: the frontiers plant their own woods
+	local fr = Config.get("Frontiers")
+	local h = fr.size / 2 + margin
+	for _, s in fr.sites do
+		if math.abs(x - s.center[1]) <= h and math.abs(z - s.center[2]) <= h then
+			return true
+		end
+	end
 	return false
 end
 
@@ -848,6 +857,22 @@ local function border(parent: Instance, cfg: any, rng: Random)
 		local mat = if tall then M.Rock else M.Grass
 		local cf = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(rng:NextNumber(0, 180)), 0)
 		local ridge = B.model(parent, "Mountain", "PROP_MOUNTAIN")
+		-- E67: a sculpted mountain; its square base fits inside the ridge's old footprint. Snow in the north and beside
+		-- the winter world, table mountains now and then, grey rock everywhere else.
+		local cold = z > z1 - 500 or (x < x0 and z < 500)
+		local kind = if cold
+			then "MountainSnow"
+			elseif rng:NextNumber() < 0.2 then "MountainGreen"
+			else "MountainGrey"
+		local art =
+			Art.add(ridge, kind, cf * CFrame.new(0, -h * 0.04, 0), math.sqrt(l * l + w * w) / math.sqrt(2))
+		if art then
+			art.Size = Vector3.new(art.Size.X, math.max(h, art.Size.Y * 0.7), art.Size.Z)
+			art.CFrame = cf * CFrame.new(0, art.Size.Y * 0.46, 0)
+			art.CanCollide, art.CanQuery = true, true
+			B.finish(ridge, art, { "Terrain" })
+			continue
+		end
 		local a = B.wedge(ridge, V(l, h, w / 2), cf * CFrame.new(0, h / 2, w / 4), { color = col, mat = mat })
 		B.wedge(
 			ridge,

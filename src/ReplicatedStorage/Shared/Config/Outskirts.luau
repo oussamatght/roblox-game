@@ -24,7 +24,7 @@ return {
 		seed = 7316,
 		-- the ground under the whole country, mountains included. Built as tiles because a Roblox part is at most 2048
 		-- studs per side (the old single 6000-stud plate was silently clamped to 2048, leaving holes past the centre).
-		ground = { minX = -2450, maxX = 2450, minZ = -1650, maxZ = 5650, tile = 2000 },
+		ground = { minX = -3250, maxX = 3250, minZ = -2300, maxZ = 6600, tile = 2000 },
 		sites = {
 			{
 				id = "MillerFarm",
@@ -107,6 +107,15 @@ return {
 			{ x = { -438, -360 }, z = { 310, 560 }, trees = 14 },
 			{ x = { -438, -360 }, z = { 780, 990 }, trees = 12 },
 			{ x = { 205, 540 }, z = { 120, 225 }, trees = 10 },
+			-- E67: woods along the ring road where the old wall stood
+			{ x = { -1470, -1262 }, z = { -560, 1080 }, trees = 60 },
+			{ x = { -1470, -1262 }, z = { 1170, 2980 }, trees = 60 },
+			{ x = { -1470, -1262 }, z = { 3070, 4880 }, trees = 60 },
+			{ x = { 1262, 1470 }, z = { -560, 1080 }, trees = 60 },
+			{ x = { 1262, 1470 }, z = { 1170, 2980 }, trees = 60 },
+			{ x = { 1262, 1470 }, z = { 3070, 4880 }, trees = 60 },
+			{ x = { -1200, 1200 }, z = { -690, -480 }, trees = 60 },
+			{ x = { -1200, 1200 }, z = { 4815, 4990 }, trees = 60 },
 		},
 		powerLine = {
 			from = { -460, 1940 },
@@ -116,10 +125,11 @@ return {
 		},
 		border = {
 			-- wall rectangle (inner face), a little outside the region rectangles
-			minX = -1430,
-			maxX = 1430,
-			minZ = -640,
-			maxZ = 4940, -- Phase E28: moved north again for the sixth row (Q, R; the middle kept for world 18)
+			-- E67: pushed out by the frontiers of Config/Frontiers (was -1430, 1430, -640, 4940)
+			minX = -2250,
+			maxX = 2250,
+			minZ = -1470,
+			maxZ = 5770, -- Phase E28: moved north again for the sixth row (Q, R; the middle kept for world 18)
 			height = 20,
 			thickness = 3,
 			segment = 520, -- max wall piece length
@@ -129,7 +139,7 @@ return {
 			beltTrees = 520, -- tree belt between the regions and the wall
 			beltDepth = 150,
 			-- from / to: gap between the wall and the nearest point of a ridge (each ridge is pushed out by its own size)
-			mountains = { count = 130, from = 40, to = 360, height = { 90, 260 }, width = { 140, 320 } },
+			mountains = { count = 150, from = 40, to = 360, height = { 120, 330 }, width = { 190, 440 } },
 		},
 	},
 }

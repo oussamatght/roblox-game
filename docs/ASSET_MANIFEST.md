@@ -832,3 +832,31 @@ Generated in Roblox Studio (generate_mesh), exported to `src/ServerStorage/ArtLi
 - Props/FlowerLantern: 133903364478275, 125593312195338
 
 Manga drawings w1-w17 (landmarks) and b1-b17 (bosses): photos of the project's own models, inked by `tools/manga/panels.py`; ids in `Config/Manga.luau`.
+
+## Frontier giants, balloon and mountains (E67, E68)
+
+Made with Roblox Studio's mesh generator for this project. Mesh id, texture id. Used by `Config/Frontiers`,
+`Config/Adventures` and `Config/Outskirts`.
+
+- Props/FerrisWheel: 121917082495096, 81799248983864
+- Props/FallenTitan: 111034610159256, 133809193169398
+- Props/TreeFort: 134162635075636, 110433601790152
+- Props/Zeppelin: 84758603471291, 135484009266185
+- Props/IceShip: 104810137767411, 91598870699459
+- Props/Aqueduct: 118259001693794, 95460016833843
+- Props/Rocket: 86519765106477, 111836542973968
+- Props/CastleKeep: 114433881101096, 132206303840986
+- Props/StepPyramid: 134608722623935, 125117992949180
+- Props/IronQueen: 103094977171055, 103784967383744
+- Props/GoldMine: 70642602670400, 74109037162728
+- Props/WitchHouse: 77086934660441, 135607089769082
+- Props/Flytrap: 117973535616932, 70389704903447
+- Props/StoneHead: 92114313342478, 93067522665544
+- Props/Observatory: 139939977918009, 104390092393221
+- Props/GreatCage: 123913762276614, 96796785180637
+- Props/OctoLight: 109483586394952, 94385525854539
+- Props/Mothership: 137625694052729, 111220997824162
+- Props/Balloon: 108221733113681, 70863746130622
+- Props/MountainGrey: 132879808860554, 97540109661112
+- Props/MountainSnow: 71339313461029, 93009845597660
+- Props/MountainGreen: 114921228208235, 80242460008816

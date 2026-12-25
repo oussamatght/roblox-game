@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Pois = require(Shared.Logic.Pois)
 local Wonders = require(Shared.Logic.Wonders)
+local Frontiers = require(Shared.Logic.Frontiers)
 local Shapes = require(Shared.Models.Shapes)
 local OpenGround = require(script.Parent.Parent.Lib.OpenGround)
 local Net = require(Shared.Net.Server)
@@ -464,6 +465,13 @@ function Checkpoint:Start()
 				off = CFrame.Angles(0, math.rad(wonder.yaw), 0):VectorToWorldSpace(off)
 			end
 			put(f, worldId, k.id, groundNear(place + off), spot.nameKey)
+		end
+		-- E67: the fifth flag, on the square of the world's frontier
+		local fr = Config.get("Frontiers")
+		local site = Frontiers.ofWorld(fr, worldId)
+		if site then
+			local x, z = Frontiers.toWorld(site, fr.spots.flag[1], fr.spots.flag[2])
+			put(f, worldId, fr.checkpoint.id, groundNear(Vector3.new(x, 0, z)), fr.checkpoint.nameKey)
 		end
 	end
 	Net.on("CheckpointList", listFor)

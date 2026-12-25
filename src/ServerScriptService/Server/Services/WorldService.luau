@@ -151,6 +151,17 @@ function World:Init()
 		log:error("wonders failed: %s", tostring(woParts))
 	end
 	rest("wonders")
+	-- Phase E67: the lands behind the old wall (Config/Frontiers)
+	local okFr, frParts = pcall(function()
+		local _, n = (require(ServerStorage.WorldChunks.Frontiers) :: any).build(root)
+		return n
+	end)
+	if okFr then
+		log:info("frontiers built (%d parts)", frParts)
+	else
+		log:error("frontiers failed: %s", tostring(frParts))
+	end
+	rest("frontiers")
 	local lifted = World.fixCoplanar(root)
 	rest("coplanar")
 	-- E15b realism: grass clumps, rocks, patches, puddles, litter and road wear (after the z-fight fix: it gives its
@@ -186,6 +197,16 @@ function World:Init()
 	else
 		log:error("groves failed: %s", tostring(groves))
 	end
+	rest("groves")
+	local okFf, plants = pcall(function()
+		return (require(ServerStorage.WorldChunks.Frontiers) :: any).finish()
+	end)
+	if okFf then
+		log:info("frontiers: %d plants", plants)
+	else
+		log:error("frontier plants failed: %s", tostring(plants))
+	end
+	rest("frontier plants")
 	log:info(
 		"world built in %.2fs (%d flat surfaces lifted out of z-fighting, %d dressing pieces)",
 		os.clock() - t,

@@ -93,4 +93,33 @@ function R.failConditions(def: any, rules: any): { string }
 	return out
 end
 
+-- E66: the world a mission belongs to in Config/Campaign, or nil (Fort and hidden missions)
+function R.worldOf(camp: any, id: string): number?
+	for n, w in camp.worlds do
+		if table.find(w.required, id) or table.find(w.side, id) then
+			return n
+		end
+	end
+	return nil
+end
+
+-- E66: the mission that must be done before `id`, or nil. With every world open, a world's first mission no longer
+-- waits for the world before it; the order inside a world stays, so its story still makes sense.
+function R.requirement(camp: any, missions: any, id: string): string?
+	local need = missions[id].requires
+	if not need or not camp.openWorlds then
+		return need
+	end
+	local world = R.worldOf(camp, id)
+	if world and R.worldOf(camp, need) ~= world then
+		return nil
+	end
+	return need
+end
+
+-- E66: a mission's level is a lock in the old campaign and only advice in open worlds
+function R.levelOk(camp: any, def: any, level: number): boolean
+	return camp.openWorlds == true or level >= def.level
+end
+
 return R

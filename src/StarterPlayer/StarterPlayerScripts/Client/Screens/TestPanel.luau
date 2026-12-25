@@ -499,6 +499,24 @@ return function(ctx: any)
 			end,
 		},
 		{
+			-- Phase E67 / E68: the land behind the old wall of every world and what there is to do
+			label = Loc.t("test.tab.frontiers"),
+			build = function(content: Frame)
+				local list = C.list(content, { Size = UDim2.fromScale(1, 1) })
+				note(list, Loc.t("test.frontierHint"), 1)
+				for i, s in Config.get("Frontiers").sites do
+					heading(list, s.world .. " · " .. Loc.t("frontier." .. s.art), 10 + i * 2)
+					local g = grid(list, 11 + i * 2, 150)
+					for k, what in { "flag", "beacon", "balloon", "board", "dig", "pier", "village" } do
+						button(g, Loc.t("test.frontier." .. what), k, function()
+							admin("frontier", tostring(s.world), what)
+							ctx.close()
+						end)
+					end
+				end
+			end,
+		},
+		{
 			-- Phase E63: the big surprise of every world
 			label = Loc.t("test.tab.surprises"),
 			build = function(content: Frame)

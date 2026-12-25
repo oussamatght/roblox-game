@@ -97,7 +97,12 @@ local function give(player: Player, target: Instance, itemId: string)
 	end
 end
 
+-- E66: when each player was hurt last (anything) and got the last wound; `left` = stacks when that wound came
+local hurtAt: { [Player]: number } = {}
+local wounds: { [Player]: { at: number, stacks: number } } = {}
+
 local function resetCharacter(p: Player)
+	hurtAt[p], wounds[p] = nil, nil
 	p:SetAttribute("Bleeding", nil)
 	p:SetAttribute("Regen", nil)
 	p:SetAttribute("StaminaRegenMult", nil)
@@ -107,9 +112,14 @@ end
 
 function Survival:Start()
 	vitals.Damaged:Connect(function(player: Player, dmg: number, _pos: Vector3?, cause: string)
+		if dmg > 0 then
+			hurtAt[player] = os.clock()
+		end
 		if (cause == "zombie" or cause == "boss") and dmg > 0 and not player:GetAttribute("Downed") then
 			if rng:NextNumber() < Logic.bleedChance(cfg(), dmg) then
-				player:SetAttribute("Bleeding", Logic.addBleed(cfg(), player:GetAttribute("Bleeding") or 0))
+				local stacks = Logic.addBleed(cfg(), player:GetAttribute("Bleeding") or 0)
+				wounds[player] = { at = os.clock(), stacks = stacks }
+				player:SetAttribute("Bleeding", stacks)
 			end
 		end
 	end)
@@ -128,6 +138,7 @@ function Survival:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		regen[p], water[p] = nil, nil
+		hurtAt[p], wounds[p] = nil, nil
 	end)
 	local TICK = 0.5
 	task.spawn(function()
@@ -139,7 +150,24 @@ function Survival:Start()
 				if not hum or hum.Health <= 0 then
 					continue
 				end
+				local ease = Config.get("Balance").ease
 				local stacks = p:GetAttribute("Bleeding") or 0
+				local wound = wounds[p]
+				if stacks > 0 and wound then
+					local left =
+						math.min(stacks, Logic.woundsLeft(ease.woundCloses, wound.stacks, now - wound.at))
+					if left < stacks then
+						stacks = left
+						p:SetAttribute("Bleeding", left > 0 and left or nil)
+					end
+				end
+				if stacks == 0 and not p:GetAttribute("Downed") then
+					local since = now - (hurtAt[p] or 0)
+					local back = Logic.recover(ease.recover, hum.Health, hum.MaxHealth, since, TICK)
+					if back > 0 then
+						vitals.heal(p, back)
+					end
+				end
 				if stacks > 0 and not p:GetAttribute("Downed") then
 					vitals.damage(p, Logic.bleedDamage(c, stacks, TICK), nil, "bleed")
 				end

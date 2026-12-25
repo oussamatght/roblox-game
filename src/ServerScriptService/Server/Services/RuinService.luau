@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Logic = require(Shared.Logic.Ruins)
+local Frontiers = require(Shared.Logic.Frontiers)
 local Humans = require(Shared.Logic.Humans)
 local Net = require(Shared.Net.Server)
 local Signal = require(Shared.Util.Signal)
@@ -62,6 +63,15 @@ function RS.site(id: string): Site?
 	return sites[id]
 end
 
+-- every place: the old ones and (E67) the villages and camps of the frontiers
+local function defs(): { any }
+	local out = table.clone(cfg().sites)
+	for _, d in Frontiers.ruins(Config.get("Frontiers")) do
+		table.insert(out, d)
+	end
+	return out
+end
+
 local function rootOf(p: Player): BasePart?
 	return p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
@@ -107,12 +117,7 @@ local function discover(s: Site)
 					n += 1
 				end
 				pay(p, cfg().reward.found, s.def.world)
-				Net.fire(
-					p,
-					"Notify",
-					"ruin.found",
-					{ name = "ruin." .. s.def.kind, n = n, total = #cfg().sites }
-				)
+				Net.fire(p, "Notify", "ruin.found", { name = "ruin." .. s.def.kind, n = n, total = #defs() })
 			end
 		end
 	end
@@ -326,7 +331,10 @@ end
 
 function RS:Start()
 	local places = Logic.places(cfg(), Config.get("Zones"))
-	for _, def in cfg().sites do
+	for id, at in Frontiers.places(Config.get("Frontiers")) do
+		places[id] = at
+	end
+	for _, def in defs() do
 		local s: Site = {
 			def = def,
 			kind = cfg().kinds[def.kind],
@@ -398,7 +406,7 @@ function RS:Start()
 			task.wait(1)
 		end
 	end)
-	log:info("%d wrecked places", #cfg().sites)
+	log:info("%d wrecked places", #defs())
 end
 
 function RS:Destroy()
