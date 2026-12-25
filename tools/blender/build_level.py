@@ -249,7 +249,7 @@ def outside():
 
 
 # build ---------------------------------------------------------------------------------------------------------------------
-shells = {n: room(n, r).to_object("Room_" + n, shell_c) for n, r in L.ROOMS.items()}
+shells = {n: room(n, r).to_object("Room_" + n, shell_c) for n, r in L.ROOMS.items() if n not in getattr(L, "OPEN", ())}  # OPEN: under the sky, drawn by L.outside
 shells["Reveals"] = reveals().to_object("Room_Reveals", shell_c)
 for q in L.RAMPS:
     ramp(*q)

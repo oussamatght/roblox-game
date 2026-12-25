@@ -1,11 +1,19 @@
 --!strict
 -- Phase H2: the captain's safe. The code is checked by the server (ChapterCode).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Shared
 local C = require(Shared.UI.Components)
 local Theme = require(Shared.UI.Theme)
 local Loc = require(Shared.Localization)
 local Net = require(Shared.Net.Client)
+
+-- the number keys, above the letters and on the right
+local KEYS: { [Enum.KeyCode]: string } = { [Enum.KeyCode.Backspace] = "C" }
+for i, name in { "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" } do
+	KEYS[(Enum.KeyCode :: any)[name]] = tostring(i - 1)
+	KEYS[(Enum.KeyCode :: any)["Keypad" .. name]] = tostring(i - 1)
+end
 
 return function(ctx: any)
 	local typed, busy = "", false
@@ -72,4 +80,13 @@ return function(ctx: any)
 			Font = Enum.Font.Code,
 		})
 	end
+	local keys = UserInputService.InputBegan:Connect(function(input: InputObject)
+		local k = KEYS[input.KeyCode]
+		if k then
+			press(k)
+		end
+	end)
+	box.Destroying:Connect(function()
+		keys:Disconnect()
+	end)
 end

@@ -46,7 +46,7 @@ Each ending unlocks a unique title, emblem and cosmetic; Dawn Protocol content a
 - A Codex menu: Characters, Locations, Infected Types, Documents, Audio Logs, Timeline.
 - Collectibles: 40 audio logs, 60 documents, 25 dog tags, 12 hidden "ECHO Beacons" (unlock a rare cosmetic set).
 
-### Echo's lost nights (chapters made in Blender, H1-H8)
+### Echo's lost nights (chapters made in Blender, H1-H9)
 1. **The Last Call** (Greywood police station). Every night at 3:17 the dead call the emergency line, and dispatcher
    **Ines Varga** answers, because the Choir leaves the living alone while somebody talks to it. **Anton Weiss**, the
    Warden, locked the cells to keep the town safe and himself in with them. Ines reveals the first call: two days before the
@@ -56,5 +56,8 @@ Each ending unlocks a unique title, emblem and cosmetic; Dawn Protocol content a
    organ so that the patients lie still. He remembers: three weeks ago six members of Echo signed the papers in room 214;
    AEGIS recorded their voices for four nights, and they do not remember it. The Choir needed a voice nobody would hang up
    on. Choice: take the reel (proof, but the Choir hunts you), or burn it.
-3. **The Transmitter** (announced). With the reel: a fifth voice on it reads coordinates. Without it: your own voice, now
-   angry, comes from the old transmitter.
+3. **The Transmitter** (radio station on the mountain). Somebody sends the player's own voice to every radio, each night at 3:17.
+   **Viktor Amsel**, the Cantor, wanted to build a voice everybody would follow, and now sings through the horns in the yard.
+   In the studio sits **Jonas Reke**, Echo Six: six signed, five went home and forgot, one had to stay and teach the voice new
+   words. Choice: tell the valley the truth (Jonas stays, the Choir hunts you), or pull the plug (Jonas comes along).
+4. **The 3:17 Train** (announced). In the tunnels under Greywood a train starts that nobody drives.

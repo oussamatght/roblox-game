@@ -1137,6 +1137,7 @@ local bosses: { [string]: any } = {
 		habits = { "twitch", "search" },
 		clips = { cleave = "scythe" },
 	},
+	TheCantor = { style = "queen", hover = 0.1, tilt = 6, arm = 12, habits = { "search", "twitch" } },
 	WardMatron = { style = "queen", hover = 0.1, tilt = 8, arm = 10, habits = { "search", "twitch" } },
 	PaleQueen = { style = "queen", clips = { summon = "raise", shards = "cast" } },
 	RedDevil = {

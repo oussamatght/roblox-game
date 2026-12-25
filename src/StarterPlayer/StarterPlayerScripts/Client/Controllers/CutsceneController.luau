@@ -886,9 +886,10 @@ function CS.play(id: string, anchor: Vector3?, subject: string?, scale: number?,
 	local sub = C.label(gui, "", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.new(0.84, 0, 0, 52),
+		Size = UDim2.new(0.84, 0, 0, 68),
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextSize = Theme.size(20),
+		TextStrokeTransparency = 0.35,
 		TextWrapped = true,
 	})
 	-- location / specimen caption (top-left, under the letterbox)

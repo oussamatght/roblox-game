@@ -146,7 +146,7 @@ class Mesh:
 
     def panel(self, o, u, v, lu, lv, c, mat, cell=2.6, holes=(), shade=None):
         """flat surface from o along u and v with rectangular holes (u0, v0, u1, v1), cut into cells for baked light.
-        normal = u x v. shade(u, v) -> colour factor"""
+        normal = u x v. shade(u, v) -> colour factor (or one for each of r, g, b)"""
         o, u, v = Vector(o), Vector(u), Vector(v)
 
         def cuts(n, marks):
@@ -175,7 +175,7 @@ class Mesh:
                 q = []  # one colour per corner, so stains blend instead of making tiles
                 for x, y in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
                     k = shade(us[x], vs[y]) if shade else 1
-                    q.append(tuple(min(1, w * k) for w in c))
+                    q.append(tuple(min(1, w * f) for w, f in zip(c, k if isinstance(k, tuple) else (k, k, k))))
                 self.f.append(([at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], q, mat, False))
 
     # to Blender -----------------------------------------------------------------------------------------------------

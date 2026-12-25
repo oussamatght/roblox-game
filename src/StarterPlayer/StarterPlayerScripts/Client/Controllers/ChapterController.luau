@@ -374,6 +374,45 @@ local function sparks(at: Vector3, n: number, color: Color3)
 	end)
 end
 
+-- the horn somebody sings through; ends when `song` moves on
+local song = 0
+local function singing(at: Vector3, mine: number)
+	local amber = Color3.fromRGB(255, 160, 80)
+	local top = at + Vector3.new(0, 6.5, 0)
+	local lamp = Instance.new("Part")
+	lamp.Name, lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.CanTouch =
+		"HornLight", true, false, false, false
+	lamp.Shape, lamp.Size, lamp.Material, lamp.Color =
+		Enum.PartType.Ball, Vector3.one * 1.1, Enum.Material.Neon, amber
+	lamp.Position = top + Vector3.new(0, 1.8, 0)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Shadows = amber, 46, 3, false
+	l.Parent = lamp
+	lamp.Parent = Workspace
+	local voices = horror().whispers
+	local n = 0
+	while song == mine and state do
+		n += 1
+		if n % 3 == 1 then
+			Mix.play(voices[rng:NextInteger(1, #voices)], top, 1, 0.75, "explosion")
+		end
+		local wave = Instance.new("Part")
+		wave.Anchored, wave.CanCollide, wave.CanQuery, wave.CanTouch, wave.CastShadow =
+			true, false, false, false, false
+		wave.Shape, wave.Material, wave.Color = Enum.PartType.Ball, Enum.Material.ForceField, amber
+		wave.Size, wave.Position, wave.Transparency = Vector3.one * 2, top, 0.2
+		wave.Parent = Workspace
+		TweenService:Create(wave, TweenInfo.new(1.3), { Size = Vector3.one * 26, Transparency = 1 }):Play()
+		task.delay(1.4, function()
+			wave:Destroy()
+		end)
+		l.Brightness = 3.4
+		TweenService:Create(l, TweenInfo.new(0.7), { Brightness = 1.6 }):Play()
+		task.wait(0.8)
+	end
+	lamp:Destroy()
+end
+
 -- current runs over the wet floor
 local function arcs(centre: Vector3, radius: number, seconds: number)
 	local till = os.clock() + seconds
@@ -556,6 +595,44 @@ local function wayTo(at: Vector3): string
 	return string.format("   %s%s %d m", ARROWS[i], level, math.floor(to.Magnitude * 0.28 + 0.5))
 end
 
+-- snow over the open parts of a level, drawn by this client only
+local flakes: { Instance } = {}
+local flakesOf: Instance? = nil
+local function snowfall(folder: Instance?, id: string?)
+	if folder == flakesOf then
+		return
+	end
+	flakesOf = folder
+	for _, p in flakes do
+		p:Destroy()
+	end
+	table.clear(flakes)
+	local def = id and Logic.byId(Config.get("Chapters"), id)
+	local origin = folder and folder:GetAttribute("At")
+	if not def or not def.snow or typeof(origin) ~= "CFrame" then
+		return
+	end
+	for _, c in def.snow do
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.Transparency = "Snowfall", true, 1
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.Size = Vector3.new(c.size[1], c.size[2], c.size[3])
+		p.CFrame = origin * CFrame.new(c.at[1], c.at[2], c.at[3])
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		e.EmissionDirection = Enum.NormalId.Bottom
+		e.Rate, e.Lifetime, e.Speed = c.rate, NumberRange.new(5, 6), NumberRange.new(4, 6)
+		e.Size = NumberSequence.new(0.15)
+		e.Transparency = NumberSequence.new(0.15)
+		e.Color = ColorSequence.new(Color3.fromRGB(226, 234, 246))
+		e.SpreadAngle, e.Acceleration = Vector2.new(14, 14), Vector3.new(0.7, 0, 0.3)
+		e.LightInfluence, e.LightEmission = 0.75, 0.1
+		e.Parent = p
+		p.Parent = Workspace
+		table.insert(flakes, p)
+	end
+end
+
 function CC:Start()
 	for tag, fn in { LevelDoor = addDoor, LevelLamp = addLamp } :: { [string]: (Instance) -> () } do
 		for _, i in CollectionService:GetTagged(tag) do
@@ -608,6 +685,7 @@ function CC:Start()
 		Net.on("ChapterState", function(new: any)
 			local before = state
 			state = new
+			snowfall(new and new.folder, new and new.id)
 			if new and not before then
 				nextScare = os.clock() + 14
 				loop(horror().ambient.ward, 0.35)
@@ -719,6 +797,16 @@ function CC:Start()
 				task.wait(0.22)
 			end
 		end)
+	end
+	fx.dial = function(at: Vector3)
+		Mix.play(Config.get("Audio").footsteps.metal, at, 0.7, 2.1, "world")
+	end
+	-- the boss sings through one horn: light, rings of sound and voices show which
+	fx.speaks = function(at: Vector3?)
+		song += 1
+		if at then
+			task.spawn(singing, at, song)
+		end
 	end
 	fx.windup = function(at: Vector3)
 		Mix.play(horror().growl, at, 1, 0.65, "explosion")

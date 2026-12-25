@@ -15,6 +15,7 @@ local def = {
 		take = "ch_hospital_end_take",
 		leave = "ch_hospital_end_leave",
 	},
+	next = "Transmitter",
 	music = { calm = "DreadF", later = "DreadH" },
 	person = { piece = "tomas", name = "ch.tomas", height = 5.6 },
 	voices = { tape = "echo", ines = "tomas", take = "tomas", leave = "tomas" }, -- who says ch.Hospital.say.<flag>

@@ -51,12 +51,14 @@ type Session = {
 	foes: { [string]: any }, -- mark -> infected
 	extra: { any }, -- escape horde and the boss's helpers
 	boss: any?,
-	bossUntil: { slam: number, stun: number, called: boolean, waitFrom: number },
+	bossUntil: { slam: number, stun: number, called: boolean, waitFrom: number, song: number },
 	panels: { [string]: number },
 	escapeAt: number?,
 	nextChaser: number,
 	exitFrom: number?,
 	warm: number, -- os.clock() of the last push
+	dials: { number }, -- what the tuning wheels show
+	live: string?, -- the horn the boss sings through
 	over: boolean,
 }
 
@@ -406,6 +408,41 @@ local function askInes(s: Session, p: Player)
 	end
 end
 
+-- a lit number on a tuning stand; the stand leans back
+local function numberPlate(s: Session, at: CFrame, n: number): TextLabel
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.Transparency, p.Size = "Number", true, 1, Vector3.new(1.2, 0.95, 0.05)
+	p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+	p.CFrame = at * CFrame.Angles(math.rad(-24), 0, 0) * CFrame.new(0, 0, 0.06)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face, gui.PixelsPerStud, gui.LightInfluence, gui.Brightness = Enum.NormalId.Back, 60, 0, 2
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	local t = Instance.new("TextLabel")
+	t.Size, t.BackgroundTransparency, t.TextScaled = UDim2.fromScale(1, 1), 1, true
+	t.Font, t.TextColor3, t.Text = Enum.Font.Code, Color3.fromRGB(255, 176, 90), tostring(n)
+	t.Parent = gui
+	gui.Parent = p
+	p.Parent = s.things
+	return t
+end
+
+local function turnDial(s: Session, p: Player, u: any, i: number, face: TextLabel)
+	local k = s.def.dials
+	local why = L.blocked(u, s.state)
+	if why == "need" then
+		Net.fire(p, "Notify", "ch.need.dial")
+	end
+	if why then
+		return
+	end
+	s.dials[i] = L.turn(k, s.dials[i])
+	face.Text = tostring(s.dials[i])
+	tell(s, "dial", s.place.site.marks[k.at[i]].Position)
+	if L.tuned(k, s.dials) then
+		setFlag(s, k.flag)
+	end
+end
+
 -- everything that can be used now, from the state
 function fill(s: Session)
 	s.things:ClearAllChildren()
@@ -432,6 +469,26 @@ function fill(s: Session)
 		end)
 	end
 	for _, u in s.def.use do
+		if u.dials then
+			for i, at in s.def.dials.at do
+				local face =
+					numberPlate(s, marks[at], if f[u.gives] then s.def.dials.answer[i] else s.dials[i] or 0)
+				if not f[u.gives] then
+					local part = prompt(
+						s,
+						marks[at] * CFrame.new(0, -2, 0.6),
+						"Dial_" .. i,
+						"ch.use.tune",
+						"ch.do.tune",
+						u.hold
+					)
+					onUse(s, part, function(p)
+						turnDial(s, p, u, i, face)
+					end)
+				end
+			end
+			continue
+		end
 		if f[u.gives] then
 			continue
 		end
@@ -561,7 +618,8 @@ function fill(s: Session)
 		for _, id in s.def.boss.panels do
 			local part = prompt(s, marks[id], id, k.name, k.action, k.hold)
 			local spark = Color3.fromRGB(k.color[1], k.color[2], k.color[3])
-			glow(part, spark, if os.clock() >= (s.panels[id] or 0) then 16 else 0)
+			local ready = os.clock() >= (s.panels[id] or 0) and (not s.def.boss.speaks or s.live == id)
+			glow(part, spark, if ready then 16 else 0)
 			onUse(s, part, function(p)
 				CS.throwPanel(s, p, id)
 			end)
@@ -586,6 +644,13 @@ local function bossStunned(s: Session): boolean
 	return os.clock() < s.bossUntil.stun
 end
 
+-- the boss sings through another horn (none while he is silenced)
+local function sing(s: Session, id: string?)
+	s.live = id
+	tell(s, "speaks", id and s.place.site.marks[id].Position)
+	fill(s)
+end
+
 function startBoss(s: Session)
 	local b = s.def.boss
 	local z = spawnFoe(s, b.at, b.kind, nil)
@@ -593,7 +658,8 @@ function startBoss(s: Session)
 		return
 	end
 	s.boss = z
-	s.bossUntil = { slam = os.clock() + b.slam.every + 6, stun = 0, called = false, waitFrom = 0 }
+	s.bossUntil = { slam = os.clock() + b.slam.every + 6, stun = 0, called = false, waitFrom = 0, song = 0 }
+	s.live = nil
 	table.clear(s.panels)
 	setDoor(s, s.def.arena.door, false)
 	z.model:SetAttribute("Boss", b.kind)
@@ -658,6 +724,10 @@ local function endBoss(s: Session)
 		zs.despawn(e)
 	end
 	table.clear(s.extra)
+	if s.live then
+		s.live = nil
+		tell(s, "speaks", nil)
+	end
 	setDoor(s, s.def.arena.door, true)
 	for p in s.members do
 		Net.fire(p, "BossState", "defeated", s.def.boss.kind)
@@ -674,7 +744,20 @@ function CS.throwPanel(s: Session, p: Player, id: string): boolean
 		Net.fire(p, "Notify", b.panel.wait, { s = math.ceil(s.panels[id] - now) })
 		return false
 	end
+	if b.speaks and s.live ~= id then
+		-- a silent horn: nothing to cut, only current
+		s.panels[id] = now + 3
+		tell(s, "spark", s.place.site.marks[id].Position, b.look)
+		vitals.damage(p, b.sting, s.place.site.marks[id].Position, "hazard")
+		Net.fire(p, "Notify", "ch.horn.wrong")
+		return false
+	end
 	s.panels[id] = now + b.recharge
+	if b.speaks then
+		s.live = nil
+		s.bossUntil.song = now + b.warn + b.stun
+		tell(s, "speaks", nil)
+	end
 	for q in s.members do
 		for kind, n in b.supply do
 			ammo.add(q, kind, n)
@@ -737,6 +820,10 @@ local function bossTick(s: Session, now: number)
 		return
 	end
 	s.bossUntil.waitFrom = 0
+	if b.speaks and now >= s.bossUntil.song then
+		s.bossUntil.song = now + b.speaks
+		sing(s, L.horn(b.panels, s.panels, s.live, now, rng:NextNumber()))
+	end
 	local prey, dist = nearestTo(s, z.root.Position)
 	if prey then
 		z.noisePos, z.noiseT = prey, now
@@ -1062,7 +1149,9 @@ function CS.start(p: Player, id: string, again: boolean?, back: Vector3?): (bool
 		foes = {},
 		extra = {},
 		boss = nil,
-		bossUntil = { slam = 0, stun = 0, called = false, waitFrom = 0 },
+		bossUntil = { slam = 0, stun = 0, called = false, waitFrom = 0, song = 0 },
+		dials = {},
+		live = nil,
 		panels = {},
 		escapeAt = nil,
 		nextChaser = 0,

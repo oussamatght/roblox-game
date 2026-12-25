@@ -11,6 +11,7 @@
 --   person = who waits at the mark Ines (body = ArtLibrary/Folk, or piece = a figure from the level's Blender kit), voices = { [flag] = speaker of ch.<id>.say.<flag> }, gift = weapon found inside,
 --   boss.wakes / gear / panel / cut / look. Further chapters: one child module each (Hospital).
 local Hospital = require(script.Hospital)
+local Transmitter = require(script.Transmitter)
 local chapters: { any } = {
 	{
 		id = "Station",
@@ -170,6 +171,7 @@ local chapters: { any } = {
 		again = { credits = 400, xp = 150, tokens = 0 }, -- every further time
 	},
 	Hospital.def,
+	Transmitter.def,
 }
 
 local C = {}
@@ -325,6 +327,7 @@ C.creatures = {
 		nightOnly = false,
 	},
 	WardMatron = Hospital.creatures.WardMatron,
+	TheCantor = Transmitter.creatures.TheCantor,
 }
 
 return {
@@ -383,9 +386,10 @@ return {
 				tint = { 236, 244, 246 },
 			},
 			Hospital = Hospital.look,
+			Transmitter = Transmitter.look,
 		},
 	},
 	films = C.films, -- chapter 1
-	later = { Hospital.films }, -- the chapters after it
+	later = { Hospital.films, Transmitter.films }, -- the chapters after it
 	creatures = C.creatures,
 }

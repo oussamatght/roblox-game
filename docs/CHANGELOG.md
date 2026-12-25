@@ -856,3 +856,8 @@
 - H8: chapter 2 "The Night Ward": St. Halden Hospital, the Matron and Tomas modelled in Blender; follows chapter 1 by itself.
 - Fix: the infected could not pass the station's east lobby door. Fix: radio lines of a story went on after leaving it.
 - Specs: Chapter80, Saves81, View82, Hospital83.
+- H9 Chapter 3 "The Transmitter": a radio station on a snowy mountain, built in Blender (18 rooms, bunker, yard, mast, cable railway;
+  two new kits). Three wheels in the hall of valves must be set to the numbers in the papers. The Cantor sings through one of three
+  horns and is almost untouchable until the right one is silenced; a wrong horn gives a shock. Jonas Reke, the sixth member of Echo,
+  two endings. Falling snow. Follows chapter 2 by itself.
+- H9: the code lock takes number keys and Backspace as well as clicks. Film subtitles have an outline.

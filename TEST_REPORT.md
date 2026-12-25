@@ -6,12 +6,12 @@ key presses; where a test tool moved the character this is said.
 ## Automatic
 | Check | Result |
 |---|---|
-| Unit tests at start of the game (all old ones kept) | 496 passed, 0 failed |
+| Unit tests at start of the game (all old ones kept) | 500 passed, 0 failed |
 | `tools/static_check.py`, `tools/check_utf8.py`, stylua, selene | no errors (selene: 46 old warnings) |
 | `rojo build default.project.json` | builds |
 | Search for secrets before each push | nothing found |
 
-New test files: Chapter80, Saves81, View82, Hospital83.
+New test files: Chapter80, Saves81, View82, Hospital83, Transmitter84.
 
 ## Played by one player
 | What | Result |
@@ -20,6 +20,8 @@ New test files: Chapter80, Saves81, View82, Hospital83.
 | Chapter 2: register, wrong and right code, valve, boiler, stairs, tape, Matron, Tomas, choice, escape, ending, reward | works (same) |
 | Both endings of chapter 2 | work |
 | Chapter 2 starts by itself after chapter 1 | works |
+| Chapter 3: papers, safe code typed on the keyboard, crank, engine, machine gun, three wheels, the Cantor (seven horns until he falls), Jonas | works (moved between rooms by a test command, player made unkillable for the test) |
+| Both endings of chapter 3, with film, reward and return to the open world | work (the boss fight was skipped by command in these two runs) |
 | Tape recorder saves; dying brings you back at the recorder after about 8 s | works |
 | New Game, Continue, Load, second confirmation, delete, switching between saves | work, with Studio's temporary memory |
 | Third person, four graphics presets | work |
@@ -27,13 +29,14 @@ New test files: Chapter80, Saves81, View82, Hospital83.
 ## Can every place be reached on foot?
 A script asked Roblox's pathfinding for the way from the start to every mark, with doors open.
 - Hospital: 61 of 61 places.
+- Transmitter: 71 of 71 places.
 - Station: 61 of 62. The last one is the wall clock, which nobody has to reach.
 - This found a fault: people could walk through the lobby's east door, the infected could not. The door was moved by half a
   stud in Blender, and a new test guards against it.
 
 ## Two real players (Studio server with two clients)
-44 checks over both chapters, 0 failed. Among them: both see the same doors and papers, a wrong code is refused, the guest can
-close a pump, only the host decides, the exit waits for the friend, each gets their own reward, only the host's save changes,
+69 checks over all three chapters in one run, 0 failed. Among them: both see the same doors and papers, a wrong code is refused, the guest can
+close a pump, both turn the wheels together, the guest silences a horn, only the host decides, the exit waits for the friend, each gets their own reward, only the host's save changes,
 the host leaving does no harm.
 
 ## Not tested

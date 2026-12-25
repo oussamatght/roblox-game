@@ -393,3 +393,6 @@
 - 2026-12-25 (H6): First person stays the default; third person is a choice of each player.
 - 2026-12-25 (H8): Chapter 2 is another place of world 1 (the hospital on the hill), because the story goes on the same night.
 - 2026-12-25 (H8): The hospital uses its own green sign with an H. The red cross is a protected emblem.
+- 2026-12-25 (H9): The three wheels are one row in `use` with `dials = true`, so the old test "every goal is given by something" holds unchanged.
+- 2026-12-25 (H9): The horn he sings through is chosen by the server and shown by light, rings and sound, never by sound alone.
+- 2026-12-25 (H9): The Cantor's health was doubled after the first test fight, which was over in two pauses of his song.

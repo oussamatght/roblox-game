@@ -135,6 +135,43 @@ function L.shield(b: any, facing: Vector3, toShooter: Vector3, stunned: boolean)
 	return if a.Unit:Dot(c.Unit) >= b.front then b.shield else 1
 end
 
+-- tuning wheels: one step further; the wheels are right when each shows its number
+function L.turn(k: any, now: number?): number
+	return ((now or 0) + 1) % k.steps
+end
+
+function L.tuned(k: any, shown: { number }): boolean
+	for i, want in k.answer do
+		if (shown[i] or 0) ~= want then
+			return false
+		end
+	end
+	return true
+end
+
+-- the horn the boss sings through next: a ready one, not the same again when there is a choice. roll = 0..1
+function L.horn(
+	ids: { string },
+	readyAt: { [string]: number },
+	last: string?,
+	now: number,
+	roll: number
+): string?
+	local ready = {}
+	for _, id in ids do
+		if now >= (readyAt[id] or 0) then
+			table.insert(ready, id)
+		end
+	end
+	if #ready > 1 and last then
+		local i = table.find(ready, last)
+		if i then
+			table.remove(ready, i)
+		end
+	end
+	return ready[math.clamp(math.floor(roll * #ready) + 1, 1, math.max(1, #ready))]
+end
+
 -- a new run through a finished chapter: the documents and the count stay, the rest starts again
 function L.again(s: State)
 	s.flags, s.loot, s.dead = {}, {}, {}

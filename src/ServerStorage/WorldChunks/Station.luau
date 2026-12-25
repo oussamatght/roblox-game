@@ -96,6 +96,7 @@ function W.build(name: string, at: CFrame, parent: Instance): Site
 	local level = LevelMesh.load(name)
 	local folder = Instance.new("Folder")
 	folder.Name = name
+	folder:SetAttribute("At", at)
 	folder.Parent = parent
 	LevelMesh.build(level, at, folder)
 	local doors, lamps = Instance.new("Folder"), Instance.new("Folder")
