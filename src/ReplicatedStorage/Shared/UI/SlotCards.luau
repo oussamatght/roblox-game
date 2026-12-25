@@ -25,6 +25,8 @@ function SC.build(
 	buttons: (Frame, any) -> ()
 ): ScrollingFrame
 	local box = C.list(parent, { Size = UDim2.fromScale(1, 1) })
+	local rtl = Loc.isRtl()
+	local left = if rtl then 268 else 62 -- where the words begin: after the number, or after the buttons in Arabic
 	for i, v in list do
 		local card = C.panel(box, {
 			Name = "Slot" .. i,
@@ -32,7 +34,7 @@ function SC.build(
 			Size = UDim2.new(1, -10, 0, Theme.size(96)),
 		})
 		C.label(card, tostring(i), {
-			Position = UDim2.fromOffset(14, 0),
+			Position = if rtl then UDim2.new(1, -54, 0, 0) else UDim2.fromOffset(14, 0),
 			Size = UDim2.new(0, 40, 1, 0),
 			TextSize = Theme.size(38),
 			Font = Theme.font(true),
@@ -57,7 +59,7 @@ function SC.build(
 			})
 		end
 		C.label(card, title .. (if i == current and not v.empty then "   ●" else ""), {
-			Position = UDim2.fromOffset(62, 6),
+			Position = UDim2.fromOffset(left, 6),
 			Size = UDim2.new(1, -330, 0, Theme.size(28)),
 			TextSize = Theme.size(20),
 			Font = Theme.font(true),
@@ -65,14 +67,14 @@ function SC.build(
 			TextWrapped = false,
 		})
 		C.label(card, line, {
-			Position = UDim2.fromOffset(62, Theme.size(34)),
+			Position = UDim2.fromOffset(left, Theme.size(34)),
 			Size = UDim2.new(1, -330, 0, Theme.size(24)),
 			TextSize = Theme.size(16),
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			TextWrapped = false,
 		})
 		C.label(card, small, {
-			Position = UDim2.fromOffset(62, Theme.size(58)),
+			Position = UDim2.fromOffset(left, Theme.size(58)),
 			Size = UDim2.new(1, -330, 0, Theme.size(22)),
 			TextSize = Theme.size(14),
 			TextColor3 = Theme.Color.TextDim,
@@ -82,19 +84,21 @@ function SC.build(
 		if not v.empty and not v.unknown then
 			C.progress(card, v.progress or 0, Theme.Color.Amber, {
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 62, 1, -7),
+				Position = UDim2.new(0, left, 1, -7),
 				Size = UDim2.new(1, -330, 0, 4),
 			})
 		end
 		local side = C.frame(card, {
 			Name = "Side",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -12, 0.5, 0),
+			AnchorPoint = Vector2.new(if rtl then 0 else 1, 0.5),
+			Position = UDim2.new(if rtl then 0 else 1, if rtl then 12 else -12, 0.5, 0),
 			Size = UDim2.new(0, 240, 0, Theme.size(44)),
 		})
 		local row = Instance.new("UIListLayout")
 		row.FillDirection, row.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 8)
-		row.HorizontalAlignment = Enum.HorizontalAlignment.Right -- rtl-ok: mirrored with the card
+		row.HorizontalAlignment = if rtl
+			then Enum.HorizontalAlignment.Left
+			else Enum.HorizontalAlignment.Right
 		row.VerticalAlignment, row.SortOrder = Enum.VerticalAlignment.Center, Enum.SortOrder.LayoutOrder
 		row.Parent = side
 		buttons(side, v)

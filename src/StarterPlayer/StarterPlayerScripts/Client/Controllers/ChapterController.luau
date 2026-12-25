@@ -151,6 +151,10 @@ local function addLamp(p: Instance)
 		if not light or not p:IsA("BasePart") then
 			return
 		end
+		-- H6: small lamps never throw shadows; of the others GraphicsController keeps the closest ones
+		if light:IsA("Light") then
+			light.Shadows = ((light :: any).Range :: number) >= 20
+		end
 		lamps[p] = {
 			part = p,
 			light = light :: any,
@@ -227,7 +231,6 @@ local function lampStep(dt: number)
 		end
 		if show then
 			l.light.Brightness = b
-			l.light.Shadows = far < 60 and l.light.Range >= 20
 		end
 		if far < 90 and not l.tube and l.group ~= "red" then
 			findTube(l)

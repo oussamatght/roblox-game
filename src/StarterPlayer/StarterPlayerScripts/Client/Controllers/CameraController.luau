@@ -1,5 +1,5 @@
 --!strict
--- Custom first-person camera (CameraType Scriptable): mouse/gamepad/touch look, ADS FOV + sensitivity scaling,
+-- Custom first-person / over-the-shoulder camera (CameraType Scriptable): mouse/gamepad/touch look, ADS FOV + sensitivity scaling,
 -- recoil that pushes real aim up and partially recovers, camera shake, aim-assist nudge.
 local Profile = require(game:GetService("ReplicatedStorage").Shared.Util.Profile)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Cam = {}
 Cam.Deps = { "InputController" }
 local inputCtl: any = nil
+local gameSettings = UserSettings():GetService("UserGameSettings")
 
 function Cam:Init(all)
 	inputCtl = all.InputController
@@ -55,6 +56,32 @@ local override = false
 local provider: ((yaw: number, pitch: number, dt: number) -> (CFrame, number?))? = nil
 local gamepadMove = Vector3.zero
 local gamepadLook = Vector3.zero
+-- H6: over-the-shoulder view (Config/ThirdPerson). The eyes stay the eyes: shots, aiming and range start there.
+local TP = Config.get("ThirdPerson").camera
+local wantThird, third = false, false
+local eye = CFrame.identity -- the first-person view of this frame
+local behind = CFrame.identity -- the view from the shoulder of this frame
+local reach = 0 -- how far back the camera is now, 0-1
+local probe = RaycastParams.new()
+probe.FilterType = Enum.RaycastFilterType.Exclude
+probe.RespectCanCollide = true
+
+function Cam.setThird(on: boolean)
+	wantThird = on
+end
+
+-- true while the picture is really taken from behind the body
+function Cam.isThird(): boolean
+	return third
+end
+
+function Cam.aimAmount(): number
+	return aimAmount
+end
+
+function Cam.lastShot(): number
+	return lastKick
+end
 
 function Cam.kick(pitchDeg: number, yawDeg: number)
 	pitch += math.rad(pitchDeg)
@@ -187,6 +214,70 @@ end
 local bodyHidden = false
 function Cam.setBodyHidden(on: boolean)
 	bodyHidden = on
+end
+
+-- the shoulder camera: first out to the side, then back, a ball against the walls
+local function sweep(from: Vector3, to: Vector3): (Vector3, number)
+	local way = to - from
+	if way.Magnitude < 0.01 then
+		return to, 1
+	end
+	local hit = Workspace:Spherecast(from, TP.radius, way, probe)
+	if not hit then
+		return to, 1
+	end
+	local share = math.clamp((hit.Distance - TP.keep) / way.Magnitude, 0, 1)
+	return from + way * share, share
+end
+
+local function shoulder(char: Model, dt: number): CFrame
+	local ignore: { Instance } = { char }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	for _, name in { "Zombies", "Humans", "VFX", "Projectiles" } do
+		local f = Workspace:FindFirstChild(name)
+		if f then
+			table.insert(ignore, f)
+		end
+	end
+	probe.FilterDescendantsInstances = ignore
+	local a = aimAmount
+	local side, up = TP.side + (TP.aimSide - TP.side) * a, TP.up + (TP.aimUp - TP.up) * a
+	local back = TP.back + (TP.aimBack - TP.back) * a
+	local beside = sweep(eye.Position, eye * Vector3.new(side, up, 0))
+	local _, share = sweep(beside, beside - eye.LookVector * back)
+	reach = if share < reach then share else reach + (share - reach) * math.min(1, TP.out * dt)
+	return eye.Rotation + (beside - eye.LookVector * back * reach)
+end
+
+-- where a shot starts and the way it goes. In third person it goes from the eyes to the point under the crosshair.
+function Cam.aim(): (Vector3, Vector3)
+	local cam = Workspace.CurrentCamera
+	if not third or not cam then
+		local cf = if cam then cam.CFrame else eye
+		return cf.Position, cf.LookVector
+	end
+	local look = behind.LookVector
+	-- start level with the eyes: things between the camera and the body are not targets
+	local start = behind.Position + look * math.max(0, (eye.Position - behind.Position):Dot(look))
+	local p = RaycastParams.new()
+	p.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = { cam }
+	if Players.LocalPlayer.Character then
+		table.insert(ignore, Players.LocalPlayer.Character)
+	end
+	p.FilterDescendantsInstances = ignore
+	p.CollisionGroup = "Shot"
+	local hit = Workspace:Raycast(start, look * TP.aimRange, p)
+	local at = if hit then hit.Position else start + look * TP.aimRange
+	local way = at - eye.Position
+	if way.Magnitude < TP.aimMin or way.Unit:Dot(look) < 0.5 then
+		return eye.Position, look
+	end
+	return eye.Position, way.Unit
 end
 
 function Cam:Start()
@@ -328,7 +419,12 @@ function Cam:Start()
 				return
 			end
 			cam.CameraType = Enum.CameraType.Scriptable
-			setCharacterFirstPersonVisible(char, provider == nil or bodyHidden)
+			third = wantThird and provider == nil and player:GetAttribute("Scoped") ~= true
+			if player:GetAttribute("ThirdView") ~= (third or nil) then
+				player:SetAttribute("ThirdView", third or nil)
+			end
+			local close = third and (cam.CFrame.Position - head.Position).Magnitude < TP.hideAt
+			setCharacterFirstPersonVisible(char, (provider == nil and not third) or bodyHidden or close)
 			local fovScale = math.min(cam.FieldOfView / BASE_FOV, 1) -- E52: a wider view at speed is not a faster mouse
 			if uiOpen then
 				-- keep the cursor free and visible every frame while a page is open (Roblox's own scripts can
@@ -406,18 +502,28 @@ function Cam:Start()
 			local sx = math.noise(os.clock() * 25, 0) * shake * 0.02
 			local sy = math.noise(0, os.clock() * 25) * shake * 0.02
 			if provider then
+				gameSettings.RotationType = Enum.RotationType.MovementRelative
 				local view, wider = provider(yaw, pitch + visualKick * 0.4 + sx, dt)
 				cam.CFrame = view
 				cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount + (wider or 0)
 				return
 			end
 			hum.AutoRotate = true
+			-- H6: the body turns with the eyes, so friends see where you aim (and it is right in third person)
+			gameSettings.RotationType = Enum.RotationType.CameraRelative
 			crouchDrop += (crouchTarget - crouchDrop) * math.min(1, dt * 10)
 			local pos = head.Position + Vector3.new(0, 0.15 - crouchDrop, 0)
-			cam.CFrame = CFrame.new(pos)
+			eye = CFrame.new(pos)
 				* CFrame.Angles(0, yaw, 0)
 				* CFrame.Angles(pitch + visualKick * 0.4 + sx, sy, 0)
-				* CFrame.Angles(0, 0, headRoll)
+			if third then
+				behind = shoulder(char :: Model, dt)
+				cam.CFrame = behind
+				cam.FieldOfView = BASE_FOV * (1 + (TP.fovAim - 1) * aimAmount)
+				return
+			end
+			reach = 0
+			cam.CFrame = eye * CFrame.Angles(0, 0, headRoll)
 			cam.FieldOfView = BASE_FOV + (aimFov - BASE_FOV) * aimAmount
 		end)
 	)

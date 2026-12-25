@@ -77,6 +77,7 @@ return {
 			Interact = { key = "E", pad = "ButtonY", mode = "press", category = "world", prompt = true }, -- drives ProximityPrompt keys
 			Flashlight = { key = "F", pad = "DPadLeft", mode = "press", category = "world", touch = true },
 			NightVision = { key = "N", mode = "press", category = "world", touch = true }, -- E56
+			View = { key = "U", mode = "press", category = "world" }, -- H6: first / third person
 			Medkit = { key = "H", pad = "DPadDown", mode = "press", category = "world", touch = true },
 			Animal = { key = "Y", mode = "press", category = "world", touch = true }, -- E71: call your animal / get off
 			Ping = { key = "Z", pad = "DPadUp", mode = "press", category = "world" },
@@ -150,6 +151,7 @@ return {
 			"PrevWeapon",
 			"Interact",
 			"Flashlight",
+			"View",
 			"NightVision",
 			"Medkit",
 			"Animal",

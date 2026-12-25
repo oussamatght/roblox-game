@@ -98,6 +98,7 @@ function S:Start()
 		shown = on
 		gui.Enabled = on
 		vm.setScoped(on)
+		Players.LocalPlayer:SetAttribute("Scoped", on or nil) -- H6: a scope is always first person
 		-- a clean sight picture: the HUD layers below the scope hide while looking through it, and come back after
 		if on then
 			for _, g in Players.LocalPlayer.PlayerGui:GetChildren() do

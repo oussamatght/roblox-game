@@ -262,7 +262,7 @@ local text: { [string]: string } = {
 	["set.master"] = "Volume général",
 	["set.music"] = "Musique",
 	["set.sfx"] = "Effets",
-	["set.quality"] = "Qualité (0 = auto)",
+	["set.quality"] = "Qualité graphique",
 	["set.subtitles"] = "Sous-titres",
 	["set.textScale"] = "Taille du texte",
 	["set.colorblind"] = "Mode daltonien",

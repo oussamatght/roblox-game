@@ -13,6 +13,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local L = require(Shared.Logic.Chapter)
+local PartyLogic = require(Shared.Logic.Party)
 local Net = require(Shared.Net.Server)
 local Signal = require(Shared.Util.Signal)
 local Logger = require(Shared.Util.Logger)
@@ -225,10 +226,21 @@ local function spawnFoe(s: Session, mark: string, kind: string, prey: Vector3?):
 	if not at then
 		return nil
 	end
+	-- ZombieService already makes everything tougher for the team nearby; the boss gets the boss value for all members
+	local more = 1
+	if kind == s.def.boss.kind then
+		local players = 0
+		for _ in s.members do
+			players += 1
+		end
+		local by = Config.get("Party").scaling
+		more = PartyLogic.scale(by, players).bossHp / PartyLogic.scale(by, zs.teamNear(at.Position)).zombieHp
+	end
 	local z = zs.spawn(kind, at.Position + Vector3.new(0, 0.2, 0), {
 		exact = true,
 		world = s.def.world,
 		speedMult = cfg().calm * hard(s).pace,
+		hpMult = more,
 	})
 	if z then
 		z.extra.chapter = s

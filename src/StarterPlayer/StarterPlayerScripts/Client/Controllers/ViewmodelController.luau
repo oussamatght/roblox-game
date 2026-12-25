@@ -565,6 +565,13 @@ function VM.muzzleCFrame(): CFrame?
 	if scoped then
 		return nil -- the gun is off screen: shots start at the camera
 	end
+	if camera and camera.isThird() then
+		local char = Players.LocalPlayer.Character
+		local held = char and char:FindFirstChild("HeldWeapon")
+		local root = held and held:IsA("Model") and held.PrimaryPart
+		local tip = root and root:FindFirstChild("Muzzle")
+		return if tip and tip:IsA("Attachment") then tip.WorldCFrame else nil
+	end
 	return muzzle and muzzle.WorldCFrame
 end
 
@@ -620,6 +627,7 @@ function VM:Start()
 			local hidden = (camera and camera.isOverridden())
 				or (hum0 ~= nil and hum0.SeatPart ~= nil)
 				or scoped
+				or (camera and camera.isThird()) -- H6: the body holds the gun
 				or Players.LocalPlayer:GetAttribute("Carrying") ~= nil -- E41: a supply crate in the hands
 			local wantParent = if hidden then nil else cam
 			if model.Parent ~= wantParent then
@@ -805,9 +813,10 @@ function VM:Start()
 				end)
 			end
 		end
+		local show = if camera and camera.isThird() then 0 else 1
 		for _, part in heldParts do
-			if part.LocalTransparencyModifier ~= 1 then
-				part.LocalTransparencyModifier = 1
+			if part.LocalTransparencyModifier ~= show then
+				part.LocalTransparencyModifier = show
 			end
 		end
 	end))

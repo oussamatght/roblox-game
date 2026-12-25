@@ -464,6 +464,7 @@ local fiends = {
 
 return {
 	schema = {
+		grim = "table",
 		sites = "table",
 		bosses = "table",
 		fiends = "table",
@@ -480,6 +481,8 @@ return {
 		scare = "table",
 	},
 	data = {
+		-- H6: the dark film over the closest infected indoors: clear = how much of their own look stays (0-1)
+		grim = { color = { 12, 9, 7 }, clear = 0.48, range = 95, most = 14, every = 0.2 },
 		sites = sites,
 		bosses = bosses,
 		fiends = fiends,

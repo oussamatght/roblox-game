@@ -11,7 +11,7 @@ local Signal = require(Shared.Util.Signal)
 local Config = require(Shared.Config)
 
 local S = {}
-S.Deps = { "CameraController" }
+S.Deps = { "CameraController", "InputController" }
 S.Changed = Signal.new() -- (key, value)
 
 local defaults: { [string]: any } = {
@@ -31,7 +31,8 @@ local defaults: { [string]: any } = {
 	music = 0.7,
 	sfx = 1,
 	voice = 1, -- Phase E17: spoken lines (Audio API voice bus)
-	quality = 0,
+	graphics = "auto", -- H6: Config/Graphics
+	view = "first", -- H6: "first" | "third" person
 	crosshair = true,
 	flightAssist = "mouse", -- E22: mouse flight by default
 	-- controls (Phase E1)
@@ -50,9 +51,10 @@ local defaults: { [string]: any } = {
 }
 local values: { [string]: any } = table.clone(defaults)
 local camera: any
+local input: any
 
 function S:Init(all)
-	camera = all.CameraController
+	camera, input = all.CameraController, all.InputController
 end
 
 function S.get(key: string): any
@@ -79,10 +81,8 @@ local function apply(key: string, v: any)
 		player:SetAttribute("FlashIntensity", v)
 	elseif key == "master" then
 		SoundService.Volume = v
-	elseif key == "quality" and v > 0 then
-		pcall(function()
-			(settings().Rendering :: any).QualityLevel = math.clamp(v, 1, 10)
-		end)
+	elseif key == "view" then
+		camera.setThird(v == "third")
 	end
 	player:SetAttribute("Setting_" .. key, v)
 end
@@ -98,6 +98,11 @@ function S.set(key: string, v: any)
 end
 
 function S:Start()
+	input.ActionBegan:Connect(function(a)
+		if a == "View" and not camera.uiOpen() and not camera.isOverridden() then
+			S.set("view", if values.view == "third" then "first" else "third")
+		end
+	end)
 	Net.on("ProfileUpdate", function(u)
 		if type(u) == "table" and u.settings then
 			for k, v in u.settings do

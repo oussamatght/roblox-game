@@ -140,6 +140,11 @@ return function(ctx: any)
 				end, function(v)
 					S.set("fov", v)
 				end)
+				choice(l, 1, Loc.t("set.view"), { "first", "third" }, function()
+					return S.get("view")
+				end, function(v)
+					S.set("view", v)
+				end)
 				choice(l, 10, Loc.t("set.sprintMode"), { "hold", "toggle" }, function()
 					return S.get("sprintMode")
 				end, function(v)
@@ -205,10 +210,16 @@ return function(ctx: any)
 			label = Loc.t("set.graphics"),
 			build = function(c: Frame)
 				local l = C.list(c, { Size = UDim2.fromScale(1, 1) })
-				slider(l, 1, Loc.t("set.quality"), 0, 10, 1, function()
-					return S.get("quality")
+				-- H6: presets; Auto also says which one it is using now
+				choice(l, 1, Loc.t("set.quality"), Config.get("Graphics").order, function()
+					return S.get("graphics")
 				end, function(v)
-					S.set("quality", v)
+					S.set("graphics", v)
+				end, function(v: string): string
+					local name = Loc.t("set.v." .. v)
+					return if v == "auto"
+						then name .. " · " .. Loc.t("set.v." .. R.GraphicsController.current())
+						else name
 				end)
 				-- Phase E12: interface size on top of the automatic screen-size scale
 				local us = Config.get("Interface").uiScale

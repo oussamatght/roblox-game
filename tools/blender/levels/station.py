@@ -362,7 +362,7 @@ for ax, c, at, sill, w, h in WINDOWS:
     if ax == "y" and c < 0 and abs(at) in (17, 58, 34, 45, 60) or ax == "x" and at == 12:
         light("moon", at if ax == "y" else c - 3, c - 3 if ax == "y" else at, sill + 9, MOON, 34, 2.2, "night")
 for x in (-60, -20, 20, 60):
-    light("point", x, -61, 15.2, (255, 196, 124), 52, 4.6, "night", 1 if x == 20 else 0)
+    light("point", x, -61, 15.2, (255, 196, 124), 50, 3, "night", 1 if x == 20 else 0)
 light("spot", 14, -70, 3, (230, 230, 210), 40, 2, "night", 2)
 light("point", 0, -46.4, 10.5, (255, 190, 118), 30, 3.2, "night", 0)  # over the entrance
 light("point", 14, -58, 8, (70, 110, 255), 34, 3.4, "night", 2)  # what is left of the patrol car's blue light

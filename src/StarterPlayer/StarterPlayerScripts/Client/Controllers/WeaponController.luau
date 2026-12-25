@@ -154,7 +154,7 @@ local function fireOnce()
 	lastShot = now
 	shotIndex = dt > 0.6 and 1 or shotIndex + 1
 	heat = Recoil.heat(heat, dt, 1.4, true, 0.35)
-	local look = cam.CFrame.LookVector
+	local from, look = camera.aim()
 	Net.fire("Fire", look, Workspace:GetServerTimeNow(), aimAmount > 0.6)
 	if not isMelee then
 		state.mag -= 1
@@ -171,8 +171,8 @@ local function fireOnce()
 			if mzReal then
 				vfx.muzzleFlash(mzReal, cfg.flash)
 			end
-			local hit = Workspace:Raycast(cam.CFrame.Position, look * cfg.range, rayParams())
-			local endPos = hit and hit.Position or cam.CFrame.Position + look * cfg.range
+			local hit = Workspace:Raycast(from, look * cfg.range, rayParams())
+			local endPos = hit and hit.Position or from + look * cfg.range
 			vfx.tracer(mz.Position, endPos)
 			if hit then
 				-- E16 realism: blood on the infected, dust + a bullet hole on everything else
@@ -308,18 +308,14 @@ function W:Start()
 		elseif a == "Throw" then
 			for _, id in THROW_ORDER do
 				if (state.items[id] or 0) > 0 then
-					Net.fire(
-						"Throw",
-						id,
-						(Workspace.CurrentCamera :: Camera).CFrame.LookVector,
-						Workspace:GetServerTimeNow()
-					)
+					local _, look = camera.aim()
+					Net.fire("Throw", id, look, Workspace:GetServerTimeNow())
 					break
 				end
 			end
 		elseif a == "Flare" then
 			if (state.items.FLARE or 0) > 0 then
-				local look = (Workspace.CurrentCamera :: Camera).CFrame.LookVector
+				local _, look = camera.aim()
 				Net.fire("Throw", "FLARE", look, Workspace:GetServerTimeNow())
 			else
 				W.NoFlare:Fire()

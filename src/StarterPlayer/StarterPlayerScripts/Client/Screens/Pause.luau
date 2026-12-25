@@ -1,12 +1,14 @@
 --!strict
 -- Pause menu (P / gamepad Menu). Roblox reserves Escape for its own menu, so Escape only closes our screens.
 -- Quick links to the main screens plus a live controls reference for the current device.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local C = require(Shared.UI.Components)
 local Theme = require(Shared.UI.Theme)
 local Loc = require(Shared.Localization)
 local Config = require(Shared.Config)
+local Net = require(Shared.Net.Client)
 
 local function controllers(): any
 	return require(script.Parent.Parent.ControllerRegistry)
@@ -38,22 +40,43 @@ return function(ctx: any)
 						R.DeathController.rejoin()
 					end)
 				end
+				local chapter = Players.LocalPlayer:GetAttribute("Chapter") ~= nil
+				-- Phase E12: back to the main menu (the game keeps running; Continue returns you here)
+				link("pause.mainMenu", function()
+					R.MainMenuController.show()
+				end)
+				if chapter then
+					-- H2: out of the story; everything found and opened stays in the save
+					link("pause.leaveChapter", function()
+						C.confirm(
+							ctx.root,
+							Loc.t("pause.leaveChapter"),
+							Loc.t("pause.leaveChapter.d"),
+							function()
+								ctx.close()
+								Net.invoke("ChapterLeave")
+							end
+						)
+					end)
+				end
 				for _, screen in
-					{
-						"Party",
-						"Guide",
-						"Worlds",
-						"Explorer",
-						"Animals",
-						"Story",
-						"Operator",
-						"Settings",
-						"Missions",
-						"Map",
-						"Inventory",
-						"Barracks",
-						"Codex",
-					}
+					if chapter
+						then { "Inventory", "JoinFriend", "Party", "Settings", "Guide" }
+						else {
+							"Party",
+							"Guide",
+							"Worlds",
+							"Explorer",
+							"Animals",
+							"Story",
+							"Operator",
+							"Settings",
+							"Missions",
+							"Map",
+							"Inventory",
+							"Barracks",
+							"Codex",
+						}
 				do
 					link("pause.open." .. screen, function()
 						ui.open(screen)
@@ -63,10 +86,6 @@ return function(ctx: any)
 				link("pause.intro", function()
 					ctx.close()
 					task.defer(R.CutsceneController.play, "intro")
-				end)
-				-- Phase E12: back to the main menu (the game keeps running; Deploy returns you here)
-				link("pause.mainMenu", function()
-					R.MainMenuController.show()
 				end)
 			end,
 		},

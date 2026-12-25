@@ -71,7 +71,7 @@ return {
 			endless = true,
 			lamp = {
 				range = 26,
-				brightness = 1.3,
+				brightness = 0.95, -- H6: was 1.3, white faces at arm's length
 				color = { 255, 196, 120 },
 				pos = { -1.02, -0.22, -1.5 },
 				scale = 0.32,

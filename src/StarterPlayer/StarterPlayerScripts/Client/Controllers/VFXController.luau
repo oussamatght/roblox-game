@@ -1,6 +1,7 @@
 --!strict
 -- Pooled cosmetic effects: muzzle flash, tracers, impacts by material, shell ejection.
 -- E16 realism: blood spray on infected hits, blood splats on the ground, bullet holes on walls (recycled, fading).
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,11 +50,34 @@ function VFX:Init()
 		return p
 	end, park, 40)
 	flashPool = Pool.new(function()
+		-- H6: a white-hot tongue along the barrel, a burst of flame and a wisp of smoke (engine textures)
 		local p = basePart(Vector3.new(0.4, 0.4, 0.4))
-		p.Color = Color3.fromRGB(255, 200, 100)
+		p.Color, p.Transparency = Color3.fromRGB(255, 226, 168), 0.25
+		local tongue = Instance.new("SpecialMesh")
+		tongue.MeshType = Enum.MeshType.Sphere
+		tongue.Scale = Vector3.new(0.45, 0.45, 1.9)
+		tongue.Parent = p
 		local l = Instance.new("PointLight")
 		l.Range, l.Brightness, l.Color = 12, 3, Color3.fromRGB(255, 190, 90)
 		l.Parent = p
+		local function emitter(name: string, texture: string): ParticleEmitter
+			local e = Instance.new("ParticleEmitter")
+			e.Name, e.Texture, e.Rate = name, texture, 0
+			e.EmissionDirection = Enum.NormalId.Front
+			e.Rotation = NumberRange.new(0, 360)
+			e.Parent = p
+			return e
+		end
+		local fire = emitter("Fire", "rbxasset://textures/particles/fire_main.dds")
+		fire.Lifetime, fire.Speed = NumberRange.new(0.03, 0.07), NumberRange.new(5, 16)
+		fire.SpreadAngle, fire.LightEmission = Vector2.new(24, 24), 1
+		fire.Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(255, 120, 40))
+		local smoke = emitter("Smoke", "rbxasset://textures/particles/smoke_main.dds")
+		smoke.Lifetime, smoke.Speed = NumberRange.new(0.3, 0.6), NumberRange.new(1, 3)
+		smoke.SpreadAngle, smoke.Drag = Vector2.new(20, 20), 3
+		smoke.Color = ColorSequence.new(Color3.fromRGB(150, 146, 140))
+		smoke.Transparency = NumberSequence.new(0.86, 1)
+		smoke.LightInfluence = 1
 		return p
 	end, park, 12)
 	impactPool = Pool.new(function()
@@ -62,7 +86,10 @@ function VFX:Init()
 		local e = Instance.new("ParticleEmitter")
 		e.Rate, e.Lifetime, e.Speed = 0, NumberRange.new(0.25, 0.5), NumberRange.new(6, 14)
 		e.SpreadAngle = Vector2.new(60, 60)
-		e.Size = NumberSequence.new(0.25, 0)
+		-- H6: dust, not stars
+		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		e.Size, e.Transparency = NumberSequence.new(0.25, 0.7), NumberSequence.new(0.35, 1)
+		e.Rotation, e.Drag, e.LightInfluence = NumberRange.new(0, 360), 6, 1
 		e.Parent = p
 		return p
 	end, park, 24)
@@ -75,13 +102,18 @@ function VFX:Init()
 		e.Size =
 			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.05) })
 		e.Acceleration = Vector3.new(0, -40, 0)
-		e.Color = ColorSequence.new(Color3.fromRGB(130, 12, 14))
+		-- H6: dark drops and a mist of them, not stars
+		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		e.Transparency = NumberSequence.new(0.1, 0.8)
+		e.Rotation = NumberRange.new(0, 360)
+		e.Color = ColorSequence.new(Color3.fromRGB(92, 6, 8), Color3.fromRGB(48, 3, 4))
 		e.LightEmission, e.LightInfluence = 0, 1
 		e.Parent = p
 		return p
 	end, park, 16)
 	shellPool = Pool.new(function()
-		local p = basePart(Vector3.new(0.12, 0.12, 0.3))
+		local p = basePart(Vector3.new(0.15, 0.055, 0.055))
+		p.Shape = Enum.PartType.Cylinder
 		p.Anchored, p.CanCollide, p.Material, p.Color =
 			false, true, Enum.Material.Metal, Color3.fromRGB(200, 160, 60)
 		return p
@@ -91,10 +123,24 @@ function VFX:Init()
 	end, 20)
 end
 
+-- H6: fewer or more particles by graphics preset
+local function amount(n: number): number
+	return math.max(1, math.round(n * (Players.LocalPlayer:GetAttribute("FxScale") or 1)))
+end
+
 function VFX.muzzleFlash(cf: CFrame, scale: number?)
 	local p: Part = flashPool:Get()
-	p.Size = Vector3.one * 0.5 * (scale or 1)
-	p.CFrame = cf
+	local k = scale or 1
+	p.Size = Vector3.one * 0.5 * k;
+	(p:FindFirstChildOfClass("SpecialMesh") :: SpecialMesh).Scale =
+		Vector3.new(0.45, 0.45, 1.4 + math.random() * 0.9)
+	p.CFrame = cf * CFrame.new(0, 0, -0.35 * k)
+	local fire, smoke =
+		p:FindFirstChild("Fire") :: ParticleEmitter, p:FindFirstChild("Smoke") :: ParticleEmitter
+	fire.Size = NumberSequence.new(0.55 * k, 0.15 * k)
+	smoke.Size = NumberSequence.new(0.3 * k, 1.1 * k)
+	fire:Emit(amount(6))
+	smoke:Emit(amount(1))
 	task.delay(0.05, function()
 		flashPool:Release(p)
 	end)
@@ -118,7 +164,7 @@ function VFX.impact(pos: Vector3, material: string)
 	p.CFrame = CFrame.new(pos)
 	local e = p:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
 	e.Color = ColorSequence.new(MATERIAL_COLOR[material] or Color3.fromRGB(180, 180, 180))
-	e:Emit(8)
+	e:Emit(amount(8))
 	task.delay(0.7, function()
 		impactPool:Release(p)
 	end)
@@ -167,7 +213,7 @@ function VFX.blood(pos: Vector3, dir: Vector3?)
 	p.CFrame = CFrame.lookAt(pos, pos + (dir or Vector3.new(0, 1, 0)))
 	local e = p:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
 	e.EmissionDirection = Enum.NormalId.Front
-	e:Emit(14)
+	e:Emit(amount(14))
 	task.delay(0.8, function()
 		bloodPool:Release(p)
 	end)

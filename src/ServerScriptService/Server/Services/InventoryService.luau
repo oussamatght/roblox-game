@@ -6,6 +6,8 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Perks = require(Shared.Logic.Perks)
 local Stats = require(Shared.Logic.Stats)
+local GunHold = require(Shared.Logic.GunHold)
+local MeshTint = require(Shared.Util.MeshTint)
 local Net = require(Shared.Net.Server)
 local AttachmentModels = require(Shared.Models.AttachmentModels)
 local Signal = require(Shared.Util.Signal)
@@ -97,23 +99,43 @@ local function wear(player: Player, st: State)
 	if cfg and cfg.kind ~= "melee" then
 		AttachmentModels.fit(m, Stats.fitted(cfg, st.attachments[id]), Config.get("Attachments"))
 	end
+	local hold = Config.get("ThirdPerson").hold
+	m:ScaleTo(m:GetScale() * hold.size)
+	MeshTint.refit(m) -- tinted meshes do not follow ScaleTo by themselves
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanCollide, d.Massless, d.CanQuery = false, false, true, false
 		end
 	end
 	local root = m.PrimaryPart :: BasePart
-	root.CFrame = hand.CFrame * CFrame.new(0, -0.4, -0.3) * CFrame.Angles(0, math.rad(180), 0)
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1 = hand, root
-	weld.Parent = root
+	-- H6: every part keeps its place on the gun (only the receiver used to follow the hand: friends saw no gun)
+	local grip = Vector3.zero
+	for _, name in Config.get("Viewmodel").arms.gripParts do
+		local p = m:FindFirstChild(name, true)
+		if p and p:IsA("BasePart") then
+			grip = root.CFrame:PointToObjectSpace(p.Position)
+			break
+		end
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("WeldConstraint") or d:IsA("Weld") then
+			d:Destroy()
+		end
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d ~= root then
-			local w = Instance.new("WeldConstraint")
-			w.Part0, w.Part1 = root, d
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = root, d, root.CFrame:ToObjectSpace(d.CFrame)
 			w.Parent = d
 		end
 	end
+	local weld = Instance.new("Weld")
+	weld.Name = "Hold"
+	weld.Part0, weld.Part1 = hand, root
+	weld.C0 = GunHold.inHand(grip + Vector3.new(0, hold.gripUp, 0), hold.palm)
+	weld.Parent = root
+	local category = m:GetAttribute("Category")
+	m:SetAttribute("Hold", if category == "melee" or category == "pistol" then category else "rifle")
 	m.Name = "HeldWeapon"
 	m.Parent = char
 	st.model = m

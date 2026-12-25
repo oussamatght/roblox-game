@@ -733,7 +733,11 @@ function HUD:Start()
 			setFill(bossFill, bossModel:GetAttribute("Health") or 0)
 		end
 		local crossVisible = player:GetAttribute("Setting_crosshair") ~= false
-			and not (player:GetAttribute("Aiming") == true and weapon.cfg().adsFov < 0.6)
+			and not (
+				player:GetAttribute("Aiming") == true
+				and weapon.cfg().adsFov < 0.6
+				and not player:GetAttribute("ThirdView")
+			)
 		if refs.cross.Visible ~= crossVisible then
 			refs.cross.Visible = crossVisible
 		end

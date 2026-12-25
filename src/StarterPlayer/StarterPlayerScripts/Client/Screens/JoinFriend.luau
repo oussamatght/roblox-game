@@ -13,8 +13,11 @@ local Registry = require(script.Parent.Parent.ControllerRegistry)
 
 return function(ctx: any)
 	local me = Players.LocalPlayer
+	local rtl = Loc.isRtl()
+	local words = if rtl then 190 else Theme.size(64) + 26 -- where the words of a card begin
 	local body = C.frame(ctx.root, { Size = UDim2.fromScale(1, 1) })
 	C.label(body, Loc.t("join.hint"), {
+		Position = UDim2.fromOffset(if rtl then 390 else 0, 0),
 		Size = UDim2.new(1, -400, 0, Theme.size(44)),
 		TextColor3 = Theme.Color.TextDim,
 		TextSize = Theme.size(16),
@@ -29,16 +32,16 @@ return function(ctx: any)
 			SocialService:PromptGameInvite(me)
 		end)
 	end, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -130, 0, 0),
+		AnchorPoint = Vector2.new(if rtl then 0 else 1, 0),
+		Position = UDim2.new(if rtl then 0 else 1, if rtl then 130 else -130, 0, 0),
 		Size = UDim2.fromOffset(230, Theme.size(38)),
 		TextColor3 = Theme.Color.Amber,
 	})
 	C.button(body, Loc.t("join.refresh"), function()
 		load()
 	end, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
+		AnchorPoint = Vector2.new(if rtl then 0 else 1, 0),
+		Position = UDim2.fromScale(if rtl then 0 else 1, 0),
 		Size = UDim2.fromOffset(120, Theme.size(38)),
 	})
 
@@ -67,7 +70,7 @@ return function(ctx: any)
 			img.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", s.id)
 			img.Parent = card
 			C.label(card, s.name, {
-				Position = UDim2.fromOffset(Theme.size(64) + 26, 8),
+				Position = UDim2.fromOffset(words, 8),
 				Size = UDim2.new(1, -330, 0, Theme.size(26)),
 				Font = Theme.font(true),
 				TextSize = Theme.size(19),
@@ -77,7 +80,7 @@ return function(ctx: any)
 				card,
 				Loc.t("ch." .. s.chapter .. ".card") .. "  ·  " .. Loc.t("ch." .. s.chapter .. ".place"),
 				{
-					Position = UDim2.fromOffset(Theme.size(64) + 26, Theme.size(34)),
+					Position = UDim2.fromOffset(words, Theme.size(34)),
 					Size = UDim2.new(1, -330, 0, Theme.size(22)),
 					TextSize = Theme.size(15),
 					TextTruncate = Enum.TextTruncate.AtEnd,
@@ -94,7 +97,7 @@ return function(ctx: any)
 					where = Loc.t(if s.here then "join.here" else "join.other"),
 				}),
 				{
-					Position = UDim2.fromOffset(Theme.size(64) + 26, Theme.size(56)),
+					Position = UDim2.fromOffset(words, Theme.size(56)),
 					Size = UDim2.new(1, -330, 0, Theme.size(20)),
 					TextSize = Theme.size(14),
 					TextColor3 = Theme.Color.TextDim,
@@ -117,8 +120,8 @@ return function(ctx: any)
 				end
 			end, {
 				Name = "Join",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -14, 0.5, 0),
+				AnchorPoint = Vector2.new(if rtl then 0 else 1, 0.5),
+				Position = UDim2.new(if rtl then 0 else 1, if rtl then 14 else -14, 0.5, 0),
 				Size = UDim2.fromOffset(150, Theme.size(44)),
 				TextColor3 = if full then Theme.Color.TextDim else Theme.Color.Amber,
 			})

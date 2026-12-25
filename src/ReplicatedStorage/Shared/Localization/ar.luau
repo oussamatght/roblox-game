@@ -262,7 +262,7 @@ local text: { [string]: string } = {
 	["set.master"] = "الصوت العام",
 	["set.music"] = "الموسيقى",
 	["set.sfx"] = "المؤثرات",
-	["set.quality"] = "جودة الرسوميات (0 = تلقائي)",
+	["set.quality"] = "جودة الرسوميات",
 	["set.subtitles"] = "الترجمة",
 	["set.textScale"] = "حجم النص",
 	["set.colorblind"] = "وضع عمى الألوان",

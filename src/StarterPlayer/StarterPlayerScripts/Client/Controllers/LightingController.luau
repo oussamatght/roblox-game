@@ -202,6 +202,7 @@ function C:Start()
 				Lighting.Brightness = story.brightness
 				Lighting.Ambient, Lighting.OutdoorAmbient = rgb(story.ambient), rgb(story.outdoor)
 			end
+			Lighting.EnvironmentSpecularScale *= player:GetAttribute("Reflections") or 1 -- H6 graphics preset
 			-- region grade: cross-fade towards the zone's tint/saturation so borders don't pop
 			local zcfg = zoneId and zoneId ~= "" and Config.get("Zones")[zoneId] or nil
 			local zt = zcfg and zcfg.tint

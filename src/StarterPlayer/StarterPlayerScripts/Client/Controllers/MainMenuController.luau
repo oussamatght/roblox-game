@@ -153,9 +153,15 @@ local function startOrbit()
 	local centre = Vector3.new(z.center[1], 0, z.center[2])
 	local t = 0
 	local asked, ready = false, false
+	local again = 0
 	camera.setOverride(true)
 	orbit = RunService.RenderStepped:Connect(Profile.wrap("C/MainMenu", function(dt)
 		t += dt * cfg.orbitSpeed
+		again -= dt
+		if again <= 0 then -- parts of the HUD that switch themselves on again
+			again = 0.5
+			hideHud()
+		end
 		local cam = Workspace.CurrentCamera
 		if cam then
 			cam.CameraType = Enum.CameraType.Scriptable
@@ -198,6 +204,7 @@ local function quiet(b: TextButton, big: boolean)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16)
 	pad.Parent = b
+	b.SelectionImageObject = C.frame(b, { Visible = false }) -- the bar shows what is chosen, not Roblox's white box
 	local rtl = Loc.isRtl()
 	local bar = C.frame(b, {
 		Name = "Bar",
@@ -305,7 +312,7 @@ local function build()
 			else
 				ui.open(b)
 			end
-		end, { LayoutOrder = 3 + i, Size = size })
+		end, { LayoutOrder = if parent == col then 3 + i else C.order(3 + i), Size = size })
 		btn.Name = if isDeploy then "Deploy" else b
 		quiet(btn, isDeploy)
 	end
@@ -403,8 +410,8 @@ function M.play(waitBody: boolean?)
 		task.wait(1.5)
 	end
 	M.hide()
-	if not id then
-		return
+	if not id or Players.LocalPlayer:GetAttribute("Chapter") then
+		return -- everything is finished, or the story is running already
 	end
 	for _ = 1, 10 do
 		local r = Net.invoke("ChapterStart", id)

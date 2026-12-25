@@ -73,16 +73,18 @@ local function update(dt: number)
 		and hum.SeatPart == nil
 		and hum.Health > 0
 		and not camera.isOverridden()
+		and not camera.isThird()
 		and me:GetAttribute("Carrying") == nil
 		and vm.hasWeapon()
 	local w = if on then vm.lampAmount() else 0
 	-- our own server lantern is only for the others
 	local own = char and char:FindFirstChild("HandLamp") :: BasePart?
-	if own and own.LocalTransparencyModifier ~= 1 then
-		own.LocalTransparencyModifier = 1
+	local shown = if camera.isThird() then 0 else 1
+	if own and own.LocalTransparencyModifier ~= shown then
+		own.LocalTransparencyModifier = shown
 		local f = own:FindFirstChild("Flame") :: BasePart?
 		if f then
-			f.LocalTransparencyModifier = 1
+			f.LocalTransparencyModifier = shown
 		end
 	end
 	if w < 0.02 then

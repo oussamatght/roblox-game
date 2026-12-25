@@ -41,8 +41,9 @@ function W:Start()
 	end))
 	local function refresh()
 		local def = Config.get("Weather").states[Workspace:GetAttribute("Weather") or "Clear"]
-		emitter.Rate = def.rain * 220
+		emitter.Rate = def.rain * 220 * (Players.LocalPlayer:GetAttribute("FxScale") or 1)
 	end
+	Players.LocalPlayer:GetAttributeChangedSignal("FxScale"):Connect(refresh)
 	Workspace:GetAttributeChangedSignal("Weather"):Connect(refresh)
 	refresh()
 	task.spawn(function()
