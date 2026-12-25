@@ -44,7 +44,7 @@ the host leaving does no harm.
 ## Not tested
 - Real saving on Roblox servers and joining across servers (needs a published game).
 - A real phone, a real gamepad (also: the dodge on them).
-- The two-player run was made before the dodge was added.
+- The dodge used by two players at once (the 69 checks were repeated with it in the game, but nobody dodged).
 - Four and six players (this PC has not enough memory for so many clients).
 - Loudness and mood of music and sounds (a person has to listen).
 - Frame rate on an ordinary phone or PC.
